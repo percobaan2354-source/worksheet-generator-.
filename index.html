@@ -1,44 +1,43 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LembarKecil Studio — Generator Buku Worksheet Anak Siap Jual</title>
+  <title>LembarKecil Studio — Pembuat Buku Latihan Anak</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- jsPDF via CDN untuk ekspor file PDF multi-halaman asli -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <!-- Google Fonts: Fredoka (bulat & ramah untuk anak) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            serif: ['"Fraunces"', 'serif'],
+            sans: ['Fredoka', 'sans-serif'],
           },
           colors: {
-            paper: '#FAF8F5',
-            surface: '#FFFFFF',
-            forest: '#1B4332',
-            forestLight: '#2D6A4F',
-            sage: '#D8F3DC',
-            terracotta: '#E07A5F',
-            terracottaSoft: '#FDF1ED',
-            mustard: '#F2CC8F',
-            mustardSoft: '#FEF9EE',
-            ink: '#1E2421',
-            muted: '#647069',
-            borderWarm: '#E6E1D8'
+            cream: '#FFF8E7',
+            sun: '#FFD23F',
+            sunSoft: '#FFF4C2',
+            sky: '#4CC9F0',
+            skySoft: '#E0F7FF',
+            grape: '#7B61FF',
+            grapeSoft: '#EFEBFF',
+            tomato: '#FF6B6B',
+            tomatoSoft: '#FFE8E8',
+            mint: '#3DDC97',
+            mintSoft: '#DDF9EC',
+            ink: '#2D2A4A',
+            muted: '#6B6887',
+            line: '#EADFCB'
           },
           boxShadow: {
-            'card': '0 4px 20px -2px rgba(27, 67, 50, 0.06), 0 1px 3px rgba(27, 67, 50, 0.04)',
-            'tactile': '0 4px 0px 0px #1B4332',
-            'tactile-terracotta': '0 4px 0px 0px #9E4731',
+            pop: '0 5px 0 0 #2D2A4A',
+            card: '0 8px 24px -6px rgba(45, 42, 74, 0.15)'
           }
         }
       }
@@ -46,735 +45,730 @@
   </script>
   <style>
     body {
-      background-color: #FAF8F5;
-      color: #1E2421;
+      background-color: #FFF8E7;
+      background-image: radial-gradient(#EFE2C0 1.3px, transparent 1.3px);
+      background-size: 22px 22px;
+      color: #2D2A4A;
+      font-family: 'Fredoka', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .font-editorial {
-      font-family: 'Fraunces', serif;
-    }
     /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FFF8E7; }
+    ::-webkit-scrollbar-thumb { background: #D9CDB0; border-radius: 999px; }
+
+    /* Panel / kartu langkah */
+    .panel {
+      background: #ffffff;
+      border: 3px solid #2D2A4A;
+      border-radius: 2rem;
+      box-shadow: 0 8px 24px -6px rgba(45, 42, 74, 0.15);
+      padding: 1.25rem;
     }
-    ::-webkit-scrollbar-track {
-      background: #FAF8F5;
+    @media (min-width: 640px) {
+      .panel { padding: 1.75rem; }
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D5CEC2;
-      border-radius: 999px;
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
     }
-    /* Dotted tracing text style for preview */
-    .tracing-text {
-      color: transparent;
-      -webkit-text-stroke: 1.5px #94A3B8;
-      letter-spacing: 0.14em;
+    .panel-head h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
     }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-5px) rotate(2deg); }
+    .panel-head p {
+      font-size: 0.875rem;
+      color: #6B6887;
+      line-height: 1.35;
     }
-    .animate-float {
-      animation: floatSlow 3.5s ease-in-out infinite;
+    .step-badge {
+      width: 2.5rem;
+      height: 2.5rem;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: #FFD23F;
+      border: 3px solid #2D2A4A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
     }
-    @keyframes dashDraw {
-      to { stroke-dashoffset: 0; }
+
+    /* Tombol tebal dengan efek ditekan */
+    .btn-pop {
+      border: 3px solid #2D2A4A;
+      box-shadow: 0 5px 0 0 #2D2A4A;
+      border-radius: 1.25rem;
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
+    .btn-pop:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 0 #2D2A4A;
+    }
+    .btn-pop:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Kartu pilihan */
+    .card-opt {
+      border: 3px solid #EADFCB;
+      border-radius: 1.5rem;
+      background: #FFFCF5;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .card-opt:hover { border-color: #2D2A4A; }
+    .card-on {
+      border-color: #2D2A4A !important;
+      background-color: #FFF4C2 !important;
+      box-shadow: 0 4px 0 0 #2D2A4A;
+    }
+
+    /* Stepper */
+    .step-circle {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      border: 3px solid #2D2A4A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .step-dot.on .step-circle { background: #FFD23F; transform: scale(1.08); }
+    .step-dot.done .step-circle { background: #3DDC97; }
+    .step-dot.todo .step-circle { color: #6B6887; border-color: #EADFCB; }
+    .step-dot.todo span:last-child { color: #6B6887; }
+
+    /* Animasi */
+    @keyframes dashDraw { to { stroke-dashoffset: 0; } }
     .sketch-path {
       stroke-dasharray: 400;
       stroke-dashoffset: 400;
       animation: dashDraw 2.2s ease-in-out infinite alternate;
     }
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bounce-soft { animation: bounceSoft 2.4s ease-in-out infinite; }
+
+    /* Pratinjau tracing (dipertahankan) */
+    .tracing-text {
+      color: transparent;
+      -webkit-text-stroke: 1.5px #94A3B8;
+      letter-spacing: 0.14em;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-mustard selection:text-forest">
+<body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
-    <div class="bg-forest text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold border border-forestLight">
+    <div class="bg-ink text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold border-2 border-sun">
       <span id="toast-icon">✨</span>
       <span id="toast-msg">Konfigurasi berhasil diperbarui!</span>
     </div>
   </div>
 
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-borderWarm">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetToBuilder()">
-        <div class="w-10 h-10 rounded-2xl bg-forest text-mustard flex items-center justify-center shadow-sm">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-            <path d="M9 7h6"/>
-            <path d="M9 11h4"/>
-          </svg>
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b-[3px] border-ink">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <button type="button" onclick="resetToBuilder()" class="flex items-center gap-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-sun border-[3px] border-ink flex items-center justify-center text-2xl shadow-[0_3px_0_0_#2D2A4A]">📚</div>
+        <div class="text-left">
+          <div class="text-xl font-bold leading-none">LembarKecil</div>
+          <div class="text-[11px] text-muted hidden sm:block">Pembuat buku latihan anak</div>
         </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-editorial font-bold text-lg sm:text-xl text-forest tracking-tight">LembarKecil</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-mustard/60 text-forest">Studio</span>
-          </div>
-          <p class="text-[11px] text-muted hidden sm:block">Generator Buku Worksheet Anak Siap Cetak & Jual</p>
-        </div>
-      </div>
+      </button>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openHistoryModal()" class="px-3.5 py-2 rounded-xl bg-white border border-borderWarm hover:border-forest/40 text-xs sm:text-sm font-semibold text-forest flex items-center gap-1.5 shadow-sm transition active:scale-95">
-          <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 8v4l3 3"/>
-            <circle cx="12" cy="12" r="9"/>
-          </svg>
-          <span>Paket Saya</span>
-          <span id="history-count-badge" class="ml-0.5 px-1.5 py-0.2 bg-sage text-forest text-[11px] rounded-full font-bold">0</span>
-        </button>
-      </div>
+      <button type="button" onclick="openHistoryModal()" class="btn-pop bg-white px-3 py-2 text-sm flex items-center gap-1.5">
+        <span>🗂️</span>
+        <span>Paket Saya</span>
+        <span id="history-count-badge" class="ml-0.5 px-2 bg-mint border-2 border-ink rounded-full text-xs font-bold">0</span>
+      </button>
     </div>
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ==================== VIEW 1: BUILDER DASHBOARD ==================== -->
-    <div id="view-builder" class="space-y-6 pb-24">
+    <!-- ==================== VIEW 1: BUILDER (LANGKAH DEMI LANGKAH) ==================== -->
+    <div id="view-builder" class="space-y-5 pb-6">
 
-      <!-- Hero Banner & Quick AI Prompt -->
-      <section class="bg-white rounded-3xl p-5 sm:p-7 border border-borderWarm shadow-card relative overflow-hidden">
-        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-sage/40 pointer-events-none"></div>
-        <div class="absolute right-12 -bottom-10 w-24 h-24 rounded-full bg-mustard/30 pointer-events-none"></div>
+      <!-- Intro -->
+      <section class="panel !p-5 flex items-center gap-4">
+        <div class="text-5xl animate-bounce-soft shrink-0">🦉</div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold leading-tight">Yuk, buat buku latihan!</h1>
+          <p class="text-sm text-muted mt-1">Ikuti 6 langkah dari atas ke bawah. Di akhir, kamu bisa melihat hasilnya dan mengunduh PDF.</p>
+        </div>
+      </section>
 
-        <div class="relative z-10 max-w-2xl">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracottaSoft text-terracotta text-xs font-bold mb-3">
-            <span>✦</span>
-            <span>Montessori & Kurikulum PAUD–SD</span>
+      <!-- Cara cepat (opsional) -->
+      <details class="group bg-white rounded-3xl border-[3px] border-ink shadow-card overflow-hidden">
+        <summary class="cursor-pointer list-none px-5 py-4 flex items-center justify-between font-bold select-none">
+          <span>⚡ Cara cepat: ketik saja yang kamu mau <span class="text-muted font-semibold text-sm">(opsional)</span></span>
+          <span class="text-2xl leading-none transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <div class="px-5 pb-5 space-y-3">
+          <p class="text-sm text-muted">Contoh: <em>"Tema laut untuk anak 5 tahun, 30 halaman, berhitung dan mewarnai"</em>. Langkah 1–3 akan diisi otomatis. Kamu tetap bisa mengubahnya nanti.</p>
+          <textarea id="ai-prompt-input" rows="2"
+            class="w-full bg-cream rounded-2xl p-3 text-sm text-ink placeholder-muted/70 border-[3px] border-line focus:outline-none focus:border-ink transition resize-none"
+            placeholder="Contoh: Tema hewan untuk anak 4 tahun, 25 halaman, mewarnai dan menebalkan huruf..."></textarea>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="fillSamplePrompt('Tema hewan darat untuk anak 4 tahun, 25 halaman, menebalkan huruf dan mewarnai')" class="text-xs px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink font-semibold transition">🦁 Hewan 4 th (25 hal)</button>
+              <button type="button" onclick="fillSamplePrompt('Tema luar angkasa usia 7 tahun, 40 halaman, perkalian, membaca jam dan labirin')" class="text-xs px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink font-semibold transition">🚀 Angkasa 7 th (40 hal)</button>
+            </div>
+            <button type="button" onclick="handleAutoFill()" class="btn-pop bg-grape text-white px-5 py-2.5 text-sm flex items-center justify-center gap-2 border-ink">
+              <span>✨</span><span>Isi Otomatis</span>
+            </button>
           </div>
-          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-forest leading-tight">
-            Mau bikin paket <span class="underline decoration-mustard decoration-4 underline-offset-4">worksheet</span> apa hari ini?
-          </h1>
-          <p class="text-sm text-muted mt-1.5">
-            Racik hingga 100 halaman latihan + cover AI + kunci jawaban otomatis dalam hitungan detik.
-          </p>
+        </div>
+      </details>
+
+      <!-- Stepper -->
+      <div class="bg-white rounded-3xl border-[3px] border-ink p-3 sm:p-4 shadow-card">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span id="step-counter" class="text-sm font-bold">Langkah 1 dari 6</span>
+          <span id="step-title-mini" class="text-sm text-muted font-semibold">Usia</span>
+        </div>
+        <nav id="stepper" class="grid grid-cols-6 gap-1 sm:gap-2"></nav>
+      </div>
+
+      <!-- ===== LANGKAH 1: USIA ===== -->
+      <section id="step-1" class="step-panel panel">
+        <div class="panel-head">
+          <span class="step-badge">1</span>
+          <div class="flex-1 min-w-0">
+            <h2>Anak usia berapa?</h2>
+            <p>Usia menentukan tingkat kesulitan soal. Pilih salah satu.</p>
+          </div>
         </div>
 
-        <!-- AI Quick Prompt Box -->
-        <div class="relative z-10 mt-5 bg-paper rounded-2xl p-3.5 sm:p-4 border border-borderWarm">
-          <label for="ai-prompt-input" class="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-            Ketik saja yang kamu mau
-          </label>
-          <textarea id="ai-prompt-input" rows="2"
-            class="w-full bg-white rounded-xl p-3 text-sm text-ink placeholder-muted/70 border border-borderWarm focus:outline-none focus:border-forest transition resize-none"
-            placeholder="Contoh: Tema laut untuk anak 5 tahun, 30 halaman, banyak berhitung dan mewarnai..."></textarea>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="age-selector-grid">
+          <button type="button" onclick="selectAge('3-4 th')" data-age="3-4 th" class="age-card card-opt p-3 sm:p-4 text-left">
+            <div class="text-lg sm:text-2xl font-bold">3–4 th</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-muted mt-0.5">PAUD / TK A</div>
+            <div class="text-[11px] text-muted mt-1.5 hidden sm:block">Angka 1–5, garis dasar & huruf besar</div>
+          </button>
+          <button type="button" onclick="selectAge('5-6 th')" data-age="5-6 th" class="age-card card-opt p-3 sm:p-4 text-left">
+            <div class="text-lg sm:text-2xl font-bold">5–6 th</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-muted mt-0.5">TK B / Pra-SD</div>
+            <div class="text-[11px] text-muted mt-1.5 hidden sm:block">Berhitung 1–15, suku kata & tambah</div>
+          </button>
+          <button type="button" onclick="selectAge('7-8 th')" data-age="7-8 th" class="age-card card-opt p-3 sm:p-4 text-left">
+            <div class="text-lg sm:text-2xl font-bold">7–8 th</div>
+            <div class="text-[11px] sm:text-xs font-semibold text-muted mt-0.5">SD Kelas 1–2</div>
+            <div class="text-[11px] text-muted mt-1.5 hidden sm:block">Perkalian, jam, uang & pecahan</div>
+          </button>
+        </div>
+        <p class="mt-4 text-sm">Tingkat yang dipilih: <span id="age-level-badge" class="font-bold bg-sunSoft border-2 border-ink rounded-full px-3 py-0.5">PAUD / TK A</span></p>
+      </section>
 
-          <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="fillSamplePrompt('Tema hewan darat untuk anak 4 tahun, 25 halaman, menebalkan huruf dan mewarnai')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-borderWarm text-muted hover:text-forest hover:border-forest/40 transition">
-                🦁 Hewan 4 th (25 hal)
-              </button>
-              <button type="button" onclick="fillSamplePrompt('Tema luar angkasa usia 7 tahun, 40 halaman, perkalian, membaca jam dan labirin')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-borderWarm text-muted hover:text-forest hover:border-forest/40 transition">
-                🚀 Angkasa 7 th (40 hal)
-              </button>
+      <!-- ===== LANGKAH 2: TEMA ===== -->
+      <section id="step-2" class="step-panel panel hidden">
+        <div class="panel-head">
+          <span class="step-badge">2</span>
+          <div class="flex-1 min-w-0">
+            <h2>Pilih tema gambar</h2>
+            <p>Gambar di soal akan mengikuti tema ini. Pilih satu tema.</p>
+          </div>
+        </div>
+        <p class="text-sm mb-3">Tema terpilih: <span id="selected-theme-label" class="font-bold bg-tomatoSoft border-2 border-ink rounded-full px-3 py-0.5">Hewan Darat</span></p>
+        <div id="theme-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+          <!-- Diisi oleh JS -->
+        </div>
+      </section>
+
+      <!-- ===== LANGKAH 3: ISI LATIHAN ===== -->
+      <section id="step-3" class="step-panel panel hidden">
+        <div class="panel-head">
+          <span class="step-badge">3</span>
+          <div class="flex-1 min-w-0">
+            <h2>Pilih jenis & jumlah latihan</h2>
+            <p>Tekan <b>+</b> atau <b>−</b> untuk mengatur jumlah halaman tiap jenis. Total minimal 5 dan maksimal 100 halaman.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div class="bg-sun border-[3px] border-ink rounded-2xl px-3 py-1 flex items-baseline gap-1.5">
+            <span id="total-exercise-pages" class="text-2xl font-bold">30</span>
+            <span class="text-xs font-bold">/ 100 hal latihan</span>
+          </div>
+          <span class="text-xs text-muted text-right">Isi cepat:</span>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          <button type="button" onclick="applyPagePreset(20)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">20 hal</button>
+          <button type="button" onclick="applyPagePreset(50)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">50 hal</button>
+          <button type="button" onclick="applyPagePreset(100)" class="px-3 py-1.5 rounded-xl bg-tomatoSoft border-2 border-ink text-xs font-bold transition">100 hal (penuh)</button>
+          <button type="button" onclick="applyPagePreset(0)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-tomato hover:text-tomato text-xs font-bold transition ml-auto">Reset</button>
+        </div>
+
+        <p class="text-xs font-bold text-muted uppercase tracking-wider mb-2">Latihan utama</p>
+        <div id="primary-activities-list" class="space-y-2">
+          <!-- Diisi oleh JS -->
+        </div>
+
+        <div class="mt-4">
+          <button type="button" onclick="toggleExtraActivities()" id="toggle-extra-btn"
+            class="w-full py-3 px-4 rounded-2xl bg-cream border-[3px] border-dashed border-ink/50 hover:border-ink text-sm font-bold flex items-center justify-center gap-2 transition">
+            <span id="extra-btn-icon">+</span>
+            <span id="extra-btn-label">Tambah jenis latihan lain (14)</span>
+          </button>
+          <div id="extra-activities-list" class="hidden space-y-2 mt-3">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+
+        <label class="mt-5 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-mintSoft border-[3px] border-ink cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" id="include-answers-checkbox" checked onchange="updateSummaryCounts()" class="w-5 h-5 accent-grape rounded" />
+            <div>
+              <div class="text-sm font-bold">Tambahkan kunci jawaban di akhir</div>
+              <div class="text-xs text-muted" id="answer-pages-hint">Otomatis +6 halaman kunci jawaban</div>
             </div>
-            <button type="button" onclick="handleAutoFill()"
-              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-terracotta hover:bg-[#d16a4e] text-white font-bold text-sm shadow-tactile-terracotta active:translate-y-0.5 transition flex items-center justify-center gap-2">
-              <span>✨</span>
-              <span>Isi Otomatis</span>
-            </button>
+          </div>
+          <span id="answer-pages-badge" class="text-sm font-bold bg-white border-2 border-ink rounded-xl px-2.5 py-0.5">+6 hal</span>
+        </label>
+      </section>
+
+      <!-- ===== LANGKAH 4: TAMPILAN ===== -->
+      <section id="step-4" class="step-panel panel hidden">
+        <div class="panel-head">
+          <span class="step-badge">4</span>
+          <div class="flex-1 min-w-0">
+            <h2>Bahasa & tampilan halaman</h2>
+            <p>Atur bahasa instruksi, warna latar, dan bingkai lembar kerja.</p>
+          </div>
+        </div>
+
+        <p class="text-xs font-bold text-muted uppercase tracking-wider mb-2">Bahasa instruksi & kosakata</p>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectLanguage('id')" data-lang="id" class="lang-btn card-opt py-3 px-2 text-sm font-bold flex flex-col items-center gap-1">
+            <span class="text-2xl">🇮🇩</span><span>Indonesia</span>
+          </button>
+          <button type="button" onclick="selectLanguage('en')" data-lang="en" class="lang-btn card-opt py-3 px-2 text-sm font-bold flex flex-col items-center gap-1">
+            <span class="text-2xl">🇬🇧</span><span>English</span>
+          </button>
+          <button type="button" onclick="selectLanguage('zh')" data-lang="zh" class="lang-btn card-opt py-3 px-2 text-sm font-bold flex flex-col items-center gap-1">
+            <span class="text-2xl">🇨🇳</span><span>中文</span>
+          </button>
+        </div>
+
+        <p class="text-xs font-bold text-muted uppercase tracking-wider mt-6 mb-2">Warna latar halaman</p>
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-cream border-[3px] border-line">
+          <div class="flex items-center gap-3">
+            <span id="selected-color-swatch" class="w-8 h-8 rounded-full border-[3px] border-ink" style="background-color: #FFFDF9;"></span>
+            <span id="selected-color-name" class="text-sm font-bold">Krem Lembut</span>
+          </div>
+          <button type="button" onclick="openColorModal()" class="btn-pop bg-white px-4 py-2 text-sm">Ubah warna</button>
+        </div>
+
+        <p class="text-xs font-bold text-muted uppercase tracking-wider mt-6 mb-2">Bingkai halaman: <span id="selected-border-name" class="text-ink normal-case tracking-normal">Garis</span></p>
+        <div id="border-selector-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+          <!-- Diisi oleh JS -->
+        </div>
+      </section>
+
+      <!-- ===== LANGKAH 5: COVER ===== -->
+      <section id="step-5" class="step-panel panel hidden">
+        <div class="panel-head">
+          <span class="step-badge">5</span>
+          <div class="flex-1 min-w-0">
+            <h2>Judul & sampul buku</h2>
+            <p>Judul dan nama penerbit akan tampil di sampul dan di kaki setiap halaman.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="cover-title-input" class="block text-sm font-bold mb-1.5">Judul buku</label>
+            <input type="text" id="cover-title-input" value="Petualangan Hewan Darat" oninput="refreshCoverPreview()"
+              class="w-full px-4 py-3 rounded-2xl bg-cream border-[3px] border-line text-sm font-bold focus:outline-none focus:border-ink transition"
+              placeholder="Contoh: Kebun Binatang Seru" />
+          </div>
+          <div>
+            <label for="publisher-name-input" class="block text-sm font-bold mb-1.5">Nama penerbit / toko <span class="text-muted font-semibold">(opsional)</span></label>
+            <input type="text" id="publisher-name-input" value="Toko Laris" oninput="refreshCoverPreview()"
+              class="w-full px-4 py-3 rounded-2xl bg-cream border-[3px] border-line text-sm font-bold focus:outline-none focus:border-ink transition"
+              placeholder="Contoh: Toko Laris / Mom & Kids" />
+          </div>
+        </div>
+
+        <p class="text-xs font-bold text-muted uppercase tracking-wider mt-6 mb-2">Cara membuat sampul</p>
+        <div class="space-y-2.5">
+          <div onclick="selectCoverMode('ai')" id="cover-mode-ai" class="cover-mode-card card-opt cursor-pointer p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-sun border-2 border-ink flex items-center justify-center text-xl shrink-0">🎨</div>
+              <div>
+                <div class="font-bold text-sm">Sampul otomatis</div>
+                <div class="text-xs text-muted">Dibuat langsung sesuai tema dan judul</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-grape text-white text-[11px] font-bold shrink-0">Disarankan</span>
+          </div>
+
+          <div onclick="selectCoverMode('prompt')" id="cover-mode-prompt" class="cover-mode-card card-opt cursor-pointer p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-ink flex items-center justify-center text-xl shrink-0">🪄</div>
+              <div>
+                <div class="font-bold text-sm">Buat sendiri pakai AI lain</div>
+                <div class="text-xs text-muted">Salin prompt untuk ChatGPT / Gemini / Midjourney</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-mint text-ink text-[11px] font-bold shrink-0">Gratis</span>
+          </div>
+
+          <div onclick="selectCoverMode('upload')" id="cover-mode-upload" class="cover-mode-card card-opt cursor-pointer p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-ink flex items-center justify-center text-xl shrink-0">🖼️</div>
+              <div>
+                <div class="font-bold text-sm">Pakai gambar sendiri</div>
+                <div class="text-xs text-muted" id="upload-status-text">Unggah gambar JPG/PNG milikmu</div>
+              </div>
+            </div>
+            <label class="btn-pop bg-white px-3 py-1.5 text-xs shrink-0 cursor-pointer" onclick="event.stopPropagation()">
+              Pilih file
+              <input type="file" id="custom-cover-input" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
+            </label>
+          </div>
+
+          <div onclick="selectCoverMode('minimal')" id="cover-mode-minimal" class="cover-mode-card card-opt cursor-pointer p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-line flex items-center justify-center text-xl shrink-0">📄</div>
+              <div>
+                <div class="font-bold text-sm">Sampul polos</div>
+                <div class="text-xs text-muted">Sederhana dan hemat tinta</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t-2 border-dashed border-line grid grid-cols-1 sm:grid-cols-2 gap-5 items-start">
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs font-bold text-muted uppercase tracking-wider mb-2">Gaya sampul</p>
+              <div class="inline-flex gap-1.5">
+                <button type="button" onclick="selectCoverStyle('Ceria')" data-cstyle="Ceria" class="cstyle-btn px-4 py-2 rounded-xl border-[3px] border-ink bg-sun text-sm font-bold transition">Ceria</button>
+                <button type="button" onclick="selectCoverStyle('Pastel')" data-cstyle="Pastel" class="cstyle-btn px-4 py-2 rounded-xl border-[3px] border-ink bg-white text-sm font-bold transition">Pastel</button>
+                <button type="button" onclick="selectCoverStyle('Komik')" data-cstyle="Komik" class="cstyle-btn px-4 py-2 rounded-xl border-[3px] border-ink bg-white text-sm font-bold transition">Komik</button>
+              </div>
+            </div>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none bg-cream px-4 py-3 rounded-2xl border-[3px] border-line">
+              <input type="checkbox" id="cover-ribbon-checkbox" checked onchange="refreshCoverPreview()" class="w-5 h-5 accent-grape rounded" />
+              <span class="text-sm font-bold">Tampilkan pita jumlah halaman</span>
+            </label>
+          </div>
+          <div class="flex flex-col items-center">
+            <p class="text-xs font-bold text-muted uppercase tracking-wider mb-2">Pratinjau sampul</p>
+            <canvas id="preview-cover-canvas" width="420" height="594" class="w-40 sm:w-48 h-auto rounded-2xl border-[3px] border-ink bg-white"></canvas>
           </div>
         </div>
       </section>
 
-      <!-- Desktop 2-Column Layout / Mobile Stacked -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- LEFT COLUMN (Steps 1, 2, 4, 5) -->
-        <div class="lg:col-span-7 space-y-6">
-
-          <!-- STEP 1: USIA ANAK -->
-          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold flex items-center justify-center">1</span>
-                <div>
-                  <h2 class="font-bold text-base sm:text-lg text-forest">Usia Anak</h2>
-                  <p class="text-xs text-muted">Menyesuaikan tingkat kesulitan soal otomatis</p>
-                </div>
-              </div>
-              <span id="age-level-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sage text-forest">Level: PAUD / TK A</span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="age-selector-grid">
-              <button type="button" onclick="selectAge('3-4 th')" data-age="3-4 th"
-                class="age-card group p-3.5 sm:p-4 rounded-2xl border-2 border-forest bg-mustardSoft text-left transition relative">
-                <div class="text-lg sm:text-xl font-extrabold text-forest">3–4 th</div>
-                <div class="text-[11px] font-medium text-muted mt-0.5">PAUD / TK A</div>
-                <div class="text-[10px] text-forest/80 mt-1.5 hidden sm:block">Angka 1–5, garis dasar & huruf besar</div>
-              </button>
-
-              <button type="button" onclick="selectAge('5-6 th')" data-age="5-6 th"
-                class="age-card group p-3.5 sm:p-4 rounded-2xl border-2 border-borderWarm bg-paper hover:border-forest/40 text-left transition relative">
-                <div class="text-lg sm:text-xl font-extrabold text-ink">5–6 th</div>
-                <div class="text-[11px] font-medium text-muted mt-0.5">TK B / Pra-SD</div>
-                <div class="text-[10px] text-muted mt-1.5 hidden sm:block">Berhitung 1–15, suku kata & tambah</div>
-              </button>
-
-              <button type="button" onclick="selectAge('7-8 th')" data-age="7-8 th"
-                class="age-card group p-3.5 sm:p-4 rounded-2xl border-2 border-borderWarm bg-paper hover:border-forest/40 text-left transition relative">
-                <div class="text-lg sm:text-xl font-extrabold text-ink">7–8 th</div>
-                <div class="text-[11px] font-medium text-muted mt-0.5">SD Kelas 1–2</div>
-                <div class="text-[10px] text-muted mt-1.5 hidden sm:block">Perkalian, jam, uang & pecahan</div>
-              </button>
-            </div>
-          </section>
-
-          <!-- STEP 2: TEMA -->
-          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold flex items-center justify-center">2</span>
-                <div>
-                  <h2 class="font-bold text-base sm:text-lg text-forest">Tema Ilustrasi</h2>
-                  <p class="text-xs text-muted">Pilih 1 tema utama atau campur semua</p>
-                </div>
-              </div>
-              <span id="selected-theme-label" class="text-xs font-bold text-terracotta bg-terracottaSoft px-3 py-1 rounded-full">Hewan Darat</span>
-            </div>
-
-            <div id="theme-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-              <!-- Populated by JS -->
-            </div>
-          </section>
-
-          <!-- STEP 4: BAHASA & TAMPILAN -->
-          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card space-y-5">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold flex items-center justify-center">4</span>
-              <div>
-                <h2 class="font-bold text-base sm:text-lg text-forest">Bahasa & Tampilan Halaman</h2>
-                <p class="text-xs text-muted">Atur bahasa instruksi, warna latar & bingkai lembar kerja</p>
-              </div>
-            </div>
-
-            <!-- Bahasa -->
-            <div>
-              <label class="block text-xs font-bold text-muted uppercase tracking-wider mb-2">Bahasa Instruksi & Kosakata</label>
-              <div class="grid grid-cols-3 gap-2.5">
-                <button type="button" onclick="selectLanguage('id')" data-lang="id"
-                  class="lang-btn py-2.5 px-3 rounded-xl border-2 border-forest bg-sage/50 text-forest font-bold text-sm flex items-center justify-center gap-2 transition">
-                  <span>🇮🇩</span><span>Indonesia</span>
-                </button>
-                <button type="button" onclick="selectLanguage('en')" data-lang="en"
-                  class="lang-btn py-2.5 px-3 rounded-xl border-2 border-borderWarm bg-paper text-ink font-semibold text-sm flex items-center justify-center gap-2 hover:border-forest/40 transition">
-                  <span>🇬🇧</span><span>English</span>
-                </button>
-                <button type="button" onclick="selectLanguage('zh')" data-lang="zh"
-                  class="lang-btn py-2.5 px-3 rounded-xl border-2 border-borderWarm bg-paper text-ink font-semibold text-sm flex items-center justify-center gap-2 hover:border-forest/40 transition">
-                  <span>🇨🇳</span><span>中文</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Warna Halaman Trigger & Preview -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div class="p-3.5 rounded-2xl bg-paper border border-borderWarm flex items-center justify-between">
-                <div>
-                  <div class="text-xs font-bold text-forest">Warna Halaman</div>
-                  <div id="selected-color-name" class="text-xs text-muted mt-0.5">Krem Lembut (Default)</div>
-                </div>
-                <button type="button" onclick="openColorModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-borderWarm shadow-sm hover:border-forest transition">
-                  <span id="selected-color-swatch" class="w-5 h-5 rounded-full border border-black/15" style="background-color: #FFFDF9;"></span>
-                  <span class="text-xs font-bold text-forest">Ubah</span>
-                </button>
-              </div>
-
-              <div class="p-3.5 rounded-2xl bg-paper border border-borderWarm flex items-center justify-between">
-                <div>
-                  <div class="text-xs font-bold text-forest">Bingkai Halaman</div>
-                  <div id="selected-border-name" class="text-xs text-muted mt-0.5">Garis Klasik</div>
-                </div>
-                <span class="text-xs font-semibold text-forest bg-sage/60 px-2.5 py-1 rounded-lg">7 Gaya</span>
-              </div>
-            </div>
-
-            <!-- Bingkai Halaman Visual Selector -->
-            <div>
-              <label class="block text-xs font-bold text-muted uppercase tracking-wider mb-2">Pilih Gaya Bingkai</label>
-              <div id="border-selector-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-          </section>
-
-          <!-- STEP 5: COVER & PENERBIT -->
-          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card space-y-5">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold flex items-center justify-center">5</span>
-              <div>
-                <h2 class="font-bold text-base sm:text-lg text-forest">Cover & Identitas Penerbit</h2>
-                <p class="text-xs text-muted">Tampil di sampul depan dan kaki setiap halaman</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="cover-title-input" class="block text-xs font-bold text-forest mb-1.5">Judul Cover Buku</label>
-                <input type="text" id="cover-title-input" value="Petualangan Hewan Darat"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-sm font-semibold text-ink focus:outline-none focus:border-forest transition"
-                  placeholder="Contoh: Kebun Binatang Seru" />
-              </div>
-              <div>
-                <label for="publisher-name-input" class="block text-xs font-bold text-forest mb-1.5">Nama Penerbit / Toko (Opsional)</label>
-                <input type="text" id="publisher-name-input" value="Toko Laris"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-borderWarm text-sm font-semibold text-ink focus:outline-none focus:border-forest transition"
-                  placeholder="Contoh: Toko Laris / Mom & Kids" />
-              </div>
-            </div>
-
-            <!-- Cover Mode Options -->
-            <div class="space-y-2.5">
-              <label class="block text-xs font-bold text-muted uppercase tracking-wider">Metode Pembuatan Cover</label>
-
-              <div onclick="selectCoverMode('ai')" id="cover-mode-ai"
-                class="cover-mode-card cursor-pointer p-3.5 rounded-2xl border-2 border-forest bg-sage/30 flex items-center justify-between transition">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-forest text-mustard flex items-center justify-center text-lg shrink-0">🎨</div>
-                  <div>
-                    <div class="font-bold text-sm text-forest">Cover AI Instan</div>
-                    <div class="text-xs text-muted">Otomatis dilukis sesuai tema, judul & gaya pilihanmu</div>
-                  </div>
-                </div>
-                <span class="px-2.5 py-1 rounded-full bg-forest text-white text-[11px] font-bold shrink-0">Aktif</span>
-              </div>
-
-              <div onclick="selectCoverMode('prompt')" id="cover-mode-prompt"
-                class="cover-mode-card cursor-pointer p-3.5 rounded-2xl border-2 border-borderWarm bg-paper hover:border-forest/40 flex items-center justify-between transition">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-white border border-borderWarm text-terracotta flex items-center justify-center text-lg shrink-0">🪄</div>
-                  <div>
-                    <div class="font-bold text-sm text-ink">Buat sendiri pakai prompt</div>
-                    <div class="text-xs text-muted">Salin prompt siap pakai untuk ChatGPT / Midjourney / Gemini</div>
-                  </div>
-                </div>
-                <span class="px-2.5 py-1 rounded-full bg-sage text-forest text-[11px] font-bold shrink-0">Gratis</span>
-              </div>
-
-              <div onclick="selectCoverMode('upload')" id="cover-mode-upload"
-                class="cover-mode-card cursor-pointer p-3.5 rounded-2xl border-2 border-borderWarm bg-paper hover:border-forest/40 flex items-center justify-between transition">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-white border border-borderWarm text-forest flex items-center justify-center text-lg shrink-0">🖼️</div>
-                  <div>
-                    <div class="font-bold text-sm text-ink">Unggah gambar sendiri</div>
-                    <div class="text-xs text-muted" id="upload-status-text">Gunakan ilustrasi cover JPG/PNG milikmu</div>
-                  </div>
-                </div>
-                <label class="px-3 py-1.5 rounded-xl bg-white border border-borderWarm text-xs font-bold text-forest hover:bg-sage/40 cursor-pointer shrink-0" onclick="event.stopPropagation()">
-                  Pilih File
-                  <input type="file" id="custom-cover-input" accept="image/*" class="hidden" onchange="handleCoverUpload(event)" />
-                </label>
-              </div>
-
-              <div onclick="selectCoverMode('minimal')" id="cover-mode-minimal"
-                class="cover-mode-card cursor-pointer p-3.5 rounded-2xl border-2 border-borderWarm bg-paper hover:border-forest/40 flex items-center justify-between transition">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-xl bg-white border border-borderWarm text-muted flex items-center justify-center text-lg shrink-0">📄</div>
-                  <div>
-                    <div class="font-bold text-sm text-ink">Nanti saja (Cover Tipografi)</div>
-                    <div class="text-xs text-muted">Sampul minimalis bersih siap cetak hemat tinta</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Gaya Cover & Pita -->
-            <div class="pt-1 border-t border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <label class="block text-xs font-bold text-muted uppercase tracking-wider mb-2">Gaya Cover</label>
-                <div class="inline-flex p-1 rounded-xl bg-paper border border-borderWarm gap-1">
-                  <button type="button" onclick="selectCoverStyle('Ceria')" data-cstyle="Ceria"
-                    class="cstyle-btn px-3.5 py-1.5 rounded-lg bg-forest text-white text-xs font-bold transition">Ceria</button>
-                  <button type="button" onclick="selectCoverStyle('Pastel')" data-cstyle="Pastel"
-                    class="cstyle-btn px-3.5 py-1.5 rounded-lg text-muted hover:text-forest text-xs font-bold transition">Pastel</button>
-                  <button type="button" onclick="selectCoverStyle('Komik')" data-cstyle="Komik"
-                    class="cstyle-btn px-3.5 py-1.5 rounded-lg text-muted hover:text-forest text-xs font-bold transition">Komik</button>
-                </div>
-              </div>
-
-              <label class="flex items-center gap-2.5 cursor-pointer select-none bg-paper px-3.5 py-2.5 rounded-xl border border-borderWarm">
-                <input type="checkbox" id="cover-ribbon-checkbox" checked class="w-4 h-4 accent-forest rounded" />
-                <span class="text-xs font-bold text-forest">Pita jumlah halaman di cover</span>
-              </label>
-            </div>
-          </section>
-
+      <!-- ===== LANGKAH 6: CEK & BUAT ===== -->
+      <section id="step-6" class="step-panel panel hidden">
+        <div class="panel-head">
+          <span class="step-badge">6</span>
+          <div class="flex-1 min-w-0">
+            <h2>Cek lagi, lalu buat paket</h2>
+            <p>Ini ringkasan pilihanmu. Kalau mau mengubah sesuatu, tekan langkah di atas atau tombol Kembali.</p>
+          </div>
         </div>
 
-        <!-- RIGHT COLUMN (Step 3: Isi Paket & Sticky Summary) -->
-        <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
-          <section class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-extrabold flex items-center justify-center">3</span>
-                <div>
-                  <h2 class="font-bold text-base sm:text-lg text-forest">Isi Paket Latihan</h2>
-                  <p class="text-xs text-muted">Atur 5 sampai 100 halaman</p>
-                </div>
-              </div>
+        <dl class="divide-y-2 divide-dashed divide-line rounded-2xl border-[3px] border-line bg-cream overflow-hidden">
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Usia anak</dt><dd id="rv-age" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Tema</dt><dd id="rv-theme" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Judul buku</dt><dd id="rv-cover" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Bahasa</dt><dd id="rv-lang" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Warna & bingkai</dt><dd id="rv-style" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Halaman latihan</dt><dd id="rv-pages" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3"><dt class="text-sm text-muted font-semibold">Kunci jawaban</dt><dd id="rv-answers" class="text-sm font-bold text-right">-</dd></div>
+          <div class="flex justify-between gap-3 px-4 py-3 bg-sunSoft"><dt class="text-sm font-bold">Total halaman PDF</dt><dd class="text-base font-bold text-right"><span id="rv-total">0</span> hal</dd></div>
+        </dl>
 
-              <!-- Live Page Counter Pill -->
-              <div class="flex items-center gap-1.5 bg-mustardSoft border-2 border-mustard px-3 py-1 rounded-2xl">
-                <span id="total-exercise-pages" class="text-lg font-extrabold text-forest">30</span>
-                <span class="text-[11px] font-bold text-muted">/ 100 hal</span>
-              </div>
-            </div>
+        <button type="button" onclick="startGeneration()" id="generate-cta-btn"
+          class="btn-pop mt-6 w-full py-4 px-6 bg-grape text-white text-lg flex items-center justify-center gap-2.5 border-ink">
+          <span>🚀 Buat paket <span id="cta-total-pages">37</span> halaman</span>
+        </button>
+        <p class="text-xs text-center text-muted mt-3">Hasilnya bisa dilihat dan diperiksa dulu sebelum diunduh ke PDF.</p>
+      </section>
 
-            <!-- Quick Presets -->
-            <div class="flex items-center gap-1.5 mb-4 overflow-x-auto pb-1">
-              <span class="text-[11px] font-semibold text-muted mr-1">Cepat:</span>
-              <button type="button" onclick="applyPagePreset(20)" class="px-2.5 py-1 rounded-lg bg-paper hover:bg-sage/60 border border-borderWarm text-xs font-bold text-forest transition">20 Hal</button>
-              <button type="button" onclick="applyPagePreset(50)" class="px-2.5 py-1 rounded-lg bg-paper hover:bg-sage/60 border border-borderWarm text-xs font-bold text-forest transition">50 Hal</button>
-              <button type="button" onclick="applyPagePreset(100)" class="px-2.5 py-1 rounded-lg bg-terracottaSoft hover:bg-terracotta hover:text-white border border-terracotta/30 text-xs font-bold text-terracotta transition">100 Hal (Full)</button>
-              <button type="button" onclick="applyPagePreset(0)" class="px-2.5 py-1 rounded-lg bg-paper hover:bg-red-50 border border-borderWarm text-xs font-semibold text-muted hover:text-red-600 transition ml-auto">Reset</button>
-            </div>
-
-            <!-- Main 10 Activities List -->
-            <div id="primary-activities-list" class="space-y-2">
-              <!-- Populated by JS -->
-            </div>
-
-            <!-- Expandable 14 Extra Activities -->
-            <div class="mt-3">
-              <button type="button" onclick="toggleExtraActivities()" id="toggle-extra-btn"
-                class="w-full py-2.5 px-4 rounded-xl bg-paper hover:bg-sage/40 border border-dashed border-forest/40 text-xs font-bold text-forest flex items-center justify-center gap-2 transition">
-                <span id="extra-btn-icon">+</span>
-                <span id="extra-btn-label">Tambah jenis latihan (14)</span>
-              </button>
-
-              <div id="extra-activities-list" class="hidden space-y-2 mt-2.5 pt-2.5 border-t border-borderWarm">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-
-            <!-- Cover & Answer Key Summary Rows -->
-            <div class="mt-4 pt-3.5 border-t border-borderWarm space-y-2.5">
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-paper text-xs">
-                <span class="font-bold text-forest flex items-center gap-1.5"><span>⭐</span> Sampul / Cover Depan</span>
-                <span class="font-extrabold text-forest bg-white px-2.5 py-0.5 rounded-lg border border-borderWarm">1 hal</span>
-              </div>
-
-              <label class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-sage/40 border border-sage cursor-pointer">
-                <div class="flex items-center gap-2.5">
-                  <input type="checkbox" id="include-answers-checkbox" checked onchange="updateSummaryCounts()" class="w-4 h-4 accent-forest rounded" />
-                  <div>
-                    <div class="text-xs font-bold text-forest">Kunci jawaban di bagian akhir</div>
-                    <div class="text-[11px] text-muted" id="answer-pages-hint">Otomatis +6 halaman kunci jawaban</div>
-                  </div>
-                </div>
-                <span id="answer-pages-badge" class="text-xs font-extrabold text-forest bg-white px-2.5 py-0.5 rounded-lg border border-borderWarm">+6 hal</span>
-              </label>
-            </div>
-
-            <!-- Primary CTA Button -->
-            <div class="mt-5">
-              <button type="button" onclick="startGeneration()" id="generate-cta-btn"
-                class="w-full py-4 px-6 rounded-2xl bg-forest hover:bg-forestLight text-white font-extrabold text-base shadow-tactile active:translate-y-0.5 transition flex items-center justify-center gap-2.5">
-                <span>Buat paket <span id="cta-total-pages">37</span> halaman</span>
-                <svg class="w-5 h-5 text-mustard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14"/>
-                  <path d="m12 5 7 7-7 7"/>
-                </svg>
-              </button>
-              <p class="text-[11px] text-center text-muted mt-2">
-                Hasilnya bisa dilihat dan diperbaiki dulu sebelum diunduh ke PDF.
-              </p>
-            </div>
-          </section>
-        </div>
-
+      <!-- Tombol navigasi langkah -->
+      <div class="sticky bottom-3 z-20 flex gap-3 pt-1">
+        <button id="btn-prev" type="button" onclick="prevStep()" class="btn-pop bg-white px-5 py-3 text-sm flex-1 sm:flex-none sm:min-w-[9rem]">← Kembali</button>
+        <button id="btn-next" type="button" onclick="nextStep()" class="btn-pop bg-sun px-5 py-3 text-sm flex-1 sm:flex-none sm:min-w-[9rem]">Lanjut →</button>
       </div>
     </div>
 
     <!-- ==================== VIEW 2: ANIMATED GENERATION PROGRESS ==================== -->
-    <div id="view-generating" class="hidden max-w-xl mx-auto py-6 sm:py-12">
-      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-borderWarm shadow-card text-center space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-mustardSoft border border-mustard text-xs font-bold text-forest">
-          <span class="w-2 h-2 rounded-full bg-terracotta animate-ping"></span>
+    <div id="view-generating" class="hidden max-w-xl mx-auto py-6 sm:py-10">
+      <div class="panel text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sunSoft border-2 border-ink text-sm font-bold">
+          <span class="w-2.5 h-2.5 rounded-full bg-tomato animate-ping"></span>
           <span id="gen-status-pill">Melukis cover dengan AI...</span>
         </div>
 
         <div>
-          <h2 id="gen-main-heading" class="font-editorial text-2xl sm:text-3xl font-bold text-forest">
-            Cover kamu sedang dilukis
-          </h2>
-          <p id="gen-sub-heading" class="text-xs sm:text-sm text-muted mt-1">
-            Menyiapkan ilustrasi <span id="gen-theme-name" class="font-bold text-forest">Hewan Darat</span> untuk usia <span id="gen-age-name" class="font-bold text-forest">3–4 th</span>
+          <h2 id="gen-main-heading" class="text-2xl sm:text-3xl font-bold">Cover kamu sedang dilukis</h2>
+          <p id="gen-sub-heading" class="text-sm text-muted mt-1">
+            Menyiapkan ilustrasi <span id="gen-theme-name" class="font-bold text-ink">Hewan Darat</span> untuk usia <span id="gen-age-name" class="font-bold text-ink">3–4 th</span>
           </p>
         </div>
 
-        <!-- Live Animated Canvas/SVG Sketch Box -->
-        <div class="relative mx-auto w-56 h-72 rounded-2xl bg-paper border-2 border-forest/20 shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden">
-          <!-- Decorative corner sparkles -->
-          <span class="absolute top-3 left-3 text-terracotta text-sm animate-pulse">✦</span>
-          <span class="absolute bottom-3 right-3 text-forest text-sm animate-pulse">✦</span>
+        <!-- Kotak animasi -->
+        <div class="relative mx-auto w-56 h-72 rounded-3xl bg-cream border-[3px] border-ink flex flex-col items-center justify-center p-4 overflow-hidden">
+          <span class="absolute top-3 left-3 text-tomato text-sm animate-pulse">✦</span>
+          <span class="absolute bottom-3 right-3 text-grape text-sm animate-pulse">✦</span>
 
-          <!-- Phase 1: AI Sketching Illustration -->
+          <!-- Tahap 1: sketsa cover -->
           <div id="gen-sketch-stage" class="flex flex-col items-center">
-            <svg class="w-28 h-28 text-forest" viewBox="0 0 120 120" fill="none">
-              <rect x="15" y="15" width="90" height="90" rx="18" stroke="#E07A5F" stroke-width="3" class="sketch-path"/>
-              <circle cx="60" cy="52" r="20" stroke="#1B4332" stroke-width="3" class="sketch-path"/>
-              <path d="M35 88 C42 72, 78 72, 85 88" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" class="sketch-path"/>
-              <path d="M25 60 Q 45 40, 60 60 T 95 60" stroke="#F2CC8F" stroke-width="4" stroke-linecap="round" class="sketch-path"/>
+            <svg class="w-28 h-28" viewBox="0 0 120 120" fill="none">
+              <rect x="15" y="15" width="90" height="90" rx="18" stroke="#FF6B6B" stroke-width="3" class="sketch-path"/>
+              <circle cx="60" cy="52" r="20" stroke="#2D2A4A" stroke-width="3" class="sketch-path"/>
+              <path d="M35 88 C42 72, 78 72, 85 88" stroke="#7B61FF" stroke-width="3" stroke-linecap="round" class="sketch-path"/>
+              <path d="M25 60 Q 45 40, 60 60 T 95 60" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" class="sketch-path"/>
             </svg>
             <span class="text-xs font-bold text-muted mt-3">AI sedang melukis... <span id="gen-timer-sec">1</span> dtk</span>
           </div>
 
-          <!-- Phase 2: Page Assembly Preview -->
-          <div id="gen-page-stage" class="hidden w-full h-full flex flex-col justify-between bg-white rounded-xl p-3 border border-borderWarm shadow-sm text-left">
-            <div class="flex items-center justify-between border-b border-borderWarm pb-1.5">
-              <span class="text-[10px] font-extrabold text-forest truncate" id="gen-live-activity">Menebalkan Huruf</span>
-              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sage text-forest" id="gen-live-pagenum">Hal 1</span>
+          <!-- Tahap 2: rakit halaman -->
+          <div id="gen-page-stage" class="hidden w-full h-full flex flex-col justify-between bg-white rounded-2xl p-3 border-2 border-line text-left">
+            <div class="flex items-center justify-between border-b-2 border-line pb-1.5">
+              <span class="text-[11px] font-bold truncate" id="gen-live-activity">Menebalkan Huruf</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sun border border-ink" id="gen-live-pagenum">Hal 1</span>
             </div>
             <div class="my-auto space-y-2 py-2">
-              <div class="h-3 w-3/4 bg-paper rounded"></div>
+              <div class="h-3 w-3/4 bg-cream rounded"></div>
               <div class="grid grid-cols-3 gap-1.5">
-                <div class="h-10 rounded-lg bg-mustardSoft border border-mustard/50 flex items-center justify-center text-sm">🦁</div>
-                <div class="h-10 rounded-lg bg-sage/40 border border-sage flex items-center justify-center text-sm">🐘</div>
-                <div class="h-10 rounded-lg bg-terracottaSoft border border-terracotta/30 flex items-center justify-center text-sm">🦒</div>
+                <div class="h-10 rounded-xl bg-sunSoft border-2 border-line flex items-center justify-center text-sm">🦁</div>
+                <div class="h-10 rounded-xl bg-mintSoft border-2 border-line flex items-center justify-center text-sm">🐘</div>
+                <div class="h-10 rounded-xl bg-tomatoSoft border-2 border-line flex items-center justify-center text-sm">🦒</div>
               </div>
-              <div class="h-2.5 w-full bg-paper rounded"></div>
-              <div class="h-2.5 w-5/6 bg-paper rounded"></div>
+              <div class="h-2.5 w-full bg-cream rounded"></div>
+              <div class="h-2.5 w-5/6 bg-cream rounded"></div>
             </div>
-            <div class="text-[9px] text-muted text-right font-semibold" id="gen-live-footer">Toko Laris</div>
+            <div class="text-[10px] text-muted text-right font-semibold" id="gen-live-footer">Toko Laris</div>
           </div>
         </div>
 
-        <!-- Progress Bar -->
+        <!-- Progress bar -->
         <div class="space-y-1.5 text-left">
-          <div class="flex justify-between text-xs font-bold">
-            <span id="gen-progress-label" class="text-forest">Melukis cover</span>
-            <span id="gen-progress-percent" class="text-terracotta">0%</span>
+          <div class="flex justify-between text-sm font-bold">
+            <span id="gen-progress-label">Melukis cover</span>
+            <span id="gen-progress-percent" class="text-tomato">0%</span>
           </div>
-          <div class="w-full h-3 bg-paper rounded-full overflow-hidden border border-borderWarm p-0.5">
-            <div id="gen-progress-bar" class="h-full bg-gradient-to-r from-forest via-forestLight to-terracotta rounded-full transition-all duration-150" style="width: 0%"></div>
+          <div class="w-full h-4 bg-cream rounded-full overflow-hidden border-[3px] border-ink">
+            <div id="gen-progress-bar" class="h-full bg-gradient-to-r from-grape via-sky to-mint rounded-full transition-all duration-150" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Real-time Checklist -->
-        <div id="gen-checklist" class="bg-paper rounded-2xl p-4 border border-borderWarm text-left space-y-2.5 text-xs">
-          <!-- Populated dynamically -->
+        <!-- Daftar centang -->
+        <div id="gen-checklist" class="bg-cream rounded-2xl p-4 border-[3px] border-line text-left space-y-2.5 text-sm">
+          <!-- Diisi oleh JS -->
         </div>
       </div>
     </div>
 
-    <!-- ==================== VIEW 3: RESULT DASHBOARD & FULL BOOK PREVIEW ==================== -->
-    <div id="view-result" class="hidden space-y-6 pb-20">
+    <!-- ==================== VIEW 3: HASIL & PRATINJAU ==================== -->
+    <div id="view-result" class="hidden space-y-5 pb-20">
 
-      <!-- Top Success Banner -->
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <button type="button" onclick="backToEdit()" class="inline-flex items-center gap-1.5 text-xs font-bold text-muted hover:text-forest mb-2 transition">
-              <span>←</span><span>Ubah pengaturan isi paket</span>
-            </button>
-            <div class="flex items-center gap-2">
-              <h1 id="res-book-title" class="font-editorial text-2xl sm:text-3xl font-bold text-forest">Petualangan Hewan Darat</h1>
-              <span class="px-2.5 py-0.5 rounded-full bg-sage text-forest text-xs font-extrabold">Siap Cetak</span>
-            </div>
-            <p class="text-xs sm:text-sm text-muted mt-1" id="res-meta-line">
-              Usia 3–4 th • Bahasa Indonesia • Penerbit: Toko Laris
-            </p>
-          </div>
+      <!-- Banner hasil -->
+      <div class="panel">
+        <button type="button" onclick="backToEdit()" class="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-ink mb-3 transition">
+          <span>←</span><span>Ubah pengaturan</span>
+        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 id="res-book-title" class="text-2xl sm:text-3xl font-bold">Petualangan Hewan Darat</h1>
+          <span class="px-3 py-0.5 rounded-full bg-mint border-2 border-ink text-xs font-bold">Siap cetak</span>
+        </div>
+        <p class="text-sm text-muted mt-1" id="res-meta-line">Usia 3–4 th • Bahasa Indonesia • Penerbit: Toko Laris</p>
 
-          <div class="flex flex-wrap gap-2">
-            <span id="res-badge-ex" class="px-3 py-1.5 rounded-xl bg-mustardSoft border border-mustard text-xs font-extrabold text-forest">30 halaman latihan</span>
-            <span id="res-badge-ans" class="px-3 py-1.5 rounded-xl bg-sage/60 border border-sage text-xs font-extrabold text-forest">+ 6 kunci jawaban</span>
-            <span id="res-badge-total" class="px-3 py-1.5 rounded-xl bg-forest text-white text-xs font-extrabold">Total 37 hal PDF</span>
-          </div>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <span id="res-badge-ex" class="px-3 py-1.5 rounded-xl bg-sunSoft border-2 border-ink text-xs font-bold">30 halaman latihan</span>
+          <span id="res-badge-ans" class="px-3 py-1.5 rounded-xl bg-mintSoft border-2 border-ink text-xs font-bold">+ 6 kunci jawaban</span>
+          <span id="res-badge-total" class="px-3 py-1.5 rounded-xl bg-grape text-white border-2 border-ink text-xs font-bold">Total 37 hal PDF</span>
         </div>
 
-        <!-- Cover Editor & Download Bar -->
-        <div class="mt-6 pt-6 border-t border-borderWarm grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          <!-- Live Rendered Cover Canvas Preview -->
+        <div class="mt-6 pt-6 border-t-2 border-dashed border-line grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-4 flex justify-center">
-            <div class="relative group">
-              <canvas id="result-cover-canvas" width="420" height="594" class="w-48 sm:w-52 h-auto rounded-2xl shadow-lg border border-borderWarm bg-white"></canvas>
-              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold backdrop-blur-sm">Sampul A4</span>
+            <div class="relative">
+              <canvas id="result-cover-canvas" width="420" height="594" class="w-44 sm:w-52 h-auto rounded-2xl border-[3px] border-ink bg-white"></canvas>
+              <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-ink text-white text-[10px] font-bold">Sampul</span>
             </div>
           </div>
 
-          <!-- Quick Cover Edit & Export Actions -->
           <div class="md:col-span-8 space-y-4">
-            <div class="bg-paper rounded-2xl p-4 border border-borderWarm space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-forest uppercase tracking-wider">Kustomisasi Sampul Cepat</span>
+            <div class="bg-cream rounded-2xl p-4 border-[3px] border-line space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-sm font-bold">Ubah sampul</span>
                 <div class="flex gap-1.5">
-                  <button type="button" onclick="regenerateCoverVariant()" class="px-3 py-1.5 rounded-xl bg-white border border-borderWarm hover:border-forest text-xs font-bold text-forest flex items-center gap-1.5 shadow-sm transition">
-                    <span>✨</span><span>Lukis Ulang Cover</span>
-                  </button>
-                  <button type="button" onclick="openPromptModal()" class="px-3 py-1.5 rounded-xl bg-white border border-borderWarm hover:border-forest text-xs font-bold text-terracotta transition">
-                    <span>🪄</span><span>Prompt AI</span>
-                  </button>
+                  <button type="button" onclick="regenerateCoverVariant()" class="btn-pop bg-white px-3 py-1.5 text-xs">✨ Lukis ulang</button>
+                  <button type="button" onclick="openPromptModal()" class="btn-pop bg-white px-3 py-1.5 text-xs">🪄 Prompt AI</button>
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-[11px] font-bold text-muted mb-1">Judul Cover (Live Update)</label>
+                  <label class="block text-xs font-bold text-muted mb-1">Judul sampul</label>
                   <input type="text" id="res-edit-title" oninput="liveUpdateCoverText()"
-                    class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-xs font-bold text-ink focus:outline-none focus:border-forest" />
+                    class="w-full px-3 py-2 rounded-xl bg-white border-2 border-line text-sm font-bold focus:outline-none focus:border-ink" />
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-muted mb-1">Nama Penerbit / Toko</label>
+                  <label class="block text-xs font-bold text-muted mb-1">Nama penerbit / toko</label>
                   <input type="text" id="res-edit-publisher" oninput="liveUpdateCoverText()"
-                    class="w-full px-3 py-2 rounded-xl bg-white border border-borderWarm text-xs font-bold text-ink focus:outline-none focus:border-forest" />
+                    class="w-full px-3 py-2 rounded-xl bg-white border-2 border-line text-sm font-bold focus:outline-none focus:border-ink" />
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-bold text-muted mr-1">Gaya:</span>
-                  <button type="button" onclick="changeResultCoverStyle('Ceria')" class="res-style-btn px-2.5 py-1 rounded-lg bg-forest text-white text-[11px] font-bold">Ceria</button>
-                  <button type="button" onclick="changeResultCoverStyle('Pastel')" class="res-style-btn px-2.5 py-1 rounded-lg bg-white border border-borderWarm text-ink text-[11px] font-bold">Pastel</button>
-                  <button type="button" onclick="changeResultCoverStyle('Komik')" class="res-style-btn px-2.5 py-1 rounded-lg bg-white border border-borderWarm text-ink text-[11px] font-bold">Komik</button>
+                  <span class="text-xs font-bold text-muted mr-1">Gaya:</span>
+                  <button type="button" onclick="changeResultCoverStyle('Ceria')" class="res-style-btn px-3 py-1.5 rounded-xl border-2 border-ink bg-sun text-xs font-bold">Ceria</button>
+                  <button type="button" onclick="changeResultCoverStyle('Pastel')" class="res-style-btn px-3 py-1.5 rounded-xl border-2 border-ink bg-white text-xs font-bold">Pastel</button>
+                  <button type="button" onclick="changeResultCoverStyle('Komik')" class="res-style-btn px-3 py-1.5 rounded-xl border-2 border-ink bg-white text-xs font-bold">Komik</button>
                 </div>
 
-                <label class="px-3 py-1 rounded-lg bg-white border border-borderWarm text-[11px] font-bold text-forest hover:bg-sage/40 cursor-pointer">
-                  📤 Unggah Gambar Cover
+                <label class="btn-pop bg-white px-3 py-1.5 text-xs cursor-pointer">
+                  📤 Unggah gambar sampul
                   <input type="file" accept="image/*" class="hidden" onchange="handleResultCoverUpload(event)" />
                 </label>
               </div>
             </div>
 
-            <!-- Primary PDF Download Button -->
-            <div class="flex flex-col sm:flex-row gap-3">
-              <button type="button" onclick="downloadFullPDF()" id="download-pdf-btn"
-                class="flex-1 py-4 px-6 rounded-2xl bg-forest hover:bg-forestLight text-white font-extrabold text-base shadow-tactile active:translate-y-0.5 transition flex items-center justify-center gap-2.5">
-                <svg class="w-5 h-5 text-mustard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span id="download-pdf-label">Unduh PDF Lengkap (37 hal)</span>
-              </button>
-            </div>
-            <div id="pdf-export-progress" class="hidden bg-mustardSoft border border-mustard rounded-xl px-4 py-2.5 text-xs font-bold text-forest flex items-center justify-between">
-              <span id="pdf-export-text">Merender halaman PDF resolusi cetak...</span>
+            <button type="button" onclick="downloadFullPDF()" id="download-pdf-btn"
+              class="btn-pop w-full py-4 px-6 bg-grape text-white text-lg flex items-center justify-center gap-2.5 border-ink">
+              <span>⬇️</span>
+              <span id="download-pdf-label">Unduh PDF lengkap (37 hal)</span>
+            </button>
+            <div id="pdf-export-progress" class="hidden bg-sunSoft border-2 border-ink rounded-xl px-4 py-2.5 text-sm font-bold flex items-center justify-between">
+              <span id="pdf-export-text">Merender halaman PDF...</span>
               <span id="pdf-export-pct">0%</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Interactive Full Book Pages Grid -->
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-card space-y-4">
+      <!-- Pratinjau semua halaman -->
+      <div class="panel space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="font-editorial text-xl font-bold text-forest">Pratinjau Seluruh Halaman Buku</h2>
-            <p class="text-xs text-muted">Klik halaman mana saja untuk memperbesar dan memeriksa detail soal & kunci jawaban</p>
+            <h2 class="text-xl font-bold">Lihat semua halaman</h2>
+            <p class="text-sm text-muted">Tekan halaman mana saja untuk memperbesar.</p>
           </div>
-
-          <!-- Filter Tabs -->
-          <div class="inline-flex p-1 rounded-xl bg-paper border border-borderWarm self-start">
-            <button type="button" onclick="filterBookPages('all')" data-pfilter="all" class="page-filter-btn px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-bold">Semua (<span id="count-all-pages">37</span>)</button>
-            <button type="button" onclick="filterBookPages('exercise')" data-pfilter="exercise" class="page-filter-btn px-3 py-1.5 rounded-lg text-muted text-xs font-bold">Latihan (<span id="count-ex-pages">30</span>)</button>
-            <button type="button" onclick="filterBookPages('answer')" data-pfilter="answer" class="page-filter-btn px-3 py-1.5 rounded-lg text-muted text-xs font-bold">Kunci (<span id="count-ans-pages">6</span>)</button>
+          <div class="inline-flex p-1 rounded-2xl bg-cream border-2 border-line self-start">
+            <button type="button" onclick="filterBookPages('all')" data-pfilter="all" class="page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Semua (<span id="count-all-pages">37</span>)</button>
+            <button type="button" onclick="filterBookPages('exercise')" data-pfilter="exercise" class="page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Latihan (<span id="count-ex-pages">30</span>)</button>
+            <button type="button" onclick="filterBookPages('answer')" data-pfilter="answer" class="page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold">Kunci (<span id="count-ans-pages">6</span>)</button>
           </div>
         </div>
 
-        <div id="book-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 pt-2">
-          <!-- Rendered worksheet thumbnails -->
+        <div id="book-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+          <!-- Diisi oleh JS -->
         </div>
       </div>
-
     </div>
 
   </main>
 
   <!-- ==================== MODAL 1: WARNA HALAMAN ==================== -->
-  <div id="modal-colors" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-borderWarm">
-        <h3 class="font-editorial text-lg font-bold text-forest">Warna Latar Halaman</h3>
-        <button type="button" onclick="closeColorModal()" class="w-8 h-8 rounded-full bg-paper hover:bg-borderWarm flex items-center justify-center text-ink font-bold">✕</button>
+  <div id="modal-colors" class="fixed inset-0 z-50 hidden bg-ink/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-[2rem] sm:rounded-[2rem] p-5 sm:p-6 border-[3px] border-ink shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-line">
+        <h3 class="text-lg font-bold">Pilih warna latar</h3>
+        <button type="button" onclick="closeColorModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
       </div>
 
-      <!-- Tabs -->
-      <div class="grid grid-cols-2 gap-2 p-1 bg-paper rounded-xl border border-borderWarm my-3">
-        <button type="button" onclick="switchColorTab('anak')" id="ctab-anak" class="py-2 rounded-lg bg-forest text-white text-xs font-bold transition">Palet Anak (28 Warna)</button>
-        <button type="button" onclick="switchColorTab('custom')" id="ctab-custom" class="py-2 rounded-lg text-muted text-xs font-bold transition">Pilih Sendiri / Hemat Tinta</button>
+      <div class="grid grid-cols-2 gap-2 p-1 bg-cream rounded-2xl border-2 border-line my-3">
+        <button type="button" onclick="switchColorTab('anak')" id="ctab-anak" class="py-2 rounded-xl bg-ink text-white text-sm font-bold transition">Warna anak (28)</button>
+        <button type="button" onclick="switchColorTab('custom')" id="ctab-custom" class="py-2 rounded-xl text-muted text-sm font-bold transition">Hemat tinta / bebas</button>
       </div>
 
       <div id="color-tab-anak" class="overflow-y-auto grid grid-cols-4 sm:grid-cols-5 gap-2.5 py-2 pr-1">
-        <!-- Populated by JS -->
+        <!-- Diisi oleh JS -->
       </div>
 
-      <div id="color-tab-custom" class="hidden py-4 space-y-4">
-        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-paper border border-borderWarm">
+      <div id="color-tab-custom" class="hidden py-4 space-y-3">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-cream border-2 border-line">
           <div>
-            <div class="text-xs font-bold text-forest">Putih Bersih (Hemat Tinta Printer)</div>
-            <div class="text-[11px] text-muted">Direkomendasikan untuk cetak massal / fotokopi</div>
+            <div class="text-sm font-bold">Putih bersih</div>
+            <div class="text-xs text-muted">Paling hemat tinta printer</div>
           </div>
-          <button type="button" onclick="selectPageColor('#FFFFFF', 'Putih Bersih')" class="px-3.5 py-2 rounded-xl bg-white border border-borderWarm text-xs font-bold text-forest hover:border-forest">Pilih</button>
+          <button type="button" onclick="selectPageColor('#FFFFFF', 'Putih bersih')" class="btn-pop bg-white px-3.5 py-2 text-xs">Pilih</button>
         </div>
-        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-paper border border-borderWarm">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-cream border-2 border-line">
           <div>
-            <div class="text-xs font-bold text-forest">Krem Montessori (Nyaman di Mata)</div>
-            <div class="text-[11px] text-muted">Nuansa kertas hangat klasik</div>
+            <div class="text-sm font-bold">Krem lembut</div>
+            <div class="text-xs text-muted">Nyaman di mata</div>
           </div>
-          <button type="button" onclick="selectPageColor('#FFFDF9', 'Krem Lembut')" class="px-3.5 py-2 rounded-xl bg-mustardSoft border border-mustard text-xs font-bold text-forest">Pilih</button>
+          <button type="button" onclick="selectPageColor('#FFFDF9', 'Krem Lembut')" class="btn-pop bg-sunSoft px-3.5 py-2 text-xs">Pilih</button>
         </div>
-        <div class="p-3.5 rounded-2xl bg-paper border border-borderWarm flex items-center justify-between">
-          <label for="native-color-picker" class="text-xs font-bold text-forest">Pilih Warna Bebas (Hex)</label>
-          <input type="color" id="native-color-picker" value="#F0F7F4" onchange="selectPageColor(this.value, 'Kustom (' + this.value + ')')" class="w-12 h-9 rounded-lg cursor-pointer border-0" />
+        <div class="p-3.5 rounded-2xl bg-cream border-2 border-line flex items-center justify-between">
+          <label for="native-color-picker" class="text-sm font-bold">Pilih warna bebas</label>
+          <input type="color" id="native-color-picker" value="#F0F7F4" onchange="selectPageColor(this.value, 'Warna pilihan (' + this.value + ')')" class="w-12 h-9 rounded-lg cursor-pointer border-0" />
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: ZOOM PAGE INSPECTOR ==================== -->
-  <div id="modal-page-zoom" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xl rounded-3xl p-4 sm:p-6 border border-borderWarm shadow-2xl flex flex-col max-h-[92vh]">
-      <div class="flex items-center justify-between pb-3 border-b border-borderWarm">
+  <!-- ==================== MODAL 2: ZOOM HALAMAN ==================== -->
+  <div id="modal-page-zoom" class="fixed inset-0 z-50 hidden bg-ink/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl rounded-[2rem] p-4 sm:p-6 border-[3px] border-ink shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-line">
         <div>
-          <span id="zoom-page-badge" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage text-forest">Halaman 1</span>
-          <h3 id="zoom-page-title" class="font-bold text-base text-forest mt-1">Menebalkan Huruf</h3>
+          <span id="zoom-page-badge" class="text-xs font-bold px-3 py-0.5 rounded-full bg-sun border-2 border-ink">Halaman 1</span>
+          <h3 id="zoom-page-title" class="font-bold text-base mt-1">Menebalkan Huruf</h3>
         </div>
-        <button type="button" onclick="closeZoomModal()" class="w-9 h-9 rounded-full bg-paper hover:bg-borderWarm flex items-center justify-center text-ink font-bold">✕</button>
+        <button type="button" onclick="closeZoomModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
       </div>
 
-      <div class="my-4 overflow-y-auto flex justify-center bg-paper p-3 rounded-2xl border border-borderWarm">
-        <canvas id="zoom-page-canvas" width="595" height="842" class="w-full max-w-[380px] h-auto rounded-xl shadow-md bg-white"></canvas>
+      <div class="my-4 overflow-y-auto flex justify-center bg-cream p-3 rounded-2xl border-2 border-line">
+        <canvas id="zoom-page-canvas" width="595" height="842" class="w-full max-w-[380px] h-auto rounded-xl border-2 border-ink bg-white"></canvas>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-1">
-        <button type="button" onclick="navigateZoomPage(-1)" class="px-4 py-2.5 rounded-xl bg-paper hover:bg-sage/50 border border-borderWarm text-xs font-bold text-forest">← Sebelumnya</button>
-        <span id="zoom-page-counter" class="text-xs font-bold text-muted">1 / 37</span>
-        <button type="button" onclick="navigateZoomPage(1)" class="px-4 py-2.5 rounded-xl bg-paper hover:bg-sage/50 border border-borderWarm text-xs font-bold text-forest">Berikutnya →</button>
+        <button type="button" onclick="navigateZoomPage(-1)" class="btn-pop bg-white px-4 py-2.5 text-xs">← Sebelumnya</button>
+        <span id="zoom-page-counter" class="text-sm font-bold text-muted">1 / 37</span>
+        <button type="button" onclick="navigateZoomPage(1)" class="btn-pop bg-white px-4 py-2.5 text-xs">Berikutnya →</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: PROMPT AI GENERATOR ==================== -->
-  <div id="modal-prompt" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-2xl space-y-4">
+  <!-- ==================== MODAL 3: PROMPT AI ==================== -->
+  <div id="modal-prompt" class="fixed inset-0 z-50 hidden bg-ink/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-[2rem] p-5 sm:p-6 border-[3px] border-ink shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-editorial text-lg font-bold text-forest">Prompt Cover AI Siap Pakai</h3>
-        <button type="button" onclick="closePromptModal()" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center font-bold">✕</button>
+        <h3 class="text-lg font-bold">Prompt untuk gambar sampul</h3>
+        <button type="button" onclick="closePromptModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
       </div>
-      <p class="text-xs text-muted">Salin prompt di bawah ini dan tempelkan ke ChatGPT, Gemini, atau Midjourney untuk membuat ilustrasi sampul sendiri, lalu unggah hasilnya.</p>
-      <textarea id="generated-cover-prompt" rows="4" readonly class="w-full p-3.5 rounded-2xl bg-paper border border-borderWarm text-xs text-ink font-medium leading-relaxed"></textarea>
+      <p class="text-sm text-muted">Salin prompt ini, tempel di ChatGPT, Gemini, atau Midjourney untuk membuat gambar sampul sendiri. Setelah jadi, unggah hasilnya di langkah 5 atau di halaman hasil.</p>
+      <textarea id="generated-cover-prompt" rows="4" readonly class="w-full p-3.5 rounded-2xl bg-cream border-2 border-line text-sm font-medium leading-relaxed"></textarea>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="copyCoverPrompt()" class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs font-bold hover:bg-forestLight transition">Salin Prompt</button>
+        <button type="button" onclick="copyCoverPrompt()" class="btn-pop bg-grape text-white px-5 py-2.5 text-sm border-ink">Salin prompt</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 4: PAKET SAYA / RIWAYAT ==================== -->
-  <div id="modal-history" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-borderWarm shadow-2xl space-y-4 max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-borderWarm">
-        <h3 class="font-editorial text-lg font-bold text-forest">Paket Worksheet Tersimpan</h3>
-        <button type="button" onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center font-bold">✕</button>
+  <div id="modal-history" class="fixed inset-0 z-50 hidden bg-ink/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-[2rem] p-5 sm:p-6 border-[3px] border-ink shadow-2xl space-y-4 max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-line">
+        <h3 class="text-lg font-bold">Paket yang sudah dibuat</h3>
+        <button type="button" onclick="closeHistoryModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
       </div>
       <div id="history-list-container" class="overflow-y-auto space-y-2.5 flex-1">
-        <!-- Populated by JS -->
+        <!-- Diisi oleh JS -->
       </div>
     </div>
   </div>
@@ -929,19 +923,19 @@
     ];
 
     const ACTIVITIES = [
-      // Primary 10
-      { id: 'trace_letter', name: 'Menebalkan Huruf', en: 'Letter Tracing', zh: '描红字母', color: '#E07A5F', group: 'primary', count: 4, hasAnswer: false },
-      { id: 'trace_number', name: 'Menebalkan Angka', en: 'Number Tracing', zh: '描红数字', color: '#2D6A4F', group: 'primary', count: 4, hasAnswer: false },
-      { id: 'counting', name: 'Berhitung', en: 'Counting Objects', zh: '数一数', color: '#D97706', group: 'primary', count: 4, hasAnswer: true },
-      { id: 'addition', name: 'Penjumlahan', en: 'Addition', zh: '加法练习', color: '#2563EB', group: 'primary', count: 3, hasAnswer: true },
-      { id: 'matching', name: 'Mencocokkan', en: 'Shadow & Word Match', zh: '连线配对', color: '#7C3AED', group: 'primary', count: 3, hasAnswer: true },
-      { id: 'coloring', name: 'Mewarnai', en: 'Coloring Page', zh: '涂色画', color: '#DB2777', group: 'primary', count: 4, hasAnswer: false },
-      { id: 'maze', name: 'Labirin', en: 'Fun Maze', zh: '走迷宫', color: '#059669', group: 'primary', count: 3, hasAnswer: true },
-      { id: 'money', name: 'Mengenal Uang', en: 'Counting Money', zh: '认识货币', color: '#B45309', group: 'primary', count: 2, hasAnswer: true },
-      { id: 'clock', name: 'Membaca Jam', en: 'Telling Time', zh: '认识时钟', color: '#0284C7', group: 'primary', count: 2, hasAnswer: true },
-      { id: 'multiply', name: 'Perkalian', en: 'Multiplication', zh: '乘法练习', color: '#4F46E5', group: 'primary', count: 1, hasAnswer: true },
+      // Latihan utama (10)
+      { id: 'trace_letter', name: 'Menebalkan Huruf', en: 'Letter Tracing', zh: '描红字母', color: '#FF6B6B', group: 'primary', count: 4, hasAnswer: false },
+      { id: 'trace_number', name: 'Menebalkan Angka', en: 'Number Tracing', zh: '描红数字', color: '#3DDC97', group: 'primary', count: 4, hasAnswer: false },
+      { id: 'counting', name: 'Berhitung', en: 'Counting Objects', zh: '数一数', color: '#FFB020', group: 'primary', count: 4, hasAnswer: true },
+      { id: 'addition', name: 'Penjumlahan', en: 'Addition', zh: '加法练习', color: '#4CC9F0', group: 'primary', count: 3, hasAnswer: true },
+      { id: 'matching', name: 'Mencocokkan', en: 'Shadow & Word Match', zh: '连线配对', color: '#7B61FF', group: 'primary', count: 3, hasAnswer: true },
+      { id: 'coloring', name: 'Mewarnai', en: 'Coloring Page', zh: '涂色画', color: '#FF8FAB', group: 'primary', count: 4, hasAnswer: false },
+      { id: 'maze', name: 'Labirin', en: 'Fun Maze', zh: '走迷宫', color: '#2BB673', group: 'primary', count: 3, hasAnswer: true },
+      { id: 'money', name: 'Mengenal Uang', en: 'Counting Money', zh: '认识货币', color: '#C98A00', group: 'primary', count: 2, hasAnswer: true },
+      { id: 'clock', name: 'Membaca Jam', en: 'Telling Time', zh: '认识时钟', color: '#2F80ED', group: 'primary', count: 2, hasAnswer: true },
+      { id: 'multiply', name: 'Perkalian', en: 'Multiplication', zh: '乘法练习', color: '#5B4BDB', group: 'primary', count: 1, hasAnswer: true },
 
-      // Extra 14
+      // Latihan tambahan (14)
       { id: 'scissor', name: 'Garis & Gunting', en: 'Cut & Trace Lines', zh: '剪纸线条', color: '#E11D48', group: 'extra', count: 0, hasAnswer: false },
       { id: 'dot2dot', name: 'Menyambung Titik', en: 'Connect the Dots', zh: '连点成画', color: '#0D9488', group: 'extra', count: 0, hasAnswer: false },
       { id: 'oddone', name: 'Cari Perbedaan', en: 'Find the Odd One', zh: '找不同', color: '#EA580C', group: 'extra', count: 0, hasAnswer: true },
@@ -957,6 +951,28 @@
       { id: 'mandarin', name: 'Bahasa Mandarin', en: 'Mandarin Hanzi', zh: '中文汉字', color: '#B91C1C', group: 'extra', count: 0, hasAnswer: true },
       { id: 'sentence', name: 'Menulis Kalimat', en: 'Sentence Writing', zh: '造句练习', color: '#15803D', group: 'extra', count: 0, hasAnswer: false }
     ];
+
+    // Penjelasan singkat tiap jenis latihan (untuk orang tua)
+    const ACT_DESC = {
+      trace_letter: 'Tebalkan huruf dan kata',
+      trace_number: 'Hitung gambar lalu tebalkan angka',
+      counting: 'Hitung gambar, tulis jumlahnya',
+      addition: 'Latihan soal tambah',
+      matching: 'Cocokkan gambar dengan namanya',
+      coloring: 'Mewarnai gambar sesuai tema',
+      maze: 'Bantu temukan jalan keluar',
+      money: 'Hitung total uang rupiah',
+      clock: 'Baca jam analog',
+      multiply: 'Latihan soal kali',
+      oddone: 'Lingkari gambar yang berbeda',
+      pattern: 'Lanjutkan pola gambar',
+      subtract: 'Latihan soal kurang',
+      division: 'Latihan soal bagi',
+      compare: 'Isi dengan <, >, atau =',
+      fraction: 'Kenali bagian pecahan',
+      english: 'Kosakata tema dalam Bahasa Inggris',
+      mandarin: 'Kosakata tema dalam Bahasa Mandarin'
+    };
 
     const KIDS_COLORS = [
       { name: 'Krem Lembut', hex: '#FFFDF9' },
@@ -999,6 +1015,15 @@
       { id: 'kotak', name: 'Kotak' }
     ];
 
+    const STEPS = [
+      { label: 'Usia', icon: '👶' },
+      { label: 'Tema', icon: '🎨' },
+      { label: 'Latihan', icon: '✏️' },
+      { label: 'Tampilan', icon: '🖌️' },
+      { label: 'Cover', icon: '📘' },
+      { label: 'Cek & Buat', icon: '🚀' }
+    ];
+
     // ==================== APPLICATION STATE ====================
     const state = {
       age: '3-4 th',
@@ -1016,10 +1041,12 @@
       uploadedCoverDataUrl: null,
       includeAnswers: true,
       extraExpanded: false,
-      generatedPages: [], // Array of page objects
+      generatedPages: [],
       currentZoomIndex: 0,
       savedHistory: []
     };
+
+    let currentStep = 1;
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
@@ -1027,8 +1054,16 @@
       renderActivitiesLists();
       renderColorPaletteModal();
       renderBorderSelector();
+      selectAge(state.age, true);
+      selectLanguage(state.language);
+      selectCoverStyle(state.coverStyle);
+      selectCoverMode(state.coverMode);
       updateSummaryCounts();
       loadHistoryFromStorage();
+      goToStep(1);
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('bold 28px "Fredoka"').then(refreshCoverPreview).catch(() => {});
+      }
     });
 
     function showToast(msg, icon = '✨') {
@@ -1044,7 +1079,49 @@
       }, 2800);
     }
 
-    // ==================== STEP 0: AI QUICK PROMPT PARSER ====================
+    // ==================== NAVIGASI LANGKAH ====================
+    function renderStepper() {
+      document.getElementById('stepper').innerHTML = STEPS.map((s, i) => {
+        const n = i + 1;
+        const cls = n === currentStep ? 'on' : (n < currentStep ? 'done' : 'todo');
+        const mark = n < currentStep ? '✓' : n;
+        return `
+          <button type="button" onclick="goToStep(${n})" class="step-dot ${cls} flex flex-col items-center gap-1 py-1 min-w-0">
+            <span class="step-circle">${mark}</span>
+            <span class="text-[10px] sm:text-xs font-bold leading-tight text-center truncate w-full">${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToStep(n) {
+      currentStep = Math.max(1, Math.min(STEPS.length, n));
+      for (let i = 1; i <= STEPS.length; i++) {
+        document.getElementById(`step-${i}`).classList.toggle('hidden', i !== currentStep);
+      }
+      document.getElementById('step-counter').textContent = `Langkah ${currentStep} dari ${STEPS.length}`;
+      document.getElementById('step-title-mini').textContent = STEPS[currentStep - 1].label;
+      document.getElementById('btn-prev').classList.toggle('invisible', currentStep === 1);
+      document.getElementById('btn-next').classList.toggle('hidden', currentStep === STEPS.length);
+      renderStepper();
+      if (currentStep === 5) refreshCoverPreview();
+      if (currentStep === 6) renderReview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextStep() {
+      if (currentStep === 3 && getTotalExercisePages() < 5) {
+        showToast('Pilih minimal 5 halaman latihan dulu ya!', '⚠️');
+        return;
+      }
+      goToStep(currentStep + 1);
+    }
+
+    function prevStep() {
+      goToStep(currentStep - 1);
+    }
+
+    // ==================== CARA CEPAT (ISI OTOMATIS) ====================
     function fillSamplePrompt(text) {
       document.getElementById('ai-prompt-input').value = text;
     }
@@ -1056,16 +1133,20 @@
         return;
       }
 
-      // 1. Detect Age
-      if (raw.includes('3') || raw.includes('4') || raw.includes('paud')) {
+      // 1. Usia: hanya dibaca dari kata "tahun / th" atau kata kunci PAUD/TK/SD
+      const ageMatch = raw.match(/(\d+)\s*(tahun|thn|th)\b/);
+      if (ageMatch) {
+        const a = parseInt(ageMatch[1], 10);
+        selectAge(a <= 4 ? '3-4 th' : a <= 6 ? '5-6 th' : '7-8 th', true);
+      } else if (/\bpaud\b/.test(raw)) {
         selectAge('3-4 th', true);
-      } else if (raw.includes('5') || raw.includes('6') || raw.includes('tk')) {
+      } else if (/\btk\b/.test(raw)) {
         selectAge('5-6 th', true);
-      } else if (raw.includes('7') || raw.includes('8') || raw.includes('sd')) {
+      } else if (/\bsd\b/.test(raw)) {
         selectAge('7-8 th', true);
       }
 
-      // 2. Detect Theme
+      // 2. Tema
       const themeKeywords = [
         { keys: ['laut', 'ikan', 'paus', 'hiu', 'samudra'], id: 'hewan_laut' },
         { keys: ['burung', 'unggas', 'penguin'], id: 'burung' },
@@ -1093,12 +1174,12 @@
         }
       }
 
-      // 3. Detect Page Count
+      // 3. Jumlah halaman
       const numMatch = raw.match(/(\d+)\s*(hal|halaman|lembar)/);
       let targetPages = numMatch ? parseInt(numMatch[1], 10) : 30;
       targetPages = Math.max(5, Math.min(100, targetPages));
 
-      // 4. Detect Mentioned Activities
+      // 4. Jenis latihan yang disebut
       const actKeywords = [
         { keys: ['huruf', 'abjad', 'menulis'], id: 'trace_letter' },
         { keys: ['angka'], id: 'trace_number' },
@@ -1141,52 +1222,47 @@
         applyPagePreset(targetPages, true);
       }
 
-      // Detect language
+      // 5. Bahasa
       if (raw.includes('inggris') || raw.includes('english')) selectLanguage('en');
       else if (raw.includes('mandarin')) selectLanguage('zh');
 
       renderActivitiesLists();
       updateSummaryCounts();
-      showToast(`Otomatis diatur: ${targetPages} halaman tema ${getThemeObj().name}!`, '🪄');
+      selectCoverTitleFromTheme();
+      goToStep(6);
+      showToast(`Otomatis diatur: ${targetPages} halaman, tema ${getThemeObj().name}. Cek dulu ya!`, '🪄');
     }
 
-    // ==================== STEP 1: AGE SELECTOR ====================
+    // ==================== LANGKAH 1: USIA ====================
     function selectAge(ageStr, silent = false) {
       state.age = ageStr;
       document.querySelectorAll('.age-card').forEach(btn => {
-        const isSelected = btn.dataset.age === ageStr;
-        if (isSelected) {
-          btn.classList.remove('border-borderWarm', 'bg-paper');
-          btn.classList.add('border-forest', 'bg-mustardSoft');
-          btn.querySelector('div').classList.add('text-forest');
-        } else {
-          btn.classList.add('border-borderWarm', 'bg-paper');
-          btn.classList.remove('border-forest', 'bg-mustardSoft');
-        }
+        btn.classList.toggle('card-on', btn.dataset.age === ageStr);
       });
 
       const badgeMap = {
-        '3-4 th': 'Level: PAUD / TK A',
-        '5-6 th': 'Level: TK B / Pra-SD',
-        '7-8 th': 'Level: SD Kelas 1–2'
+        '3-4 th': 'PAUD / TK A',
+        '5-6 th': 'TK B / Pra-SD',
+        '7-8 th': 'SD Kelas 1–2'
       };
       document.getElementById('age-level-badge').textContent = badgeMap[ageStr];
-      if (!silent) showToast(`Usia anak dipilih: ${ageStr}`, '👶');
+      if (!silent) showToast(`Usia anak: ${ageStr}`, '👶');
+      renderReview();
     }
 
-    // ==================== STEP 2: THEME SELECTOR ====================
+    // ==================== LANGKAH 2: TEMA ====================
     function renderThemesGrid() {
       const grid = document.getElementById('theme-grid');
       grid.innerHTML = THEMES.map(t => {
         const active = t.id === state.themeId;
         return `
           <button type="button" onclick="selectTheme('${t.id}')"
-            class="theme-btn group p-2.5 sm:p-3 rounded-2xl border-2 text-center transition flex flex-col items-center justify-center relative ${active ? 'border-forest bg-mustardSoft shadow-xs' : 'border-borderWarm bg-paper hover:border-forest/40'}">
-            ${active ? '<span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-forest text-white text-[10px] flex items-center justify-center font-bold">✓</span>' : ''}
-            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl mb-1.5 transition-transform group-hover:scale-110" style="background-color: ${t.bg};">
+            class="card-opt ${active ? 'card-on' : ''} p-2.5 sm:p-3 flex flex-col items-center justify-center relative group">
+            ${active ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-grape text-white text-[11px] flex items-center justify-center font-bold border-2 border-ink">✓</span>' : ''}
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl mb-1.5 transition-transform group-hover:scale-110 border-2 border-ink/20" style="background-color: ${t.bg};">
               ${t.emoji}
             </div>
-            <span class="text-[11px] font-bold leading-tight ${active ? 'text-forest' : 'text-ink'}">${t.name}</span>
+            <span class="text-xs font-bold leading-tight text-center">${t.name}</span>
           </button>
         `;
       }).join('');
@@ -1196,17 +1272,24 @@
       state.themeId = themeId;
       const themeObj = getThemeObj();
       document.getElementById('selected-theme-label').textContent = themeObj.name;
-      document.getElementById('cover-title-input').value = `Serunya Belajar ${themeObj.name}`;
-      state.coverTitle = `Serunya Belajar ${themeObj.name}`;
+      selectCoverTitleFromTheme();
       renderThemesGrid();
       if (!silent) showToast(`Tema dipilih: ${themeObj.name}`, themeObj.emoji);
+      renderReview();
+    }
+
+    function selectCoverTitleFromTheme() {
+      const themeObj = getThemeObj();
+      document.getElementById('cover-title-input').value = `Serunya Belajar ${themeObj.name}`;
+      state.coverTitle = `Serunya Belajar ${themeObj.name}`;
+      refreshCoverPreview();
     }
 
     function getThemeObj() {
       return THEMES.find(t => t.id === state.themeId) || THEMES[0];
     }
 
-    // ==================== STEP 3: ACTIVITIES & PAGE STEPPERS ====================
+    // ==================== LANGKAH 3: LATIHAN ====================
     function renderActivitiesLists() {
       const primaryContainer = document.getElementById('primary-activities-list');
       const extraContainer = document.getElementById('extra-activities-list');
@@ -1217,18 +1300,22 @@
 
     function renderActivityRow(act) {
       const isZero = act.count === 0;
+      const desc = ACT_DESC[act.id] ? `<div class="text-[11px] text-muted truncate">${ACT_DESC[act.id]}</div>` : '';
       return `
-        <div class="flex items-center justify-between px-3 py-2 rounded-2xl border transition ${isZero ? 'bg-paper/60 border-borderWarm/70' : 'bg-white border-forest/25 shadow-2xs'}">
+        <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl border-[3px] ${isZero ? 'border-line bg-cream/60' : 'border-ink bg-white'}">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${act.color};"></span>
-            <span class="text-xs sm:text-[13px] font-bold truncate ${isZero ? 'text-muted' : 'text-ink'}">${act.name}</span>
+            <span class="w-3 h-3 rounded-full shrink-0 border-2 border-ink" style="background-color: ${act.color};"></span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold truncate ${isZero ? 'text-muted' : 'text-ink'}">${act.name}</div>
+              ${desc}
+            </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="stepActivity('${act.id}', -1)"
-              class="w-7 h-7 rounded-lg bg-paper hover:bg-terracottaSoft text-ink hover:text-terracotta font-extrabold text-sm flex items-center justify-center border border-borderWarm active:scale-90 transition">−</button>
-            <span class="w-7 text-center text-xs font-extrabold ${isZero ? 'text-muted' : 'text-forest'}">${act.count}</span>
+              class="w-9 h-9 rounded-xl bg-white border-[3px] border-ink font-bold text-lg active:scale-90 transition">−</button>
+            <span class="w-8 text-center text-base font-bold">${act.count}</span>
             <button type="button" onclick="stepActivity('${act.id}', 1)"
-              class="w-7 h-7 rounded-lg bg-paper hover:bg-sage text-forest font-extrabold text-sm flex items-center justify-center border border-borderWarm active:scale-90 transition">+</button>
+              class="w-9 h-9 rounded-xl bg-sun border-[3px] border-ink font-bold text-lg active:scale-90 transition">+</button>
           </div>
         </div>
       `;
@@ -1256,11 +1343,11 @@
       if (state.extraExpanded) {
         list.classList.remove('hidden');
         icon.textContent = '−';
-        label.textContent = 'Sembunyikan jenis latihan tambahan';
+        label.textContent = 'Sembunyikan latihan tambahan';
       } else {
         list.classList.add('hidden');
         icon.textContent = '+';
-        label.textContent = 'Tambah jenis latihan (14)';
+        label.textContent = 'Tambah jenis latihan lain (14)';
       }
     }
 
@@ -1276,7 +1363,7 @@
       }
       renderActivitiesLists();
       updateSummaryCounts();
-      if (!silent) showToast(targetTotal === 0 ? 'Jumlah halaman direset' : `Paket diatur ke ${targetTotal} halaman latihan`, '📄');
+      if (!silent) showToast(targetTotal === 0 ? 'Jumlah halaman direset' : `Total diatur ke ${targetTotal} halaman latihan`, '📄');
     }
 
     function getTotalExercisePages() {
@@ -1289,7 +1376,7 @@
       if (!include) return 0;
       const solvablePages = ACTIVITIES.filter(a => a.hasAnswer).reduce((sum, a) => sum + a.count, 0);
       if (solvablePages === 0) return 0;
-      // 4 mini answer keys per page
+      // 4 mini kunci jawaban per halaman
       return Math.ceil(solvablePages / 4);
     }
 
@@ -1304,30 +1391,25 @@
         ? `Otomatis +${ansPages} halaman kunci jawaban`
         : 'Tidak ada kunci jawaban ditambahkan';
       document.getElementById('cta-total-pages').textContent = totalPdf;
+      renderReview();
     }
 
-    // ==================== STEP 4: LANGUAGE, COLOR & BORDER ====================
+    // ==================== LANGKAH 4: BAHASA, WARNA & BINGKAI ====================
     function selectLanguage(lang) {
       state.language = lang;
       document.querySelectorAll('.lang-btn').forEach(btn => {
-        const active = btn.dataset.lang === lang;
-        if (active) {
-          btn.classList.add('border-forest', 'bg-sage/50', 'text-forest', 'font-bold');
-          btn.classList.remove('border-borderWarm', 'bg-paper', 'text-ink');
-        } else {
-          btn.classList.remove('border-forest', 'bg-sage/50', 'text-forest', 'font-bold');
-          btn.classList.add('border-borderWarm', 'bg-paper', 'text-ink');
-        }
+        btn.classList.toggle('card-on', btn.dataset.lang === lang);
       });
+      renderReview();
     }
 
     function renderColorPaletteModal() {
       const grid = document.getElementById('color-tab-anak');
       grid.innerHTML = KIDS_COLORS.map(c => `
         <button type="button" onclick="selectPageColor('${c.hex}', '${c.name}')"
-          class="flex flex-col items-center p-2 rounded-2xl border border-borderWarm hover:border-forest transition bg-paper">
-          <span class="w-9 h-9 rounded-full border border-black/15 shadow-2xs mb-1.5" style="background-color: ${c.hex};"></span>
-          <span class="text-[10px] font-bold text-ink text-center leading-tight">${c.name}</span>
+          class="flex flex-col items-center p-2 rounded-2xl border-2 border-line hover:border-ink transition bg-cream">
+          <span class="w-9 h-9 rounded-full border-2 border-ink/30 mb-1.5" style="background-color: ${c.hex};"></span>
+          <span class="text-[10px] font-bold text-center leading-tight">${c.name}</span>
         </button>
       `).join('');
     }
@@ -1345,11 +1427,11 @@
       document.getElementById('color-tab-custom').classList.toggle('hidden', isAnak);
 
       document.getElementById('ctab-anak').className = isAnak
-        ? 'py-2 rounded-lg bg-forest text-white text-xs font-bold transition'
-        : 'py-2 rounded-lg text-muted text-xs font-bold transition';
+        ? 'py-2 rounded-xl bg-ink text-white text-sm font-bold transition'
+        : 'py-2 rounded-xl text-muted text-sm font-bold transition';
       document.getElementById('ctab-custom').className = !isAnak
-        ? 'py-2 rounded-lg bg-forest text-white text-xs font-bold transition'
-        : 'py-2 rounded-lg text-muted text-xs font-bold transition';
+        ? 'py-2 rounded-xl bg-ink text-white text-sm font-bold transition'
+        : 'py-2 rounded-xl text-muted text-sm font-bold transition';
     }
 
     function selectPageColor(hex, name) {
@@ -1359,6 +1441,7 @@
       document.getElementById('selected-color-swatch').style.backgroundColor = hex;
       closeColorModal();
       showToast(`Warna halaman: ${name}`, '🎨');
+      renderReview();
     }
 
     function renderBorderSelector() {
@@ -1367,11 +1450,11 @@
         const active = b.id === state.borderStyle;
         return `
           <button type="button" onclick="selectBorderStyle('${b.id}', '${b.name}')"
-            class="p-2 rounded-xl border-2 flex flex-col items-center gap-1 transition ${active ? 'border-forest bg-mustardSoft' : 'border-borderWarm bg-paper hover:border-forest/40'}">
+            class="card-opt ${active ? 'card-on' : ''} p-2 flex flex-col items-center gap-1">
             <div class="w-8 h-10 bg-white rounded-md flex items-center justify-center text-[10px] ${getBorderPreviewClass(b.id)}">
-              <span class="text-forest/50 font-bold">A1</span>
+              <span class="font-bold text-muted">A1</span>
             </div>
-            <span class="text-[10px] font-bold ${active ? 'text-forest' : 'text-muted'}">${b.name}</span>
+            <span class="text-[10px] font-bold">${b.name}</span>
           </button>
         `;
       }).join('');
@@ -1379,14 +1462,14 @@
 
     function getBorderPreviewClass(id) {
       switch (id) {
-        case 'polos': return 'border border-gray-200';
-        case 'bintik': return 'border-2 border-dotted border-forest';
-        case 'garis': return 'border-2 border-solid border-forest';
-        case 'bintang': return 'border-2 border-dashed border-terracotta';
-        case 'gelombang': return 'border-2 border-double border-forestLight';
-        case 'daun': return 'border-2 border-solid border-emerald-600 rounded-tl-xl rounded-br-xl';
-        case 'kotak': return 'border-4 border-solid border-forest/80';
-        default: return 'border border-forest';
+        case 'polos': return 'border border-gray-300';
+        case 'bintik': return 'border-2 border-dotted border-ink';
+        case 'garis': return 'border-2 border-solid border-grape';
+        case 'bintang': return 'border-2 border-dashed border-tomato';
+        case 'gelombang': return 'border-2 border-double border-sky';
+        case 'daun': return 'border-2 border-solid border-mint rounded-tl-xl rounded-br-xl';
+        case 'kotak': return 'border-4 border-solid border-ink/80';
+        default: return 'border border-ink';
       }
     }
 
@@ -1394,34 +1477,43 @@
       state.borderStyle = id;
       document.getElementById('selected-border-name').textContent = name;
       renderBorderSelector();
+      renderReview();
     }
 
-    // ==================== STEP 5: COVER SETTINGS ====================
+    // ==================== LANGKAH 5: COVER ====================
     function selectCoverMode(mode) {
       state.coverMode = mode;
       ['ai', 'prompt', 'upload', 'minimal'].forEach(m => {
-        const el = document.getElementById(`cover-mode-${m}`);
-        if (m === mode) {
-          el.classList.add('border-forest', 'bg-sage/30');
-          el.classList.remove('border-borderWarm', 'bg-paper');
-        } else {
-          el.classList.remove('border-forest', 'bg-sage/30');
-          el.classList.add('border-borderWarm', 'bg-paper');
-        }
+        document.getElementById(`cover-mode-${m}`).classList.toggle('card-on', m === mode);
       });
       if (mode === 'prompt') {
         openPromptModal();
       }
+      refreshCoverPreview();
+      renderReview();
     }
 
     function selectCoverStyle(style) {
       state.coverStyle = style;
       document.querySelectorAll('.cstyle-btn').forEach(btn => {
         const active = btn.dataset.cstyle === style;
-        btn.className = active
-          ? 'cstyle-btn px-3.5 py-1.5 rounded-lg bg-forest text-white text-xs font-bold transition'
-          : 'cstyle-btn px-3.5 py-1.5 rounded-lg text-muted hover:text-forest text-xs font-bold transition';
+        btn.classList.toggle('bg-sun', active);
+        btn.classList.toggle('bg-white', !active);
       });
+      refreshCoverPreview();
+    }
+
+    function refreshCoverPreview() {
+      const canvas = document.getElementById('preview-cover-canvas');
+      if (!canvas) return;
+      const titleInput = document.getElementById('cover-title-input');
+      const pubInput = document.getElementById('publisher-name-input');
+      const ribbon = document.getElementById('cover-ribbon-checkbox');
+      if (titleInput) state.coverTitle = titleInput.value.trim() || getThemeObj().name;
+      if (pubInput) state.publisherName = pubInput.value.trim();
+      if (ribbon) state.coverRibbon = ribbon.checked;
+      renderCoverToCanvas(canvas);
+      renderReview();
     }
 
     function handleCoverUpload(e) {
@@ -1430,10 +1522,9 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         state.uploadedCoverDataUrl = ev.target.result;
-        state.coverMode = 'upload';
-        selectCoverMode('upload');
         document.getElementById('upload-status-text').textContent = `Terunggah: ${file.name}`;
-        showToast('Gambar cover berhasil diunggah!', '🖼️');
+        selectCoverMode('upload');
+        showToast('Gambar sampul berhasil diunggah!', '🖼️');
       };
       reader.readAsDataURL(file);
     }
@@ -1441,7 +1532,7 @@
     function openPromptModal() {
       const theme = getThemeObj();
       const title = document.getElementById('cover-title-input').value || theme.name;
-      const prompt = `Cute children's educational activity book cover illustration, theme: ${theme.en} (${theme.name}), for kids age ${state.age}, style: ${state.coverStyle === 'Pastel' ? 'soft pastel Montessori watercolor' : state.coverStyle === 'Komik' ? 'bold colorful comic book vector' : 'cheerful vibrant kids storybook'}, clean space at the top for title "${title}", high resolution, A4 vertical composition, no cluttered text.`;
+      const prompt = `Cute children's educational activity book cover illustration, theme: ${theme.en} (${theme.name}), for kids age ${state.age}, style: ${state.coverStyle === 'Pastel' ? 'soft pastel watercolor' : state.coverStyle === 'Komik' ? 'bold colorful comic book vector' : 'cheerful vibrant kids storybook'}, clean space at the top for title "${title}", high resolution, A4 vertical composition, no cluttered text.`;
       document.getElementById('generated-cover-prompt').value = prompt;
       document.getElementById('modal-prompt').classList.remove('hidden');
     }
@@ -1454,15 +1545,42 @@
       const textarea = document.getElementById('generated-cover-prompt');
       textarea.select();
       document.execCommand('copy');
-      showToast('Prompt AI berhasil disalin!', '📋');
+      showToast('Prompt berhasil disalin!', '📋');
       closePromptModal();
     }
 
-    // ==================== STEP 6: GENERATION FLOW ====================
+    // ==================== LANGKAH 6: RINGKASAN ====================
+    function renderReview() {
+      const set = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      const theme = getThemeObj();
+      const ex = getTotalExercisePages();
+      const ans = calculateAnswerPages();
+      const total = (ex > 0 ? 1 : 0) + ex + ans;
+      const langLabel = { id: 'Indonesia', en: 'English', zh: '中文' }[state.language];
+      const titleVal = document.getElementById('cover-title-input') ? document.getElementById('cover-title-input').value.trim() : '';
+      const pubVal = document.getElementById('publisher-name-input') ? document.getElementById('publisher-name-input').value.trim() : '';
+
+      set('rv-age', state.age);
+      set('rv-theme', `${theme.emoji} ${theme.name}`);
+      set('rv-cover', titleVal || '-');
+      set('rv-lang', langLabel);
+      set('rv-style', `${state.pageColorName}, bingkai ${(BORDER_STYLES.find(b => b.id === state.borderStyle) || {}).name || '-'}`);
+      set('rv-pages', `${ex} halaman`);
+      set('rv-answers', ans > 0 ? `+${ans} halaman` : 'Tidak ada');
+      set('rv-total', total);
+      set('cta-total-pages', total);
+      if (pubVal) state.publisherName = pubVal;
+    }
+
+    // ==================== GENERATION FLOW ====================
     function startGeneration() {
       const exPages = getTotalExercisePages();
       if (exPages < 5) {
         showToast('Pilih minimal 5 halaman latihan dulu ya!', '⚠️');
+        goToStep(3);
         return;
       }
 
@@ -1470,10 +1588,8 @@
       state.publisherName = document.getElementById('publisher-name-input').value.trim();
       state.coverRibbon = document.getElementById('cover-ribbon-checkbox').checked;
 
-      // Build structured book pages data first
       buildBookPagesData();
 
-      // Switch view to Generating
       document.getElementById('view-builder').classList.add('hidden');
       document.getElementById('view-result').classList.add('hidden');
       document.getElementById('view-generating').classList.remove('hidden');
@@ -1484,18 +1600,18 @@
       document.getElementById('gen-age-name').textContent = state.age;
 
       const checklistItems = [
-        'Melukis cover dengan AI',
+        'Melukis sampul dengan AI',
         `Memilih gambar tema ${theme.name}`,
-        'Menyiapkan garis tracing huruf & angka',
+        'Menyiapkan garis menebalkan huruf & angka',
         'Menghitung benda di soal berhitung',
-        'Menyusun kunci jawaban otomatis',
-        'Merakit dokumen PDF siap cetak'
+        'Menyusun kunci jawaban',
+        'Merakit file PDF siap cetak'
       ];
 
       const checklistEl = document.getElementById('gen-checklist');
       checklistEl.innerHTML = checklistItems.map((txt, idx) => `
         <div id="chk-row-${idx}" class="flex items-center gap-2.5 text-muted transition-colors">
-          <span id="chk-icon-${idx}" class="w-4 h-4 rounded-full border border-borderWarm flex items-center justify-center text-[10px]">○</span>
+          <span id="chk-icon-${idx}" class="w-5 h-5 rounded-full border-2 border-line flex items-center justify-center text-[10px]">○</span>
           <span>${txt}</span>
         </div>
       `).join('');
@@ -1518,24 +1634,22 @@
         document.getElementById('gen-progress-bar').style.width = `${progress}%`;
         document.getElementById('gen-progress-percent').textContent = `${progress}%`;
 
-        // Update checklist marks
         const completedCount = Math.floor((progress / 100) * checklistItems.length);
         for (let i = 0; i < checklistItems.length; i++) {
           const row = document.getElementById(`chk-row-${i}`);
           const icon = document.getElementById(`chk-icon-${i}`);
           if (i < completedCount) {
             row.classList.remove('text-muted');
-            row.classList.add('text-forest', 'font-bold');
-            icon.className = 'w-4 h-4 rounded-full bg-forest text-white flex items-center justify-center text-[10px]';
+            row.classList.add('text-ink', 'font-bold');
+            icon.className = 'w-5 h-5 rounded-full bg-mint border-2 border-ink text-ink flex items-center justify-center text-[10px] font-bold';
             icon.textContent = '✓';
           }
         }
 
-        // Transition from Cover Sketching (0-35%) to Page Assembly (36-100%)
         if (progress < 36) {
-          document.getElementById('gen-status-pill').textContent = 'Melukis cover dengan AI...';
-          document.getElementById('gen-main-heading').textContent = 'Cover kamu sedang dilukis';
-          document.getElementById('gen-progress-label').textContent = 'Melukis cover';
+          document.getElementById('gen-status-pill').textContent = 'Melukis sampul dengan AI...';
+          document.getElementById('gen-main-heading').textContent = 'Sampulnya sedang dilukis';
+          document.getElementById('gen-progress-label').textContent = 'Melukis sampul';
         } else {
           document.getElementById('gen-sketch-stage').classList.add('hidden');
           document.getElementById('gen-page-stage').classList.remove('hidden');
@@ -1561,13 +1675,13 @@
       }, 75);
     }
 
-    // ==================== BOOK DATA GENERATOR (REAL EXERCISES & ANSWERS) ====================
+    // ==================== BOOK DATA GENERATOR (LATIHAN & KUNCI JAWABAN) ====================
     function buildBookPagesData() {
       const pages = [];
       const theme = getThemeObj();
       const lang = state.language;
 
-      // Page 0: Cover
+      // Halaman 0: Sampul
       pages.push({
         type: 'cover',
         pageNum: 0,
@@ -1576,7 +1690,7 @@
         answerText: ''
       });
 
-      // Exercise Pages
+      // Halaman latihan
       let pageCounter = 1;
       const solvableSummary = [];
 
@@ -1605,7 +1719,7 @@
         }
       });
 
-      // Answer Key Pages (grouped 4 per page)
+      // Halaman kunci jawaban (4 per halaman)
       if (state.includeAnswers && solvableSummary.length > 0) {
         for (let i = 0; i < solvableSummary.length; i += 4) {
           const chunk = solvableSummary.slice(i, i + 4);
@@ -1829,7 +1943,7 @@
             zh: it.zh
           }));
           return {
-            instruction: lang === 'en' ? `Practice ${act.en} with ${theme.en} theme:` : `Latihan ${act.name} — Tema ${theme.name}:`,
+            instruction: lang === 'en' ? `Practice ${act.en} with ${theme.en} theme:` : `Latihan ${act.name}, tema ${theme.name}:`,
             content: { kind: 'vocab_sheet', actId: act.id, vocabList, lang },
             answerText: act.hasAnswer ? vocabList.map(v => `${v.id} = ${v.en} (${v.zh})`).join(', ') : ''
           };
@@ -1837,7 +1951,7 @@
       }
     }
 
-    // ==================== STEP 7: RESULT DASHBOARD & CANVAS RENDERER ====================
+    // ==================== HASIL: DASHBOARD & RENDERER CANVAS ====================
     function openResultDashboard() {
       document.getElementById('view-generating').classList.add('hidden');
       document.getElementById('view-builder').classList.add('hidden');
@@ -1858,24 +1972,21 @@
       document.getElementById('res-badge-ex').textContent = `${exPages} halaman latihan`;
       document.getElementById('res-badge-ans').textContent = ansPages > 0 ? `+ ${ansPages} kunci jawaban` : 'Tanpa kunci jawaban';
       document.getElementById('res-badge-total').textContent = `Total ${totalPages} hal PDF`;
-      document.getElementById('download-pdf-label').textContent = `Unduh PDF Lengkap (${totalPages} hal)`;
+      document.getElementById('download-pdf-label').textContent = `Unduh PDF lengkap (${totalPages} hal)`;
 
       document.getElementById('count-all-pages').textContent = totalPages;
       document.getElementById('count-ex-pages').textContent = exPages;
       document.getElementById('count-ans-pages').textContent = ansPages;
 
-      // Render Cover Canvas
-      const coverCanvas = document.getElementById('result-cover-canvas');
-      renderCoverToCanvas(coverCanvas);
-
-      // Render Thumbnails Grid
+      renderCoverToCanvas(document.getElementById('result-cover-canvas'));
       renderBookPagesGrid('all');
     }
 
     function backToEdit() {
       document.getElementById('view-result').classList.add('hidden');
+      document.getElementById('view-generating').classList.add('hidden');
       document.getElementById('view-builder').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      goToStep(currentStep);
     }
 
     function resetToBuilder() {
@@ -1885,19 +1996,17 @@
     function regenerateCoverVariant() {
       state.coverSeed++;
       state.coverMode = 'ai';
-      const coverCanvas = document.getElementById('result-cover-canvas');
-      renderCoverToCanvas(coverCanvas);
+      renderCoverToCanvas(document.getElementById('result-cover-canvas'));
       const thumb0 = document.getElementById('thumb-canvas-0');
       if (thumb0) renderCoverToCanvas(thumb0);
-      showToast('Variasi sampul baru dilukis AI!', '🎨');
+      showToast('Variasi sampul baru sudah dibuat!', '🎨');
     }
 
     function liveUpdateCoverText() {
       state.coverTitle = document.getElementById('res-edit-title').value || 'Buku Worksheet Anak';
       state.publisherName = document.getElementById('res-edit-publisher').value;
       document.getElementById('res-book-title').textContent = state.coverTitle;
-      const coverCanvas = document.getElementById('result-cover-canvas');
-      renderCoverToCanvas(coverCanvas);
+      renderCoverToCanvas(document.getElementById('result-cover-canvas'));
       const thumb0 = document.getElementById('thumb-canvas-0');
       if (thumb0) renderCoverToCanvas(thumb0);
     }
@@ -1906,9 +2015,8 @@
       state.coverStyle = style;
       document.querySelectorAll('.res-style-btn').forEach(btn => {
         const active = btn.textContent.trim() === style;
-        btn.className = active
-          ? 'res-style-btn px-2.5 py-1 rounded-lg bg-forest text-white text-[11px] font-bold'
-          : 'res-style-btn px-2.5 py-1 rounded-lg bg-white border border-borderWarm text-ink text-[11px] font-bold';
+        btn.classList.toggle('bg-sun', active);
+        btn.classList.toggle('bg-white', !active);
       });
       renderCoverToCanvas(document.getElementById('result-cover-canvas'));
       const thumb0 = document.getElementById('thumb-canvas-0');
@@ -1925,12 +2033,12 @@
         renderCoverToCanvas(document.getElementById('result-cover-canvas'));
         const thumb0 = document.getElementById('thumb-canvas-0');
         if (thumb0) renderCoverToCanvas(thumb0);
-        showToast('Cover kustom diterapkan!', '🖼️');
+        showToast('Gambar sampul diterapkan!', '🖼️');
       };
       reader.readAsDataURL(file);
     }
 
-    // ==================== HIGH-DETAIL CANVAS COVER & WORKSHEET RENDERER ====================
+    // ==================== RENDERER CANVAS SAMPUL & HALAMAN ====================
     function renderCoverToCanvas(canvas) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -1950,12 +2058,12 @@
       }
 
       const palettes = {
-        Ceria: { bg: '#FFF8EB', top: '#1B4332', accent: '#E07A5F', circle: '#F2CC8F', text: '#1B4332' },
-        Pastel: { bg: '#FAF5FF', top: '#6D597A', accent: '#E56B6F', circle: '#D8F3DC', text: '#355070' },
-        Komik: { bg: '#FEF08A', top: '#DC2626', accent: '#2563EB', circle: '#FFFFFF', text: '#111827' }
+        Ceria: { bg: '#FFF6D6', top: '#FF6B6B', accent: '#4CC9F0', circle: '#FFD23F', text: '#2D2A4A' },
+        Pastel: { bg: '#F3EEFF', top: '#9B8CFF', accent: '#FF8FAB', circle: '#CFF5E7', text: '#3B3A63' },
+        Komik: { bg: '#FFE14D', top: '#FF3B3B', accent: '#2F6BFF', circle: '#FFFFFF', text: '#111111' }
       };
       const pal = state.coverMode === 'minimal'
-        ? { bg: '#FFFFFF', top: '#1B4332', accent: '#1B4332', circle: '#F3F4F6', text: '#1B4332' }
+        ? { bg: '#FFFFFF', top: '#2D2A4A', accent: '#2D2A4A', circle: '#F3F4F6', text: '#2D2A4A' }
         : (palettes[state.coverStyle] || palettes.Ceria);
 
       ctx.fillStyle = pal.bg;
@@ -1997,17 +2105,17 @@
       drawCoverOverlayText(ctx, w, h, pal);
     }
 
-    function drawCoverOverlayText(ctx, w, h, pal = { top: '#1B4332', accent: '#E07A5F', text: '#1B4332' }) {
+    function drawCoverOverlayText(ctx, w, h, pal = { top: '#FF6B6B', accent: '#4CC9F0', text: '#2D2A4A' }) {
       ctx.fillStyle = pal.top;
       roundRect(ctx, w * 0.28, 34, w * 0.44, 30, 15, true, false);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+      ctx.font = 'bold 13px "Fredoka", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`USIA ${state.age.toUpperCase()}`, w * 0.5, 49);
 
       ctx.fillStyle = pal.text;
-      ctx.font = 'bold 28px "Fraunces", Georgia, serif';
+      ctx.font = 'bold 28px "Fredoka", sans-serif';
       wrapCanvasText(ctx, state.coverTitle, w * 0.5, 108, w - 76, 34);
 
       if (state.coverRibbon) {
@@ -2018,21 +2126,21 @@
         ctx.fillStyle = pal.accent;
         roundRect(ctx, -48, -18, 96, 36, 10, true, false);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+        ctx.font = 'bold 12px "Fredoka", sans-serif';
         ctx.fillText(`${exPages} Halaman`, 0, 0);
         ctx.restore();
       }
 
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       roundRect(ctx, 36, h - 108, w - 72, 46, 10, true, true);
-      ctx.fillStyle = '#647069';
-      ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#6B6887';
+      ctx.font = 'bold 11px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('Nama: _______________________', 50, h - 85);
 
       if (state.publisherName) {
         ctx.fillStyle = pal.top;
-        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+        ctx.font = 'bold 12px "Fredoka", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`Diterbitkan oleh ${state.publisherName}`, w * 0.5, h - 38);
       }
@@ -2054,30 +2162,30 @@
       drawPageBorder(ctx, w, h, state.borderStyle);
 
       const pad = 34;
-      ctx.fillStyle = '#1B4332';
+      ctx.fillStyle = '#7B61FF';
       roundRect(ctx, pad, pad, w - pad * 2, 46, 10, true, false);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 17px "Plus Jakarta Sans", sans-serif';
+      ctx.font = 'bold 18px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(pageObj.title, pad + 16, pad + 23);
 
-      ctx.fillStyle = '#F2CC8F';
+      ctx.fillStyle = '#FFD23F';
       roundRect(ctx, w - pad - 76, pad + 10, 62, 26, 8, true, false);
-      ctx.fillStyle = '#1B4332';
-      ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#2D2A4A';
+      ctx.font = 'bold 12px "Fredoka", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`Hal ${pageObj.pageNum}`, w - pad - 45, pad + 23);
 
-      ctx.fillStyle = '#647069';
-      ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#6B6887';
+      ctx.font = '600 11px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('Nama: __________________________', pad + 4, pad + 64);
       ctx.textAlign = 'right';
       ctx.fillText('Tanggal: ___ / ___ / 2026', w - pad - 4, pad + 64);
 
-      ctx.strokeStyle = '#E6E1D8';
+      ctx.strokeStyle = '#EADFCB';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(pad, pad + 78);
@@ -2087,16 +2195,16 @@
       if (pageObj.type === 'answer') {
         renderAnswerKeyBody(ctx, w, h, pad, pageObj);
       } else {
-        ctx.fillStyle = '#1E2421';
-        ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#2D2A4A';
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(pageObj.instruction, pad + 4, pad + 102);
 
         renderExerciseBody(ctx, w, h, pad, pageObj.content);
       }
 
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#9B97B5';
+      ctx.font = '600 10px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`${state.coverTitle} • Usia ${state.age}`, pad + 4, h - 24);
       ctx.textAlign = 'right';
@@ -2106,7 +2214,7 @@
     function drawPageBorder(ctx, w, h, style) {
       if (style === 'polos') return;
       ctx.save();
-      ctx.strokeStyle = '#1B4332';
+      ctx.strokeStyle = '#7B61FF';
       ctx.lineWidth = 2;
 
       if (style === 'bintik') {
@@ -2120,14 +2228,14 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(21, 21, w - 42, h - 42);
       } else if (style === 'bintang') {
-        ctx.strokeStyle = '#E07A5F';
+        ctx.strokeStyle = '#FF6B6B';
         ctx.setLineDash([8, 4]);
         ctx.strokeRect(16, 16, w - 32, h - 32);
       } else if (style === 'gelombang') {
-        ctx.strokeStyle = '#2D6A4F';
+        ctx.strokeStyle = '#4CC9F0';
         roundRect(ctx, 16, 16, w - 32, h - 32, 24, false, true);
       } else if (style === 'daun') {
-        ctx.strokeStyle = '#15803D';
+        ctx.strokeStyle = '#3DDC97';
         ctx.lineWidth = 2.5;
         ctx.strokeRect(16, 16, w - 32, h - 32);
       }
@@ -2149,8 +2257,8 @@
         ctx.fillText(content.emoji, pad + 95, topY + 78);
 
         ctx.save();
-        ctx.font = 'bold 96px "Plus Jakarta Sans", sans-serif';
-        ctx.strokeStyle = '#64748B';
+        ctx.font = 'bold 96px "Fredoka", sans-serif';
+        ctx.strokeStyle = '#6B6887';
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 5]);
         ctx.strokeText(`${content.char}  ${content.char.toLowerCase()}`, pad + 310, topY + 78);
@@ -2171,8 +2279,8 @@
           ctx.moveTo(pad, ry + 28); ctx.lineTo(w - pad, ry + 28);
           ctx.stroke();
 
-          ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
-          ctx.strokeStyle = r === 0 ? '#1B4332' : '#94A3B8';
+          ctx.font = 'bold 34px "Fredoka", sans-serif';
+          ctx.strokeStyle = r === 0 ? '#2D2A4A' : '#94A3B8';
           ctx.lineWidth = 1.6;
           ctx.textAlign = 'left';
           ctx.strokeText(`${content.word}    ${content.word}`, pad + 16, ry + 30);
@@ -2194,8 +2302,8 @@
           ctx.strokeRect(pad, ry, bodyW, 64);
           ctx.save();
           ctx.setLineDash([4, 4]);
-          ctx.font = 'bold 38px "Plus Jakarta Sans", sans-serif';
-          ctx.strokeStyle = '#64748B';
+          ctx.font = 'bold 38px "Fredoka", sans-serif';
+          ctx.strokeStyle = '#6B6887';
           ctx.textAlign = 'left';
           const rowText = r < 2
             ? `${content.num}    ${content.num}    ${content.num}    ${content.num}    ${content.num}`
@@ -2217,8 +2325,8 @@
             ctx.fillText(row.emoji, pad + 24 + col * 85, ry + 40 + line * 48);
           }
 
-          ctx.fillStyle = '#FAF8F5';
-          ctx.strokeStyle = '#1B4332';
+          ctx.fillStyle = '#FFF8E7';
+          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2;
           roundRect(ctx, w - pad - 80, ry + 15, 80, 90, 14, true, true);
         });
@@ -2228,12 +2336,12 @@
           ctx.fillStyle = '#FFFFFF';
           roundRect(ctx, pad, ry, bodyW, 120, 14, true, true);
 
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 32px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 32px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(`${idx + 1}.   ${p.a}   ${content.op}   ${p.b}   =`, pad + 26, ry + 60);
 
-          ctx.strokeStyle = '#E07A5F';
+          ctx.strokeStyle = '#FF6B6B';
           ctx.lineWidth = 2;
           roundRect(ctx, w - pad - 110, ry + 25, 85, 70, 12, false, true);
         });
@@ -2246,7 +2354,7 @@
           ctx.textAlign = 'center';
           ctx.fillText(it.emoji, pad + 80, ry + 58);
 
-          ctx.fillStyle = '#1B4332';
+          ctx.fillStyle = '#2D2A4A';
           ctx.beginPath();
           ctx.arc(pad + 178, ry + 58, 7, 0, Math.PI * 2);
           ctx.fill();
@@ -2258,8 +2366,8 @@
           const rItem = content.right[idx];
           ctx.fillStyle = '#FFFFFF';
           roundRect(ctx, w - pad - 180, ry, 180, 115, 14, true, true);
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 20px "Fredoka", sans-serif';
           ctx.fillText(getItemWord(rItem, content.lang), w - pad - 90, ry + 58);
         });
       } else if (content.kind === 'coloring') {
@@ -2275,8 +2383,8 @@
 
         ctx.save();
         ctx.setLineDash([4, 4]);
-        ctx.font = 'bold 44px "Plus Jakarta Sans", sans-serif';
-        ctx.strokeStyle = '#1B4332';
+        ctx.font = 'bold 44px "Fredoka", sans-serif';
+        ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 2;
         ctx.textAlign = 'center';
         ctx.strokeText(content.word.toUpperCase(), w * 0.5, topY + bodyH - 75);
@@ -2294,7 +2402,7 @@
         const my = topY + 35;
         const mw = bodyW - 180;
         const mh = bodyH - 95;
-        ctx.strokeStyle = '#1B4332';
+        ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 4;
         ctx.strokeRect(mx, my, mw, mh);
 
@@ -2320,15 +2428,15 @@
           const r = 82;
 
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#1B4332';
+          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 13px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
           for (let n = 1; n <= 12; n++) {
             const ang = (n * 30 - 90) * (Math.PI / 180);
@@ -2338,14 +2446,14 @@
           const minAng = (clk.m * 6 - 90) * (Math.PI / 180);
           const hrAng = ((clk.h % 12) * 30 + clk.m * 0.5 - 90) * (Math.PI / 180);
 
-          ctx.strokeStyle = '#E07A5F';
+          ctx.strokeStyle = '#FF6B6B';
           ctx.lineWidth = 4;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           ctx.lineTo(cx + Math.cos(hrAng) * (r * 0.5), cy + Math.sin(hrAng) * (r * 0.5));
           ctx.stroke();
 
-          ctx.strokeStyle = '#1B4332';
+          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
@@ -2361,8 +2469,8 @@
           ctx.fillStyle = '#FFFFFF';
           roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
 
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 22px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(`${idx + 1}.  ${c.label}  =  Rp ___________`, pad + 26, ry + 78);
         });
@@ -2383,13 +2491,13 @@
           const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
           roundRect(ctx, pad, ry, bodyW, 118, 14, true, true);
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 34px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(String(r.a), pad + 130, ry + 60);
           ctx.fillText(String(r.b), w - pad - 130, ry + 60);
 
-          ctx.strokeStyle = '#E07A5F';
+          ctx.strokeStyle = '#FF6B6B';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(w * 0.5, ry + 60, 28, 0, Math.PI * 2);
@@ -2410,15 +2518,15 @@
             ctx.moveTo(cx, cy);
             ctx.arc(cx, cy, r, a1, a2);
             ctx.closePath();
-            ctx.fillStyle = s < f.num ? '#F2CC8F' : '#FFFFFF';
+            ctx.fillStyle = s < f.num ? '#FFD23F' : '#FFFFFF';
             ctx.fill();
-            ctx.strokeStyle = '#1B4332';
+            ctx.strokeStyle = '#2D2A4A';
             ctx.lineWidth = 2;
             ctx.stroke();
           }
           roundRect(ctx, cx - 45, cy + r + 18, 90, 42, 8, true, true);
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 16px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('___ / ___', cx, cy + r + 39);
         });
@@ -2431,13 +2539,13 @@
           ctx.textAlign = 'left';
           ctx.fillText(v.emoji, pad + 26, ry + 62);
 
-          ctx.fillStyle = '#1B4332';
-          ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 20px "Fredoka", sans-serif';
           const mainWord = content.lang === 'en' ? v.en : content.lang === 'zh' ? v.zh : v.id;
           ctx.fillText(mainWord, pad + 110, ry + 45);
 
-          ctx.fillStyle = '#647069';
-          ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+          ctx.fillStyle = '#6B6887';
+          ctx.font = '600 14px "Fredoka", sans-serif';
           ctx.fillText('Tulis ulang: ___________________________', pad + 110, ry + 82);
         });
       }
@@ -2451,13 +2559,13 @@
         ctx.fillStyle = '#FFFFFF';
         roundRect(ctx, pad, ry, bodyW, 132, 14, true, true);
 
-        ctx.fillStyle = '#1B4332';
-        ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#2D2A4A';
+        ctx.font = 'bold 15px "Fredoka", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(`Halaman ${item.pageNum} — ${item.title}`, pad + 20, ry + 32);
 
-        ctx.fillStyle = '#E07A5F';
-        ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#FF6B6B';
+        ctx.font = 'bold 16px "Fredoka", sans-serif';
         wrapCanvasText(ctx, item.answer, pad + 20, ry + 75, bodyW - 40, 24, 'left');
       });
     }
@@ -2493,13 +2601,13 @@
       ctx.fillText(line.trim(), x, curY);
     }
 
-    // ==================== BOOK GRID & PAGE ZOOM MODAL ====================
+    // ==================== GRID HALAMAN & ZOOM ====================
     function renderBookPagesGrid(filter) {
       document.querySelectorAll('.page-filter-btn').forEach(btn => {
         const active = btn.dataset.pfilter === filter;
-        btn.className = active
-          ? 'page-filter-btn px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-bold'
-          : 'page-filter-btn px-3 py-1.5 rounded-lg text-muted text-xs font-bold';
+        btn.classList.toggle('bg-ink', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-muted', !active);
       });
 
       const grid = document.getElementById('book-pages-grid');
@@ -2509,15 +2617,15 @@
       });
 
       grid.innerHTML = filtered.map(p => {
-        const badgeText = p.type === 'cover' ? 'Cover' : p.type === 'answer' ? `Kunci • Hal ${p.pageNum}` : `Hal ${p.pageNum}`;
-        const badgeColor = p.type === 'cover' ? 'bg-terracotta text-white' : p.type === 'answer' ? 'bg-sage text-forest' : 'bg-paper text-ink border border-borderWarm';
+        const badgeText = p.type === 'cover' ? 'Sampul' : p.type === 'answer' ? `Kunci • Hal ${p.pageNum}` : `Hal ${p.pageNum}`;
+        const badgeColor = p.type === 'cover' ? 'bg-tomato text-white' : p.type === 'answer' ? 'bg-mint text-ink' : 'bg-sunSoft text-ink';
         return `
-          <div onclick="openZoomModal(${p.origIndex})" class="group cursor-pointer bg-paper rounded-2xl p-2.5 border border-borderWarm hover:border-forest transition flex flex-col">
-            <div class="relative rounded-xl overflow-hidden bg-white shadow-2xs border border-borderWarm/60">
+          <div onclick="openZoomModal(${p.origIndex})" class="group cursor-pointer bg-cream rounded-2xl p-2.5 border-[3px] border-line hover:border-ink transition flex flex-col">
+            <div class="relative rounded-xl overflow-hidden bg-white border-2 border-line">
               <canvas id="thumb-canvas-${p.origIndex}" width="595" height="842" class="w-full h-auto block group-hover:scale-[1.02] transition-transform"></canvas>
             </div>
             <div class="mt-2 flex items-center justify-between gap-1">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${badgeColor}">${badgeText}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border-2 border-ink ${badgeColor}">${badgeText}</span>
               <span class="text-[10px] font-semibold text-muted truncate">${p.title}</span>
             </div>
           </div>
@@ -2563,7 +2671,7 @@
       const pageObj = state.generatedPages[state.currentZoomIndex];
       if (!pageObj) return;
       document.getElementById('zoom-page-badge').textContent = pageObj.type === 'cover'
-        ? 'Sampul Depan'
+        ? 'Sampul depan'
         : pageObj.type === 'answer'
           ? `Kunci Jawaban • Halaman ${pageObj.pageNum}`
           : `Halaman ${pageObj.pageNum}`;
@@ -2574,10 +2682,10 @@
       renderWorksheetPageToCanvas(canvas, pageObj);
     }
 
-    // ==================== REAL MULTI-PAGE PDF EXPORT (jsPDF) ====================
+    // ==================== EKSPOR PDF MULTI-HALAMAN (jsPDF) ====================
     async function downloadFullPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast('Library PDF sedang dimuat, coba sesaat lagi.', '⏳');
+        showToast('Library PDF sedang dimuat, coba sebentar lagi.', '⏳');
         return;
       }
 
@@ -2610,7 +2718,7 @@
         doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
 
         const pct = Math.round(((i + 1) / total) * 100);
-        progressText.textContent = `Merakit PDF: Halaman ${i + 1} dari ${total}...`;
+        progressText.textContent = `Merakit PDF: halaman ${i + 1} dari ${total}...`;
         progressPct.textContent = `${pct}%`;
       }
 
@@ -2623,7 +2731,7 @@
       showToast(`PDF ${total} halaman berhasil diunduh!`, '🎉');
     }
 
-    // ==================== HISTORY / PAKET SAYA ====================
+    // ==================== RIWAYAT / PAKET SAYA ====================
     function savePackageToHistory() {
       try {
         const entry = {
@@ -2640,7 +2748,7 @@
         localStorage.setItem('lembarkecil_history', JSON.stringify(state.savedHistory));
         updateHistoryBadge();
       } catch (e) {
-        // Ignore storage quota issues
+        // Abaikan jika penyimpanan penuh
       }
     }
 
@@ -2662,23 +2770,23 @@
       const container = document.getElementById('history-list-container');
       if (state.savedHistory.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-8 text-muted text-xs space-y-2">
-            <div class="text-3xl">📚</div>
+          <div class="text-center py-8 text-muted text-sm space-y-2">
+            <div class="text-4xl">📚</div>
             <p class="font-bold text-ink">Belum ada paket tersimpan</p>
-            <p>Buat paket worksheet pertamamu dan riwayatnya akan muncul di sini.</p>
+            <p>Buat paket pertamamu, riwayatnya akan muncul di sini.</p>
           </div>
         `;
       } else {
         container.innerHTML = state.savedHistory.map(item => `
-          <div class="p-3.5 rounded-2xl bg-paper border border-borderWarm flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-white border border-borderWarm flex items-center justify-center text-xl">${item.themeEmoji}</span>
-              <div>
-                <div class="font-bold text-sm text-forest">${item.title}</div>
+          <div class="p-3.5 rounded-2xl bg-cream border-[3px] border-line flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-xl shrink-0">${item.themeEmoji}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm truncate">${item.title}</div>
                 <div class="text-[11px] text-muted">${item.themeName} • Usia ${item.age} • ${item.totalPages} hal • ${item.date}</div>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-sage text-forest text-[11px] font-bold">Selesai</span>
+            <span class="px-2.5 py-1 rounded-lg bg-mint border-2 border-ink text-[11px] font-bold shrink-0">Selesai</span>
           </div>
         `).join('');
       }
@@ -2691,4 +2799,3 @@
   </script>
 </body>
 </html>
-```
