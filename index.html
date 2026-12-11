@@ -84,6 +84,19 @@
       color: #6B6887;
       line-height: 1.35;
     }
+    .step-badge {
+      width: 2.5rem;
+      height: 2.5rem;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: #FFD23F;
+      border: 3px solid #2D2A4A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
 
     /* Tombol tebal dengan efek ditekan */
     .btn-pop {
@@ -188,7 +201,7 @@
           <span class="text-2xl leading-none transition-transform group-open:rotate-45">+</span>
         </summary>
         <div class="px-5 pb-5 space-y-3">
-          <p class="text-sm text-muted">Contoh: <em>"Tema laut untuk anak 5 tahun, 30 halaman, berhitung dan mewarnai"</em>. Pengaturan akan diisi otomatis dan tetap bisa kamu ubah nanti.</p>
+          <p class="text-sm text-muted">Contoh: <em>"Tema laut untuk anak 5 tahun, 30 halaman, berhitung dan mewarnai"</em>. Pengaturan akan diisi otomatis dan tetap bisa diubah lagi.</p>
           <textarea id="ai-prompt-input" rows="2"
             class="w-full bg-cream rounded-2xl p-3 text-sm text-ink placeholder-muted/70 border-[3px] border-line focus:outline-none focus:border-ink transition resize-none"
             placeholder="Contoh: Tema hewan untuk anak 4 tahun, 25 halaman, mewarnai dan menebalkan huruf..."></textarea>
@@ -204,9 +217,10 @@
         </div>
       </details>
 
-      <!-- ===== BAGIAN 1: USIA (DENGAN CUSTOM UMUR) ===== -->
+      <!-- ===== BAGIAN 1: USIA ===== -->
       <section id="step-1" class="step-panel panel">
         <div class="panel-head">
+          <span class="step-badge">👶</span>
           <div class="flex-1 min-w-0">
             <h2>Anak usia berapa?</h2>
             <p>Usia menentukan tingkat kesulitan soal. Pilih preset atau ketik umur sendiri.</p>
@@ -232,28 +246,29 @@
         </div>
 
         <!-- Custom Umur Sendiri -->
-        <div class="mt-3.5 p-3.5 rounded-2xl bg-cream border-[3px] border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="mt-4 p-3.5 rounded-2xl bg-cream border-[3px] border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-sm font-bold">Atau ketik umur sendiri</div>
-            <div class="text-xs text-muted">Contoh: 4, 6, atau 9 tahun (2–12 tahun)</div>
+            <div class="text-sm font-bold">Custom umur anak sendiri</div>
+            <div class="text-xs text-muted">Masukkan angka umur (misal: 4, 6, 9, atau 10 tahun)</div>
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" id="custom-age-input" min="2" max="12" placeholder="Misal: 6"
-              oninput="applyCustomAge(this.value)"
-              class="w-28 px-3 py-2 rounded-xl bg-white border-[3px] border-line focus:border-ink focus:outline-none text-sm font-bold text-center" />
-            <span class="text-sm font-bold text-muted">tahun</span>
+            <input type="number" id="custom-age-input" min="2" max="15" placeholder="Misal: 6"
+              class="w-24 px-3 py-2 rounded-xl bg-white border-[3px] border-ink text-sm font-bold text-center focus:outline-none" />
+            <span class="text-xs font-bold text-muted">tahun</span>
+            <button type="button" onclick="applyCustomAge()" class="btn-pop bg-sun px-3.5 py-2 text-xs">Pakai</button>
           </div>
         </div>
 
-        <p class="mt-4 text-sm">Tingkat yang dipilih: <span id="age-level-badge" class="font-bold bg-sunSoft border-2 border-ink rounded-full px-3 py-0.5">PAUD / TK A</span></p>
+        <p class="mt-4 text-sm">Umur terpilih: <span id="age-chosen-text" class="font-bold">3–4 th</span> • Tingkat: <span id="age-level-badge" class="font-bold bg-sunSoft border-2 border-ink rounded-full px-3 py-0.5">PAUD / TK A</span></p>
       </section>
 
       <!-- ===== BAGIAN 2: TEMA ===== -->
       <section id="step-2" class="step-panel panel hidden">
         <div class="panel-head">
+          <span class="step-badge">🎨</span>
           <div class="flex-1 min-w-0">
             <h2>Pilih tema gambar</h2>
-            <p>Gambar di soal dan konten promosi akan mengikuti tema ini. Pilih satu tema.</p>
+            <p>Gambar di soal akan mengikuti tema ini. Pilih satu tema.</p>
           </div>
         </div>
         <p class="text-sm mb-3">Tema terpilih: <span id="selected-theme-label" class="font-bold bg-tomatoSoft border-2 border-ink rounded-full px-3 py-0.5">Hewan Darat</span></p>
@@ -262,12 +277,13 @@
         </div>
       </section>
 
-      <!-- ===== BAGIAN 3: ISI LATIHAN (CUSTOM HALAMAN & TOMBOL ACAK) ===== -->
+      <!-- ===== BAGIAN 3: ISI LATIHAN ===== -->
       <section id="step-3" class="step-panel panel hidden">
         <div class="panel-head">
+          <span class="step-badge">✏️</span>
           <div class="flex-1 min-w-0">
             <h2>Pilih jenis & jumlah latihan</h2>
-            <p>Atur halaman secara manual, ketik jumlah custom, atau tekan tombol Acak (1–100 halaman).</p>
+            <p>Atur manual pakai <b>+</b> / <b>−</b>, ketik jumlah halaman sendiri, atau tekan <b>Acak</b> (1–100 hal).</p>
           </div>
         </div>
 
@@ -277,34 +293,30 @@
             <span class="text-xs font-bold">/ 100 hal latihan</span>
           </div>
 
-          <button type="button" onclick="randomizeExercisePages()"
-            class="btn-pop bg-mint text-ink px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+          <button type="button" onclick="randomizeExercises()" class="btn-pop bg-grape text-white px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 border-ink">
             <span>🎲</span>
             <span>Acak (1–100 hal)</span>
           </button>
         </div>
 
-        <!-- Custom jumlah halaman & preset cepat -->
+        <!-- Custom jumlah halaman + preset cepat -->
         <div class="p-3 rounded-2xl bg-cream border-[3px] border-line mb-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold text-muted">Jumlah halaman custom (1–100):</span>
+            <span class="text-xs font-bold text-muted">Custom total halaman:</span>
             <div class="flex items-center gap-1.5">
-              <input type="number" id="custom-pages-input" min="1" max="100" placeholder="Misal: 35"
-                onkeydown="if(event.key==='Enter') applyCustomPageCount()"
-                class="w-24 px-2.5 py-1.5 rounded-xl bg-white border-2 border-ink text-xs font-bold text-center focus:outline-none" />
-              <button type="button" onclick="applyCustomPageCount()"
-                class="px-3 py-1.5 rounded-xl bg-grape text-white border-2 border-ink text-xs font-bold active:scale-95 transition">
-                Terapkan
-              </button>
+              <input type="number" id="custom-page-count-input" min="1" max="100" placeholder="1–100"
+                class="w-24 px-2.5 py-1.5 rounded-xl bg-white border-[3px] border-ink text-xs font-bold text-center focus:outline-none" />
+              <button type="button" onclick="applyCustomPageInput()" class="btn-pop bg-mint px-3 py-1.5 text-xs">Terapkan</button>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-dashed border-line">
-            <button type="button" onclick="applyPagePreset(15)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">15 hal</button>
-            <button type="button" onclick="applyPagePreset(30)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">30 hal</button>
-            <button type="button" onclick="applyPagePreset(50)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">50 hal</button>
-            <button type="button" onclick="applyPagePreset(100)" class="px-3 py-1.5 rounded-xl bg-tomatoSoft border-2 border-ink text-xs font-bold transition">100 hal</button>
-            <button type="button" onclick="applyPagePreset(0)" class="px-3 py-1.5 rounded-xl bg-white border-2 border-line hover:border-tomato hover:text-tomato text-xs font-bold transition ml-auto">Reset</button>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-dashed border-line">
+            <span class="text-[11px] font-semibold text-muted mr-1">Cepat:</span>
+            <button type="button" onclick="applyPagePreset(15)" class="px-2.5 py-1 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">15 hal</button>
+            <button type="button" onclick="applyPagePreset(25)" class="px-2.5 py-1 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">25 hal</button>
+            <button type="button" onclick="applyPagePreset(50)" class="px-2.5 py-1 rounded-xl bg-white border-2 border-line hover:border-ink text-xs font-bold transition">50 hal</button>
+            <button type="button" onclick="applyPagePreset(100)" class="px-2.5 py-1 rounded-xl bg-tomatoSoft border-2 border-ink text-xs font-bold transition">100 hal</button>
+            <button type="button" onclick="applyPagePreset(0)" class="px-2.5 py-1 rounded-xl bg-white border-2 border-line hover:border-tomato hover:text-tomato text-xs font-bold transition ml-auto">Reset</button>
           </div>
         </div>
 
@@ -339,6 +351,7 @@
       <!-- ===== BAGIAN 4: TAMPILAN ===== -->
       <section id="step-4" class="step-panel panel hidden">
         <div class="panel-head">
+          <span class="step-badge">🖌️</span>
           <div class="flex-1 min-w-0">
             <h2>Bahasa & tampilan halaman</h2>
             <p>Atur bahasa instruksi, warna latar, dan bingkai lembar kerja.</p>
@@ -376,9 +389,10 @@
       <!-- ===== BAGIAN 5: COVER ===== -->
       <section id="step-5" class="step-panel panel hidden">
         <div class="panel-head">
+          <span class="step-badge">📘</span>
           <div class="flex-1 min-w-0">
             <h2>Judul & sampul buku</h2>
-            <p>Judul dan nama penerbit akan tampil di sampul, kaki halaman, serta konten promosi.</p>
+            <p>Judul dan nama penerbit akan tampil di sampul, kaki halaman, dan gambar konten.</p>
           </div>
         </div>
 
@@ -471,9 +485,10 @@
       <!-- ===== BAGIAN 6: CEK & BUAT ===== -->
       <section id="step-6" class="step-panel panel hidden">
         <div class="panel-head">
+          <span class="step-badge">🚀</span>
           <div class="flex-1 min-w-0">
             <h2>Cek lagi, lalu buat paket</h2>
-            <p>Ini ringkasan pilihanmu. Kalau mau mengubah sesuatu, tekan tombol Kembali.</p>
+            <p>Ini ringkasan pilihanmu. Kalau mau mengubah sesuatu, tekan tombol Kembali di bawah.</p>
           </div>
         </div>
 
@@ -492,10 +507,10 @@
           class="btn-pop mt-6 w-full py-4 px-6 bg-grape text-white text-lg flex items-center justify-center gap-2.5 border-ink">
           <span>🚀 Buat paket <span id="cta-total-pages">37</span> halaman</span>
         </button>
-        <p class="text-xs text-center text-muted mt-3">Hasil PDF dan 4 gambar konten 1:1 siap langsung dilihat & diunduh.</p>
+        <p class="text-xs text-center text-muted mt-3">Hasilnya bisa dilihat dan diperiksa dulu sebelum diunduh ke PDF & Konten 1:1.</p>
       </section>
 
-      <!-- Tombol navigasi Kembali / Lanjut saja -->
+      <!-- Tombol navigasi Kembali / Lanjut saja (tanpa indikator 1-6) -->
       <div class="sticky bottom-3 z-20 flex gap-3 pt-1">
         <button id="btn-prev" type="button" onclick="prevStep()" class="btn-pop bg-white px-5 py-3 text-sm flex-1 sm:flex-none sm:min-w-[9rem]">← Kembali</button>
         <button id="btn-next" type="button" onclick="nextStep()" class="btn-pop bg-sun px-5 py-3 text-sm flex-1 sm:flex-none sm:min-w-[9rem]">Lanjut →</button>
@@ -574,7 +589,7 @@
     <!-- ==================== VIEW 3: HASIL & PRATINJAU ==================== -->
     <div id="view-result" class="hidden space-y-5 pb-20">
 
-      <!-- Banner hasil -->
+      <!-- Banner hasil + Download PDF -->
       <div class="panel">
         <button type="button" onclick="backToEdit()" class="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-ink mb-3 transition">
           <span>←</span><span>Ubah pengaturan</span>
@@ -650,141 +665,141 @@
         </div>
       </div>
 
-      <!-- ==================== DOWNLOAD KONTEN (4 SLIDE 1:1) ==================== -->
+      <!-- ==================== DOWNLOAD KONTEN (4 SLIDE 1:1 PROMO) ==================== -->
       <div class="panel space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-xl font-bold">Download Konten (Ukuran 1:1)</h2>
-              <span class="px-2.5 py-0.5 rounded-full bg-sun border-2 border-ink text-[11px] font-bold">1080 × 1080 px</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sun border-2 border-ink text-[11px] font-bold">4 Slide Siap Posting</span>
             </div>
-            <p class="text-sm text-muted mt-0.5">Otomatis menyesuaikan tema & cuplikan isi PDF yang baru kamu buat. Gaya desain berganti tiap buat PDF baru.</p>
+            <p class="text-sm text-muted mt-0.5">Gambar 1:1 otomatis menyesuaikan tema, isi PDF kamu, dan ganti gaya visual setiap kali buat PDF baru.</p>
           </div>
-          <div class="flex gap-2 shrink-0">
-            <button type="button" onclick="rerollContentStyle()" class="btn-pop bg-white px-3.5 py-2 text-xs">
-              🎨 Ganti Style
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="shufflePromoStyle()" class="btn-pop bg-white px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <span>🎨</span><span>Ganti Gaya Slide</span>
             </button>
-            <button type="button" onclick="downloadAllPromoSlides()" class="btn-pop bg-sun px-4 py-2 text-xs">
-              ⬇️ Unduh Semua (4)
+            <button type="button" onclick="downloadAllPromoSlides()" class="btn-pop bg-mint px-3.5 py-2 text-xs flex items-center gap-1.5">
+              <span>⬇️</span><span>Unduh Semua (4)</span>
             </button>
           </div>
         </div>
 
-        <!-- Pengaturan harga untuk Slide 4 (Penutup / Pricelist) -->
-        <div class="p-3.5 rounded-2xl bg-cream border-[3px] border-line grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+        <!-- Pengaturan Harga untuk Slide 4 (Penutup / Pricelist) -->
+        <div class="p-3.5 rounded-2xl bg-cream border-[3px] border-line grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
-            <label class="block text-[11px] font-bold text-muted mb-1">Harga coret (Slide 4)</label>
-            <input type="text" id="promo-orig-price" value="Rp25.000" oninput="renderAllPromoSlides()"
-              class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-line focus:border-ink focus:outline-none text-xs font-bold" />
+            <label class="block text-xs font-bold text-muted mb-1">Harga Coret (Slide 4)</label>
+            <input type="text" id="promo-old-price" value="Rp 25.000" oninput="renderAllPromoSlides()"
+              class="w-full px-3 py-2 rounded-xl bg-white border-2 border-line text-xs font-bold focus:outline-none focus:border-ink" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-muted mb-1">Harga promo (Slide 4)</label>
-            <input type="text" id="promo-sale-price" value="Rp5.000" oninput="renderAllPromoSlides()"
-              class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-line focus:border-ink focus:outline-none text-xs font-bold" />
+            <label class="block text-xs font-bold text-muted mb-1">Harga Promo (Slide 4)</label>
+            <input type="text" id="promo-new-price" value="Rp 5.000" oninput="renderAllPromoSlides()"
+              class="w-full px-3 py-2 rounded-xl bg-white border-2 border-line text-xs font-bold focus:outline-none focus:border-ink" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-muted mb-1">Teks ajakan (Slide 4)</label>
-            <input type="text" id="promo-cta-text" value="LINK PEMBELIAN ADA DI BIO" oninput="renderAllPromoSlides()"
-              class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-line focus:border-ink focus:outline-none text-xs font-bold" />
+            <label class="block text-xs font-bold text-muted mb-1">Ajakan / Lokasi Link (Slide 4)</label>
+            <input type="text" id="promo-cta-link" value="LINK PEMBELIAN ADA DI BIO" oninput="renderAllPromoSlides()"
+              class="w-full px-3 py-2 rounded-xl bg-white border-2 border-line text-xs font-bold focus:outline-none focus:border-ink" />
           </div>
         </div>
 
         <!-- Grid 4 Slide 1:1 -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          <!-- Slide 1 -->
-          <div class="bg-cream rounded-2xl p-2.5 border-[3px] border-line flex flex-col gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Slide 1: Hook Gambar -->
+          <div class="bg-cream rounded-2xl p-3 border-[3px] border-line flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-tomato text-white border border-ink">Slide 1 • Hook</span>
-              <span class="text-[10px] font-bold text-muted">1:1</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-tomato text-white border-2 border-ink text-[11px] font-bold">Slide 1 • Hook Gambar</span>
+              <span class="text-[11px] font-semibold text-muted">1080 × 1080 (1:1)</span>
             </div>
             <div class="rounded-xl overflow-hidden border-2 border-ink bg-white aspect-square">
-              <canvas id="promo-slide-1" width="1080" height="1080" class="w-full h-full block"></canvas>
+              <canvas id="promo-canvas-1" width="1080" height="1080" class="w-full h-full block"></canvas>
             </div>
-            <button type="button" onclick="downloadSinglePromoSlide(1)" class="btn-pop bg-white py-2 text-xs w-full">
-              ⬇️ Unduh Slide 1
+            <button type="button" onclick="downloadSinglePromoSlide(1)" class="btn-pop bg-white py-2 text-xs flex items-center justify-center gap-1.5">
+              <span>⬇️</span><span>Unduh Slide 1</span>
             </button>
           </div>
 
-          <!-- Slide 2 -->
-          <div class="bg-cream rounded-2xl p-2.5 border-[3px] border-line flex flex-col gap-2">
+          <!-- Slide 2: Detail Produk 1 -->
+          <div class="bg-cream rounded-2xl p-3 border-[3px] border-line flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky text-ink border border-ink">Slide 2 • Detail 1</span>
-              <span class="text-[10px] font-bold text-muted">1:1</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-sky border-2 border-ink text-[11px] font-bold">Slide 2 • Detail Produk 1</span>
+              <span class="text-[11px] font-semibold text-muted">1080 × 1080 (1:1)</span>
             </div>
             <div class="rounded-xl overflow-hidden border-2 border-ink bg-white aspect-square">
-              <canvas id="promo-slide-2" width="1080" height="1080" class="w-full h-full block"></canvas>
+              <canvas id="promo-canvas-2" width="1080" height="1080" class="w-full h-full block"></canvas>
             </div>
-            <button type="button" onclick="downloadSinglePromoSlide(2)" class="btn-pop bg-white py-2 text-xs w-full">
-              ⬇️ Unduh Slide 2
+            <button type="button" onclick="downloadSinglePromoSlide(2)" class="btn-pop bg-white py-2 text-xs flex items-center justify-center gap-1.5">
+              <span>⬇️</span><span>Unduh Slide 2</span>
             </button>
           </div>
 
-          <!-- Slide 3 -->
-          <div class="bg-cream rounded-2xl p-2.5 border-[3px] border-line flex flex-col gap-2">
+          <!-- Slide 3: Detail Produk 2 -->
+          <div class="bg-cream rounded-2xl p-3 border-[3px] border-line flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-mint text-ink border border-ink">Slide 3 • Detail 2</span>
-              <span class="text-[10px] font-bold text-muted">1:1</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-grape text-white border-2 border-ink text-[11px] font-bold">Slide 3 • Detail Produk 2</span>
+              <span class="text-[11px] font-semibold text-muted">1080 × 1080 (1:1)</span>
             </div>
             <div class="rounded-xl overflow-hidden border-2 border-ink bg-white aspect-square">
-              <canvas id="promo-slide-3" width="1080" height="1080" class="w-full h-full block"></canvas>
+              <canvas id="promo-canvas-3" width="1080" height="1080" class="w-full h-full block"></canvas>
             </div>
-            <button type="button" onclick="downloadSinglePromoSlide(3)" class="btn-pop bg-white py-2 text-xs w-full">
-              ⬇️ Unduh Slide 3
+            <button type="button" onclick="downloadSinglePromoSlide(3)" class="btn-pop bg-white py-2 text-xs flex items-center justify-center gap-1.5">
+              <span>⬇️</span><span>Unduh Slide 3</span>
             </button>
           </div>
 
-          <!-- Slide 4 -->
-          <div class="bg-cream rounded-2xl p-2.5 border-[3px] border-line flex flex-col gap-2">
+          <!-- Slide 4: Penutup / Pricelist -->
+          <div class="bg-cream rounded-2xl p-3 border-[3px] border-line flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sun text-ink border border-ink">Slide 4 • Harga</span>
-              <span class="text-[10px] font-bold text-muted">1:1</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-sun border-2 border-ink text-[11px] font-bold">Slide 4 • Penutup / Pricelist</span>
+              <span class="text-[11px] font-semibold text-muted">1080 × 1080 (1:1)</span>
             </div>
             <div class="rounded-xl overflow-hidden border-2 border-ink bg-white aspect-square">
-              <canvas id="promo-slide-4" width="1080" height="1080" class="w-full h-full block"></canvas>
+              <canvas id="promo-canvas-4" width="1080" height="1080" class="w-full h-full block"></canvas>
             </div>
-            <button type="button" onclick="downloadSinglePromoSlide(4)" class="btn-pop bg-white py-2 text-xs w-full">
-              ⬇️ Unduh Slide 4
+            <button type="button" onclick="downloadSinglePromoSlide(4)" class="btn-pop bg-white py-2 text-xs flex items-center justify-center gap-1.5">
+              <span>⬇️</span><span>Unduh Slide 4</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ==================== SARAN PRODUK DIGITAL (TITLE & DESKRIPSI SIAP SALIN) ==================== -->
+      <!-- ==================== SARAN JUDUL & DESKRIPSI PRODUK DIGITAL ==================== -->
       <div class="panel space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <h2 class="text-xl font-bold">Saran Judul & Deskripsi Produk Digital</h2>
-            <p class="text-sm text-muted">Sudah disesuaikan dengan tema, usia, dan isi paketmu. Tinggal salin dan tempel ke toko.</p>
+            <p class="text-sm text-muted">Siap tempel buat jualan di Shopee, Lynk.id, TikTok, atau Instagram. Bahasanya santai dan natural.</p>
           </div>
-          <button type="button" onclick="regenerateDigitalCopy()" class="btn-pop bg-white px-3.5 py-2 text-xs self-start sm:self-auto">
-            🔄 Buat Variasi Lain
+          <button type="button" onclick="regenerateListingCopy()" class="btn-pop bg-sunSoft px-3.5 py-2 text-xs flex items-center gap-1.5 self-start sm:self-auto">
+            <span>🔄</span><span>Buat Variasi Kata</span>
           </button>
         </div>
 
-        <!-- Saran Title -->
-        <div class="p-4 rounded-2xl bg-cream border-[3px] border-line space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="digital-product-title" class="text-xs font-bold uppercase tracking-wider text-muted">Judul Produk (Title)</label>
-            <button type="button" onclick="copyTextField('digital-product-title', 'Judul produk disalin!')"
-              class="px-3 py-1 rounded-xl bg-sun border-2 border-ink text-xs font-bold active:scale-95 transition">
-              📋 Salin Judul
-            </button>
+        <div class="space-y-3">
+          <!-- Title Produk -->
+          <div class="bg-cream rounded-2xl p-3.5 border-[3px] border-line space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="listing-title-box" class="text-xs font-bold uppercase tracking-wider text-muted">Nama / Title Produk</label>
+              <button type="button" onclick="copyTextField('listing-title-box', 'Judul produk berhasil disalin!')" class="btn-pop bg-white px-3 py-1 text-xs">
+                Salin Judul
+              </button>
+            </div>
+            <input type="text" id="listing-title-box"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-line text-sm font-bold text-ink focus:outline-none focus:border-ink" />
           </div>
-          <input type="text" id="digital-product-title"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-line focus:border-ink focus:outline-none text-sm font-bold" />
-        </div>
 
-        <!-- Saran Deskripsi -->
-        <div class="p-4 rounded-2xl bg-cream border-[3px] border-line space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="digital-product-desc" class="text-xs font-bold uppercase tracking-wider text-muted">Deskripsi Produk</label>
-            <button type="button" onclick="copyTextField('digital-product-desc', 'Deskripsi produk disalin!')"
-              class="px-3 py-1 rounded-xl bg-mint border-2 border-ink text-xs font-bold active:scale-95 transition">
-              📋 Salin Deskripsi
-            </button>
+          <!-- Deskripsi Produk -->
+          <div class="bg-cream rounded-2xl p-3.5 border-[3px] border-line space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="listing-desc-box" class="text-xs font-bold uppercase tracking-wider text-muted">Deskripsi Produk</label>
+              <button type="button" onclick="copyTextField('listing-desc-box', 'Deskripsi produk berhasil disalin!')" class="btn-pop bg-grape text-white px-3 py-1 text-xs border-ink">
+                Salin Deskripsi
+              </button>
+            </div>
+            <textarea id="listing-desc-box" rows="8"
+              class="w-full p-3.5 rounded-xl bg-white border-2 border-line text-sm text-ink leading-relaxed focus:outline-none focus:border-ink resize-y"></textarea>
           </div>
-          <textarea id="digital-product-desc" rows="7"
-            class="w-full p-3.5 rounded-xl bg-white border-2 border-line focus:border-ink focus:outline-none text-sm font-medium leading-relaxed"></textarea>
         </div>
       </div>
 
@@ -880,7 +895,7 @@
         <h3 class="text-lg font-bold">Prompt untuk gambar sampul</h3>
         <button type="button" onclick="closePromptModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
       </div>
-      <p class="text-sm text-muted">Salin prompt ini, tempel di ChatGPT, Gemini, atau Midjourney untuk membuat gambar sampul sendiri. Setelah jadi, unggah hasilnya di bagian sampul.</p>
+      <p class="text-sm text-muted">Salin prompt ini, tempel di ChatGPT, Gemini, atau Midjourney untuk membuat gambar sampul sendiri. Setelah jadi, unggah hasilnya di halaman sampul.</p>
       <textarea id="generated-cover-prompt" rows="4" readonly class="w-full p-3.5 rounded-2xl bg-cream border-2 border-line text-sm font-medium leading-relaxed"></textarea>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="copyCoverPrompt()" class="btn-pop bg-grape text-white px-5 py-2.5 text-sm border-ink">Salin prompt</button>
@@ -890,10 +905,13 @@
 
   <!-- ==================== MODAL 4: PAKET SAYA / RIWAYAT ==================== -->
   <div id="modal-history" class="fixed inset-0 z-50 hidden bg-ink/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-[2rem] p-5 sm:p-6 border-[3px] border-ink shadow-2xl space-y-4 max-h-[80vh] flex flex-col">
+    <div class="bg-white w-full max-w-lg rounded-[2rem] p-5 sm:p-6 border-[3px] border-ink shadow-2xl space-y-4 max-h-[82vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b-2 border-line">
-        <h3 class="text-lg font-bold">Paket yang sudah dibuat</h3>
-        <button type="button" onclick="closeHistoryModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
+        <div>
+          <h3 class="text-lg font-bold">Paket yang sudah dibuat</h3>
+          <p class="text-xs text-muted">Tekan paket mana saja untuk membuka kembali isinya, unduh PDF, atau download konten 1:1.</p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold shrink-0">✕</button>
       </div>
       <div id="history-list-container" class="overflow-y-auto space-y-2.5 flex-1">
         <!-- Diisi oleh JS -->
@@ -902,7 +920,7 @@
   </div>
 
   <script>
-    // ==================== DATA DEFINITIONS (12 ITEM PER TEMA AGAR VARIATIF & TIDAK DOUBLE) ====================
+    // ==================== DATA DEFINITIONS ====================
     const THEMES = [
       { id: 'hewan_darat', name: 'Hewan Darat', en: 'Land Animals', zh: '陆地动物', emoji: '🦁', bg: '#FDF1ED', items: [
         { emoji: '🦁', id: 'Singa', en: 'Lion', zh: '狮子' },
@@ -912,11 +930,9 @@
         { emoji: '🐼', id: 'Panda', en: 'Panda', zh: '熊猫' },
         { emoji: '🦊', id: 'Rubah', en: 'Fox', zh: '狐狸' },
         { emoji: '🐯', id: 'Harimau', en: 'Tiger', zh: '老虎' },
-        { emoji: '🐻', id: 'Beruang', en: 'Bear', zh: '熊' },
-        { emoji: '🐰', id: 'Kelinci', en: 'Rabbit', zh: '兔子' },
-        { emoji: '🐵', id: 'Monyet', en: 'Monkey', zh: '猴子' },
         { emoji: '🐨', id: 'Koala', en: 'Koala', zh: '考拉' },
-        { emoji: '🦘', id: 'Kanguru', en: 'Kangaroo', zh: '袋鼠' }
+        { emoji: '🐰', id: 'Kelinci', en: 'Rabbit', zh: '兔子' },
+        { emoji: '🐻', id: 'Beruang', en: 'Bear', zh: '熊' }
       ]},
       { id: 'hewan_laut', name: 'Hewan Laut', en: 'Sea Animals', zh: '海洋动物', emoji: '🐳', bg: '#EBF5FB', items: [
         { emoji: '🐳', id: 'Paus', en: 'Whale', zh: '鲸鱼' },
@@ -927,9 +943,7 @@
         { emoji: '🐠', id: 'Ikan Badut', en: 'Clownfish', zh: '小丑鱼' },
         { emoji: '🦈', id: 'Hiu', en: 'Shark', zh: '鲨鱼' },
         { emoji: '🦞', id: 'Lobster', en: 'Lobster', zh: '龙虾' },
-        { emoji: '🦑', id: 'Cumi-cumi', en: 'Squid', zh: '鱿鱼' },
-        { emoji: '🐡', id: 'Ikan Buntal', en: 'Pufferfish', zh: '河豚' },
-        { emoji: '🦭', id: 'Anjing Laut', en: 'Seal', zh: '海豹' },
+        { emoji: '🪼', id: 'Ubur-ubur', en: 'Jellyfish', zh: '水母' },
         { emoji: '🐚', id: 'Kerang', en: 'Shell', zh: '贝壳' }
       ]},
       { id: 'burung', name: 'Burung', en: 'Birds', zh: '鸟类', emoji: '🦜', bg: '#FEF9EE', items: [
@@ -941,10 +955,8 @@
         { emoji: '🦅', id: 'Elang', en: 'Eagle', zh: '老鹰' },
         { emoji: '🦢', id: 'Angsa', en: 'Swan', zh: '天鹅' },
         { emoji: '🦚', id: 'Merak', en: 'Peacock', zh: '孔雀' },
-        { emoji: '🐓', id: 'Ayam Jago', en: 'Rooster', zh: '公鸡' },
-        { emoji: '🕊️', id: 'Merpati', en: 'Dove', zh: '鸽子' },
-        { emoji: '🐤', id: 'Anak Ayam', en: 'Chick', zh: '小鸡' },
-        { emoji: '🦃', id: 'Kalkun', en: 'Turkey', zh: '火鸡' }
+        { emoji: '🐔', id: 'Ayam', en: 'Chicken', zh: '鸡' },
+        { emoji: '🕊️', id: 'Merpati', en: 'Dove', zh: '鸽子' }
       ]},
       { id: 'serangga', name: 'Serangga & Reptil', en: 'Bugs & Reptiles', zh: '昆虫与爬行动物', emoji: '🦋', bg: '#F3E8FF', items: [
         { emoji: '🦋', id: 'Kupu-kupu', en: 'Butterfly', zh: '蝴蝶' },
@@ -953,12 +965,10 @@
         { emoji: '🐊', id: 'Buaya', en: 'Crocodile', zh: '鳄鱼' },
         { emoji: '🐸', id: 'Katak', en: 'Frog', zh: '青蛙' },
         { emoji: '🐌', id: 'Siput', en: 'Snail', zh: '蜗牛' },
-        { emoji: '🐛', id: 'Ulat Bulu', en: 'Caterpillar', zh: '毛毛虫' },
+        { emoji: '🐛', id: 'Ulat', en: 'Caterpillar', zh: '毛毛虫' },
         { emoji: '🐜', id: 'Semut', en: 'Ant', zh: '蚂蚁' },
-        { emoji: '🦗', id: 'Jangkrik', en: 'Cricket', zh: '蟋蟀' },
-        { emoji: '🦎', id: 'Kadal', en: 'Lizard', zh: '蜥蜴' },
-        { emoji: '🐍', id: 'Ular', en: 'Snake', zh: '蛇' },
-        { emoji: '🦂', id: 'Kalajengking', en: 'Scorpion', zh: '蝎子' }
+        { emoji: '🦗', id: 'Belalang', en: 'Cricket', zh: '蟋蟀' },
+        { emoji: '🦎', id: 'Kadal', en: 'Lizard', zh: '蜥蜴' }
       ]},
       { id: 'buah', name: 'Buah', en: 'Fruits', zh: '水果', emoji: '🍎', bg: '#FEE2E2', items: [
         { emoji: '🍎', id: 'Apel', en: 'Apple', zh: '苹果' },
@@ -970,8 +980,6 @@
         { emoji: '🍍', id: 'Nanas', en: 'Pineapple', zh: '菠萝' },
         { emoji: '🥭', id: 'Mangga', en: 'Mango', zh: '芒果' },
         { emoji: '🍒', id: 'Ceri', en: 'Cherry', zh: '樱桃' },
-        { emoji: '🍑', id: 'Persik', en: 'Peach', zh: '桃子' },
-        { emoji: '🍐', id: 'Pir', en: 'Pear', zh: '梨' },
         { emoji: '🥝', id: 'Kiwi', en: 'Kiwi', zh: '猕猴桃' }
       ]},
       { id: 'sayur', name: 'Sayur', en: 'Vegetables', zh: '蔬菜', emoji: '🥕', bg: '#DCFCE7', items: [
@@ -984,9 +992,7 @@
         { emoji: '🥒', id: 'Timun', en: 'Cucumber', zh: '黄瓜' },
         { emoji: '🫑', id: 'Paprika', en: 'Bell Pepper', zh: '甜椒' },
         { emoji: '🥬', id: 'Sawi', en: 'Leafy Greens', zh: '青菜' },
-        { emoji: '🧅', id: 'Bawang', en: 'Onion', zh: '洋葱' },
-        { emoji: '🍄', id: 'Jamur', en: 'Mushroom', zh: '蘑菇' },
-        { emoji: '🎃', id: 'Labu', en: 'Pumpkin', zh: '南瓜' }
+        { emoji: '🍄', id: 'Jamur', en: 'Mushroom', zh: '蘑菇' }
       ]},
       { id: 'makanan', name: 'Makanan', en: 'Foods', zh: '美食', emoji: '🍔', bg: '#FEF3C7', items: [
         { emoji: '🍔', id: 'Burger', en: 'Burger', zh: '汉堡' },
@@ -996,11 +1002,9 @@
         { emoji: '🍳', id: 'Telur', en: 'Egg', zh: '煎蛋' },
         { emoji: '🍜', id: 'Mi Kuah', en: 'Noodles', zh: '面条' },
         { emoji: '🥪', id: 'Roti Lapis', en: 'Sandwich', zh: '三明治' },
-        { emoji: '🍗', id: 'Ayam Goreng', en: 'Fried Chicken', zh: '炸鸡' },
-        { emoji: '🍟', id: 'Kentang Goreng', en: 'French Fries', zh: '薯条' },
+        { emoji: '🌮', id: 'Taco', en: 'Taco', zh: '玉米卷' },
         { emoji: '🥞', id: 'Panekuk', en: 'Pancake', zh: '煎饼' },
-        { emoji: '🍱', id: 'Bekal Bento', en: 'Bento Box', zh: '便当' },
-        { emoji: '🥟', id: 'Pangsit', en: 'Dumpling', zh: '饺子' }
+        { emoji: '🍱', id: 'Bekal', en: 'Bento', zh: '便当' }
       ]},
       { id: 'minuman', name: 'Minuman & Jajanan', en: 'Drinks & Snacks', zh: '饮料与零食', emoji: '🧁', bg: '#FCE7F3', items: [
         { emoji: '🧁', id: 'Kue Mangkuk', en: 'Cupcake', zh: '纸杯蛋糕' },
@@ -1009,12 +1013,10 @@
         { emoji: '🧃', id: 'Jus Kotak', en: 'Juice Box', zh: '果汁' },
         { emoji: '🥛', id: 'Susu', en: 'Milk', zh: '牛奶' },
         { emoji: '🍪', id: 'Biskuit', en: 'Cookie', zh: '饼干' },
-        { emoji: '🍰', id: 'Kue Potong', en: 'Cake', zh: '蛋糕' },
+        { emoji: '🍰', id: 'Kue Tart', en: 'Cake', zh: '蛋糕' },
         { emoji: '🍫', id: 'Cokelat', en: 'Chocolate', zh: '巧克力' },
-        { emoji: '🍭', id: 'Permen Loli', en: 'Lollipop', zh: '棒棒糖' },
-        { emoji: '🍿', id: 'Brondong', en: 'Popcorn', zh: '爆米花' },
-        { emoji: '🧇', id: 'Wafel', en: 'Waffle', zh: '华夫饼' },
-        { emoji: '🥤', id: 'Minuman Segar', en: 'Cold Drink', zh: '冷饮' }
+        { emoji: '🍿', id: 'Berondong', en: 'Popcorn', zh: '爆米花' },
+        { emoji: '🍭', id: 'Permen', en: 'Lollipop', zh: '棒棒糖' }
       ]},
       { id: 'kendaraan', name: 'Kendaraan', en: 'Vehicles', zh: '交通工具', emoji: '🚂', bg: '#E0F2FE', items: [
         { emoji: '🚗', id: 'Mobil', en: 'Car', zh: '汽车' },
@@ -1023,12 +1025,10 @@
         { emoji: '🚢', id: 'Kapal Laut', en: 'Ship', zh: '轮船' },
         { emoji: '🚒', id: 'Pemadam', en: 'Fire Truck', zh: '消防车' },
         { emoji: '🚁', id: 'Helikopter', en: 'Helicopter', zh: '直升机' },
-        { emoji: '🚌', id: 'Bus Sekolah', en: 'Bus', zh: '巴士' },
+        { emoji: '🚌', id: 'Bus', en: 'Bus', zh: '公交车' },
         { emoji: '🚑', id: 'Ambulans', en: 'Ambulance', zh: '救护车' },
         { emoji: '🚜', id: 'Traktor', en: 'Tractor', zh: '拖拉机' },
-        { emoji: '🚲', id: 'Sepeda', en: 'Bicycle', zh: '自行车' },
-        { emoji: '🛵', id: 'Skuter', en: 'Scooter', zh: '踏板车' },
-        { emoji: '⛵', id: 'Perahu Layar', en: 'Sailboat', zh: '帆船' }
+        { emoji: '🛵', id: 'Skuter', en: 'Scooter', zh: '滑板车' }
       ]},
       { id: 'profesi', name: 'Profesi', en: 'Professions', zh: '职业', emoji: '👩‍⚕️', bg: '#F1F5F9', items: [
         { emoji: '👩‍⚕️', id: 'Dokter', en: 'Doctor', zh: '医生' },
@@ -1037,12 +1037,10 @@
         { emoji: '👨‍🚀', id: 'Astronot', en: 'Astronaut', zh: '宇航员' },
         { emoji: '👨‍🍳', id: 'Koki', en: 'Chef', zh: '厨师' },
         { emoji: '👮', id: 'Polisi', en: 'Police', zh: '警察' },
-        { emoji: '👨‍🌾', id: 'Petani', en: 'Farmer', zh: '农民' },
-        { emoji: '👷', id: 'Insinyur', en: 'Builder', zh: '建筑师' },
+        { emoji: '👷', id: 'Arsitek', en: 'Builder', zh: '建筑师' },
         { emoji: '👩‍🎨', id: 'Pelukis', en: 'Artist', zh: '画家' },
-        { emoji: '👩‍🔬', id: 'Ilmuwan', en: 'Scientist', zh: '科学家' },
-        { emoji: '👨‍✈️', id: 'Pilot', en: 'Pilot', zh: '飞行员' },
-        { emoji: '🧑‍🎤', id: 'Penyanyi', en: 'Singer', zh: '歌手' }
+        { emoji: '👨‍🌾', id: 'Petani', en: 'Farmer', zh: '农民' },
+        { emoji: '👩‍🔬', id: 'Ilmuwan', en: 'Scientist', zh: '科学家' }
       ]},
       { id: 'sekolah', name: 'Benda Sekolah', en: 'School Items', zh: '学习用品', emoji: '🎒', bg: '#FEF9C3', items: [
         { emoji: '🎒', id: 'Tas Sekolah', en: 'Backpack', zh: '书包' },
@@ -1051,11 +1049,9 @@
         { emoji: '✂️', id: 'Gunting', en: 'Scissors', zh: '剪刀' },
         { emoji: '📏', id: 'Penggaris', en: 'Ruler', zh: '尺子' },
         { emoji: '🖍️', id: 'Krayon', en: 'Crayon', zh: '蜡笔' },
-        { emoji: '🖌️', id: 'Kuas Lukis', en: 'Paintbrush', zh: '画笔' },
         { emoji: '📐', id: 'Segitiga Ukur', en: 'Set Square', zh: '三角尺' },
-        { emoji: '📎', id: 'Penjepit', en: 'Paperclip', zh: '回形针' },
-        { emoji: ' globe', id: 'Bola Dunia', en: 'Globe', zh: '地球仪' },
-        { emoji: '🧮', id: 'Sempoa', en: 'Abacus', zh: '算盘' },
+        { emoji: '🖌️', id: 'Kuas Lukis', en: 'Paintbrush', zh: '画笔' },
+        { emoji: '📎', id: 'Klip Kertas', en: 'Paperclip', zh: '回形针' },
         { emoji: '📓', id: 'Buku Catatan', en: 'Notebook', zh: '笔记本' }
       ]},
       { id: 'pakaian', name: 'Pakaian', en: 'Clothing', zh: '服装', emoji: '👕', bg: '#E0E7FF', items: [
@@ -1066,11 +1062,9 @@
         { emoji: '🧦', id: 'Kaus Kaki', en: 'Socks', zh: '袜子' },
         { emoji: '🧥', id: 'Jaket', en: 'Jacket', zh: '外套' },
         { emoji: '👖', id: 'Celana', en: 'Pants', zh: '裤子' },
-        { emoji: '🧣', id: 'Syal', en: 'Scarf', zh: '围巾' },
         { emoji: '🧤', id: 'Sarung Tangan', en: 'Gloves', zh: '手套' },
-        { emoji: '🥾', id: 'Sepatu Bot', en: 'Boots', zh: '靴子' },
-        { emoji: '👓', id: 'Kacamata', en: 'Glasses', zh: '眼镜' },
-        { emoji: '👒', id: 'Topi Pantai', en: 'Sun Hat', zh: '草帽' }
+        { emoji: '🧣', id: 'Syal', en: 'Scarf', zh: '围巾' },
+        { emoji: '👓', id: 'Kacamata', en: 'Glasses', zh: '眼镜' }
       ]},
       { id: 'rumah', name: 'Benda di Rumah', en: 'Home Objects', zh: '家居物品', emoji: '🛋️', bg: '#FFEDD5', items: [
         { emoji: '🛋️', id: 'Sofa', en: 'Sofa', zh: '沙发' },
@@ -1081,10 +1075,8 @@
         { emoji: '🪴', id: 'Tanaman', en: 'Plant', zh: '盆栽' },
         { emoji: '📺', id: 'Televisi', en: 'Television', zh: '电视' },
         { emoji: '🪞', id: 'Cermin', en: 'Mirror', zh: '镜子' },
-        { emoji: '🚪', id: 'Pintu', en: 'Door', zh: '门' },
-        { emoji: '🪟', id: 'Jendela', en: 'Window', zh: '窗户' },
         { emoji: '🧹', id: 'Sapu', en: 'Broom', zh: '扫帚' },
-        { emoji: '🧺', id: 'Keranjang', en: 'Basket', zh: '篮子' }
+        { emoji: '🔑', id: 'Kunci', en: 'Key', zh: '钥匙' }
       ]},
       { id: 'olahraga', name: 'Olahraga & Mainan', en: 'Sports & Toys', zh: '运动与玩具', emoji: '⚽', bg: '#DCFCE7', items: [
         { emoji: '⚽', id: 'Bola Sepak', en: 'Soccer Ball', zh: '足球' },
@@ -1094,11 +1086,9 @@
         { emoji: '🚲', id: 'Sepeda', en: 'Bicycle', zh: '自行车' },
         { emoji: '🧩', id: 'Puzzle', en: 'Puzzle', zh: '拼图' },
         { emoji: '🎾', id: 'Bola Tenis', en: 'Tennis Ball', zh: '网球' },
-        { emoji: '🪀', id: 'Yoyo', en: 'Yo-Yo', zh: '悠悠球' },
-        { emoji: '🥁', id: 'Drum Mainan', en: 'Drum', zh: '小鼓' },
-        { emoji: '🛹', id: 'Papan Luncur', en: 'Skateboard', zh: '滑板' },
-        { emoji: '🏸', id: 'Raket', en: 'Racket', zh: '球拍' },
-        { emoji: '🎈', id: 'Balon', en: 'Balloon', zh: '气球' }
+        { emoji: '🪀', id: 'Yoyo', en: 'Yo-Yo', zh: '溜溜球' },
+        { emoji: '🎯', id: 'Panahan', en: 'Target', zh: '箭靶' },
+        { emoji: '🛹', id: 'Papan Luncur', en: 'Skateboard', zh: '滑板' }
       ]},
       { id: 'alam', name: 'Alam & Cuaca', en: 'Nature & Weather', zh: '自然与天气', emoji: '🌈', bg: '#E0F2FE', items: [
         { emoji: '☀️', id: 'Matahari', en: 'Sun', zh: '太阳' },
@@ -1107,12 +1097,10 @@
         { emoji: '🌲', id: 'Pohon', en: 'Tree', zh: '大树' },
         { emoji: '🌻', id: 'Bunga', en: 'Flower', zh: '花朵' },
         { emoji: '⛰️', id: 'Gunung', en: 'Mountain', zh: '高山' },
-        { emoji: '⛅', id: 'Awan Cerah', en: 'Cloud', zh: '云朵' },
-        { emoji: '❄️', id: 'Salju', en: 'Snowflake', zh: '雪花' },
+        { emoji: '☁️', id: 'Awan', en: 'Cloud', zh: '云朵' },
         { emoji: '⚡', id: 'Petir', en: 'Lightning', zh: '闪电' },
-        { emoji: '🌊', id: 'Ombak Laut', en: 'Wave', zh: '海浪' },
-        { emoji: '🍀', id: 'Daun Semanggi', en: 'Clover', zh: '四叶草' },
-        { emoji: '🌵', id: 'Kaktus', en: 'Cactus', zh: '仙人掌' }
+        { emoji: '🌊', id: 'Ombak', en: 'Wave', zh: '海浪' },
+        { emoji: '🍀', id: 'Daun Semanggi', en: 'Clover', zh: '四叶草' }
       ]},
       { id: 'angkasa', name: 'Luar Angkasa', en: 'Outer Space', zh: '太空', emoji: '🚀', bg: '#EDE9FE', items: [
         { emoji: '🚀', id: 'Roket', en: 'Rocket', zh: '火箭' },
@@ -1121,12 +1109,10 @@
         { emoji: '⭐', id: 'Bintang', en: 'Star', zh: '星星' },
         { emoji: '🛸', id: 'UFO', en: 'Spaceship', zh: '飞碟' },
         { emoji: '☄️', id: 'Komet', en: 'Comet', zh: '彗星' },
-        { emoji: '👨‍🚀', id: 'Astronot', en: 'Astronaut', zh: '宇航员' },
         { emoji: '🛰️', id: 'Satelit', en: 'Satellite', zh: '卫星' },
         { emoji: '🔭', id: 'Teleskop', en: 'Telescope', zh: '望远镜' },
         { emoji: '🌍', id: 'Bumi', en: 'Earth', zh: '地球' },
-        { emoji: '🌌', id: 'Galaksi', en: 'Galaxy', zh: '银河' },
-        { emoji: '🌞', id: 'Mentari', en: 'Sun', zh: '太阳' }
+        { emoji: '🌌', id: 'Galaksi', en: 'Galaxy', zh: '银河' }
       ]},
       { id: 'bentuk', name: 'Bentuk', en: 'Shapes', zh: '形状', emoji: '🔺', bg: '#FEF3C7', items: [
         { emoji: '🔴', id: 'Lingkaran', en: 'Circle', zh: '圆形' },
@@ -1135,12 +1121,10 @@
         { emoji: '⭐', id: 'Bintang', en: 'Star', zh: '星形' },
         { emoji: '🧡', id: 'Hati', en: 'Heart', zh: '心形' },
         { emoji: '🔷', id: 'Belah Ketupat', en: 'Diamond', zh: '菱形' },
-        { emoji: '🟢', id: 'Bulat Hijau', en: 'Green Circle', zh: '绿圆' },
-        { emoji: '🟨', id: 'Kotak Kuning', en: 'Yellow Square', zh: '黄方' },
-        { emoji: '🔶', id: 'Wajik', en: 'Rhombus', zh: '菱形' },
-        { emoji: '🟣', id: 'Bundar Ungu', en: 'Purple Dot', zh: '紫圆' },
-        { emoji: '💠', id: 'Kristal', en: 'Crystal', zh: '多边形' },
-        { emoji: '⬛', id: 'Persegi Hitam', en: 'Black Box', zh: '黑方' }
+        { emoji: '⬡', id: 'Segi Enam', en: 'Hexagon', zh: '六边形' },
+        { emoji: '🥚', id: 'Oval', en: 'Oval', zh: '椭圆形' },
+        { emoji: '🌙', id: 'Bulan Sabit', en: 'Crescent', zh: '月牙形' },
+        { emoji: '➕', id: 'Tanda Tambah', en: 'Cross', zh: '十字形' }
       ]},
       { id: 'campur', name: 'Campur Semua', en: 'All Mixed', zh: '综合主题', emoji: '🎪', bg: '#D8F3DC', items: [
         { emoji: '🦁', id: 'Singa', en: 'Lion', zh: '狮子' },
@@ -1150,11 +1134,9 @@
         { emoji: '🌈', id: 'Pelangi', en: 'Rainbow', zh: '彩虹' },
         { emoji: '🐳', id: 'Paus', en: 'Whale', zh: '鲸鱼' },
         { emoji: '🦋', id: 'Kupu-kupu', en: 'Butterfly', zh: '蝴蝶' },
-        { emoji: '🎸', id: 'Gitar', en: 'Guitar', zh: '吉他' },
-        { emoji: '⚽', id: 'Bola', en: 'Ball', zh: '足球' },
-        { emoji: '🧁', id: 'Kue', en: 'Cupcake', zh: '蛋糕' },
-        { emoji: '✏️', id: 'Pensil', en: 'Pencil', zh: '铅笔' },
-        { emoji: '🌻', id: 'Bunga', en: 'Flower', zh: '花朵' }
+        { emoji: '🧁', id: 'Kue Mangkuk', en: 'Cupcake', zh: '纸杯蛋糕' },
+        { emoji: '⚽', id: 'Bola Sepak', en: 'Soccer Ball', zh: '足球' },
+        { emoji: '🎒', id: 'Tas Sekolah', en: 'Backpack', zh: '书包' }
       ]}
     ];
 
@@ -1250,12 +1232,18 @@
       { id: 'kotak', name: 'Kotak' }
     ];
 
-    const TOTAL_STEPS = 6;
+    const PROMO_PALETTES = [
+      { name: 'Ocean Pop', bgTop: '#DDF3FF', bgBottom: '#F7FCFF', primary: '#1E3A8A', secondary: '#E11D48', pill: '#0284C7', badge: '#FACC15', cardBorder: '#38BDF8', accent2: '#10B981' },
+      { name: 'Sunny Berry', bgTop: '#FFF2D6', bgBottom: '#FFFDF7', primary: '#4C1D95', secondary: '#EA580C', pill: '#DB2777', badge: '#34D399', cardBorder: '#F59E0B', accent2: '#6366F1' },
+      { name: 'Mint Candy', bgTop: '#DCFCE7', bgBottom: '#F6FEF9', primary: '#065F46', secondary: '#E11D48', pill: '#0D9488', badge: '#FDE047', cardBorder: '#10B981', accent2: '#3B82F6' },
+      { name: 'Lavender Dream', bgTop: '#EFE9FE', bgBottom: '#FAF8FF', primary: '#312E81', secondary: '#DB2777', pill: '#7C3AED', badge: '#FBBF24', cardBorder: '#8B5CF6', accent2: '#EC4899' },
+      { name: 'Peach Coral', bgTop: '#FFE4E1', bgBottom: '#FFF9F8', primary: '#7F1D1D', secondary: '#2563EB', pill: '#E11D48', badge: '#FACC15', cardBorder: '#FB7185', accent2: '#059669' }
+    ];
 
     // ==================== APPLICATION STATE ====================
     const state = {
       age: '3-4 th',
-      ageTier: 'paud', // 'paud' | 'tk' | 'sd'
+      ageLevel: 'PAUD / TK A',
       themeId: 'hewan_darat',
       language: 'id',
       pageColor: '#FFFDF9',
@@ -1278,13 +1266,10 @@
     };
 
     let currentStep = 1;
+    const TOTAL_STEPS = 6;
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
-      // Fix typo emoji globe di tema sekolah jika ada
-      const sch = THEMES.find(t => t.id === 'sekolah');
-      if (sch) sch.items[9].emoji = '🌍';
-
       renderThemesGrid();
       renderActivitiesLists();
       renderColorPaletteModal();
@@ -1314,7 +1299,7 @@
       }, 2800);
     }
 
-    // ==================== NAVIGASI (HANYA LANJUT / KEMBALI) ====================
+    // ==================== NAVIGASI (HANYA KEMBALI & LANJUT) ====================
     function goToStep(n) {
       currentStep = Math.max(1, Math.min(TOTAL_STEPS, n));
       for (let i = 1; i <= TOTAL_STEPS; i++) {
@@ -1354,12 +1339,12 @@
       const ageMatch = raw.match(/(\d+)\s*(tahun|thn|th)\b/);
       if (ageMatch) {
         const a = parseInt(ageMatch[1], 10);
-        if (a === 3 || a === 4) selectAge('3-4 th', true);
-        else if (a === 5 || a === 6) selectAge('5-6 th', true);
-        else if (a === 7 || a === 8) selectAge('7-8 th', true);
+        if (a <= 4) selectAge('3-4 th', true);
+        else if (a <= 6) selectAge('5-6 th', true);
+        else if (a <= 8) selectAge('7-8 th', true);
         else {
           document.getElementById('custom-age-input').value = a;
-          applyCustomAge(a, true);
+          applyCustomAge(true);
         }
       } else if (/\bpaud\b/.test(raw)) {
         selectAge('3-4 th', true);
@@ -1455,46 +1440,49 @@
     // ==================== BAGIAN 1: USIA + CUSTOM UMUR ====================
     function selectAge(ageStr, silent = false) {
       state.age = ageStr;
-      const customInput = document.getElementById('custom-age-input');
-      if (customInput) customInput.value = '';
-
       document.querySelectorAll('.age-card').forEach(btn => {
         btn.classList.toggle('card-on', btn.dataset.age === ageStr);
       });
+      document.getElementById('custom-age-input').value = '';
 
       const badgeMap = {
-        '3-4 th': { label: 'PAUD / TK A', tier: 'paud' },
-        '5-6 th': { label: 'TK B / Pra-SD', tier: 'tk' },
-        '7-8 th': { label: 'SD Kelas 1–2', tier: 'sd' }
+        '3-4 th': 'PAUD / TK A',
+        '5-6 th': 'TK B / Pra-SD',
+        '7-8 th': 'SD Kelas 1–2'
       };
-      const info = badgeMap[ageStr] || { label: 'PAUD / TK A', tier: 'paud' };
-      state.ageTier = info.tier;
-      document.getElementById('age-level-badge').textContent = info.label;
+      state.ageLevel = badgeMap[ageStr] || 'PAUD / TK';
+      document.getElementById('age-chosen-text').textContent = ageStr;
+      document.getElementById('age-level-badge').textContent = state.ageLevel;
       if (!silent) showToast(`Usia anak: ${ageStr}`, '👶');
       renderReview();
     }
 
-    function applyCustomAge(rawVal, silent = false) {
-      const num = parseInt(rawVal, 10);
-      if (!num || num < 1 || num > 15) return;
-
-      document.querySelectorAll('.age-card').forEach(btn => btn.classList.remove('card-on'));
-      state.age = `${num} th`;
-
-      let label = '';
-      if (num <= 4) {
-        state.ageTier = 'paud';
-        label = `Custom ${num} tahun (Level PAUD / TK A)`;
-      } else if (num <= 6) {
-        state.ageTier = 'tk';
-        label = `Custom ${num} tahun (Level TK B / Pra-SD)`;
-      } else {
-        state.ageTier = 'sd';
-        label = `Custom ${num} tahun (Level SD Kelas 1–3)`;
+    function applyCustomAge(silent = false) {
+      const input = document.getElementById('custom-age-input');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 2 || val > 15) {
+        showToast('Masukkan umur antara 2 sampai 15 tahun ya!', '⚠️');
+        return;
       }
-      document.getElementById('age-level-badge').textContent = label;
-      if (!silent) showToast(`Umur custom diatur: ${num} tahun`, '👶');
+      document.querySelectorAll('.age-card').forEach(btn => btn.classList.remove('card-on'));
+      state.age = `${val} th`;
+      state.ageLevel = val <= 4 ? 'PAUD / TK A' : val <= 6 ? 'TK B / Pra-SD' : 'SD Kelas 1–3';
+      document.getElementById('age-chosen-text').textContent = state.age;
+      document.getElementById('age-level-badge').textContent = state.ageLevel;
+      if (!silent) showToast(`Custom umur diatur ke ${val} tahun (${state.ageLevel})`, '👶');
       renderReview();
+    }
+
+    function getAgeDifficultyTier() {
+      const num = parseInt(state.age, 10);
+      if (!isNaN(num)) {
+        if (num <= 4) return 'low';
+        if (num <= 6) return 'mid';
+        return 'high';
+      }
+      if (state.age === '3-4 th') return 'low';
+      if (state.age === '5-6 th') return 'mid';
+      return 'high';
     }
 
     // ==================== BAGIAN 2: TEMA ====================
@@ -1536,7 +1524,7 @@
       return THEMES.find(t => t.id === state.themeId) || THEMES[0];
     }
 
-    // ==================== BAGIAN 3: LATIHAN + CUSTOM + ACAK (1-100) ====================
+    // ==================== BAGIAN 3: LATIHAN + CUSTOM + ACAK ====================
     function renderActivitiesLists() {
       const primaryContainer = document.getElementById('primary-activities-list');
       const extraContainer = document.getElementById('extra-activities-list');
@@ -1561,7 +1549,8 @@
             <button type="button" onclick="stepActivity('${act.id}', -1)"
               class="w-9 h-9 rounded-xl bg-white border-[3px] border-ink font-bold text-lg active:scale-90 transition">−</button>
             <input type="number" min="0" max="100" value="${act.count}"
-              onchange="setActivityCount('${act.id}', this.value)"
+              onchange="setActivityExact('${act.id}', this.value)"
+              aria-label="Jumlah halaman ${act.name}"
               class="w-11 h-9 text-center text-sm font-bold rounded-xl bg-cream border-2 border-line focus:border-ink focus:outline-none" />
             <button type="button" onclick="stepActivity('${act.id}', 1)"
               class="w-9 h-9 rounded-xl bg-sun border-[3px] border-ink font-bold text-lg active:scale-90 transition">+</button>
@@ -1583,82 +1572,60 @@
       updateSummaryCounts();
     }
 
-    function setActivityCount(id, rawVal) {
+    function setActivityExact(id, rawVal) {
       const act = ACTIVITIES.find(a => a.id === id);
       if (!act) return;
       let val = parseInt(rawVal, 10);
       if (isNaN(val) || val < 0) val = 0;
-      const otherTotal = getTotalExercisePages() - act.count;
-      const allowed = Math.max(0, 100 - otherTotal);
-      if (val > allowed) {
-        val = allowed;
-        showToast(`Total halaman maksimal 100, disesuaikan ke ${val} hal.`, '⚠️');
+      const otherPages = getTotalExercisePages() - act.count;
+      const maxAllowed = Math.max(0, 100 - otherPages);
+      if (val > maxAllowed) {
+        val = maxAllowed;
+        showToast(`Total maksimal 100 halaman, disesuaikan ke ${val} hal`, '⚠️');
       }
       act.count = val;
       renderActivitiesLists();
       updateSummaryCounts();
     }
 
-    function applyCustomPageCount() {
-      const input = document.getElementById('custom-pages-input');
-      let target = parseInt(input.value, 10);
-      if (isNaN(target) || target < 1 || target > 100) {
-        showToast('Masukkan angka antara 1 sampai 100 ya!', '⚠️');
+    function applyCustomPageInput() {
+      const input = document.getElementById('custom-page-count-input');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 1 || val > 100) {
+        showToast('Masukkan jumlah halaman antara 1 sampai 100 ya!', '⚠️');
         return;
       }
-      distributePagesEvenly(target);
-      renderActivitiesLists();
-      updateSummaryCounts();
-      showToast(`Jumlah latihan diatur ke ${target} halaman!`, '📄');
+      applyPagePreset(val);
     }
 
-    function randomizeExercisePages() {
-      const randomTotal = Math.floor(Math.random() * 100) + 1; // 1 - 100 acak
-      document.getElementById('custom-pages-input').value = randomTotal;
-
-      // Pilih beberapa jenis latihan secara acak agar bervariasi
+    function randomizeExercises() {
+      const randomTotal = Math.floor(Math.random() * 100) + 1; // 1 sampai 100 acak
       ACTIVITIES.forEach(a => a.count = 0);
+
+      // Pilih 3 sampai 8 jenis latihan secara acak
       const pool = [...ACTIVITIES].sort(() => Math.random() - 0.5);
-      const numTypes = Math.min(randomTotal, Math.floor(Math.random() * 6) + 3); // 3 - 8 jenis latihan
-      const chosen = pool.slice(0, numTypes);
+      const howManyTypes = Math.min(randomTotal, Math.floor(Math.random() * 6) + 3);
+      const chosen = pool.slice(0, howManyTypes);
 
       let remaining = randomTotal;
       chosen.forEach((act, idx) => {
         if (idx === chosen.length - 1) {
           act.count = remaining;
         } else {
-          const maxShare = Math.max(1, Math.floor(remaining / (chosen.length - idx)) + 2);
-          const share = Math.min(remaining - (chosen.length - idx - 1), Math.floor(Math.random() * maxShare) + 1);
-          act.count = Math.max(1, share);
-          remaining -= act.count;
+          const maxSlice = Math.max(1, remaining - (chosen.length - idx - 1));
+          const part = Math.floor(Math.random() * Math.min(maxSlice, Math.ceil(randomTotal / 2))) + 1;
+          act.count = part;
+          remaining -= part;
         }
-        if (act.group === 'extra' && act.count > 0 && !state.extraExpanded) {
+        if (act.group === 'extra' && !state.extraExpanded) {
           toggleExtraActivities(true);
         }
       });
 
+      document.getElementById('custom-page-count-input').value = randomTotal;
       renderActivitiesLists();
       updateSummaryCounts();
-      showToast(`Acak: keluar ${randomTotal} halaman latihan!`, '🎲');
-    }
-
-    function distributePagesEvenly(targetTotal) {
-      ACTIVITIES.forEach(a => a.count = 0);
-      if (targetTotal <= 0) return;
-
-      const primary = ACTIVITIES.filter(a => a.group === 'primary');
-      if (targetTotal < primary.length) {
-        // Jika kurang dari 10 halaman, bagi 1 halaman ke N jenis latihan pertama
-        for (let i = 0; i < targetTotal; i++) {
-          primary[i].count = 1;
-        }
-      } else {
-        const base = Math.floor(targetTotal / primary.length);
-        let rem = targetTotal % primary.length;
-        primary.forEach((act, idx) => {
-          act.count = base + (idx < rem ? 1 : 0);
-        });
-      }
+      showToast(`Acak terpilih: ${randomTotal} halaman latihan!`, '🎲');
     }
 
     function toggleExtraActivities(forceOpen) {
@@ -1679,9 +1646,21 @@
     }
 
     function applyPagePreset(targetTotal, silent = false) {
-      distributePagesEvenly(targetTotal);
-      const customInput = document.getElementById('custom-pages-input');
-      if (customInput) customInput.value = targetTotal > 0 ? targetTotal : '';
+      ACTIVITIES.forEach(a => a.count = 0);
+      if (targetTotal > 0) {
+        const primary = ACTIVITIES.filter(a => a.group === 'primary');
+        if (targetTotal < primary.length) {
+          for (let i = 0; i < targetTotal; i++) {
+            primary[i].count = 1;
+          }
+        } else {
+          const base = Math.floor(targetTotal / primary.length);
+          let rem = targetTotal % primary.length;
+          primary.forEach((act, idx) => {
+            act.count = base + (idx < rem ? 1 : 0);
+          });
+        }
+      }
       renderActivitiesLists();
       updateSummaryCounts();
       if (!silent) showToast(targetTotal === 0 ? 'Jumlah halaman direset' : `Total diatur ke ${targetTotal} halaman latihan`, '📄');
@@ -1883,7 +1862,7 @@
       const titleVal = document.getElementById('cover-title-input') ? document.getElementById('cover-title-input').value.trim() : '';
       const pubVal = document.getElementById('publisher-name-input') ? document.getElementById('publisher-name-input').value.trim() : '';
 
-      set('rv-age', state.age);
+      set('rv-age', `${state.age} (${state.ageLevel})`);
       set('rv-theme', `${theme.emoji} ${theme.name}`);
       set('rv-cover', titleVal || '-');
       set('rv-lang', langLabel);
@@ -1907,9 +1886,8 @@
       state.coverTitle = document.getElementById('cover-title-input').value.trim() || `Buku ${getThemeObj().name}`;
       state.publisherName = document.getElementById('publisher-name-input').value.trim();
       state.coverRibbon = document.getElementById('cover-ribbon-checkbox').checked;
-
-      // Ganti style konten 1:1 secara otomatis tiap kali buat PDF baru
-      state.promoStyleSeed = (state.promoStyleSeed + 1) % 6;
+      // Setiap pembuatan PDF baru memakai gaya konten promosi yang fresh
+      state.promoStyleSeed = (state.promoStyleSeed + 1) % PROMO_PALETTES.length;
 
       buildBookPagesData();
 
@@ -1924,10 +1902,10 @@
 
       const checklistItems = [
         'Melukis sampul dengan AI',
-        `Memilih gambar tema ${theme.name} tanpa duplikat`,
-        'Menyiapkan lembar latihan detail & rapi',
-        'Menyusun kunci jawaban otomatis',
-        'Merakit 4 gambar konten promosi 1:1',
+        `Mengacak item unik tema ${theme.name} (anti-duplikat)`,
+        'Menyiapkan garis menebalkan huruf & angka',
+        'Menghitung benda & soal latihan detail',
+        'Menyusun kunci jawaban & 4 slide konten 1:1',
         'Merakit file PDF siap cetak'
       ];
 
@@ -1978,7 +1956,7 @@
           document.getElementById('gen-page-stage').classList.remove('hidden');
           const curPage = Math.min(totalPages, Math.max(1, Math.ceil(((progress - 35) / 65) * totalPages)));
           const pageObj = state.generatedPages[curPage - 1];
-          document.getElementById('gen-status-pill').textContent = 'Meracik halaman & konten 1:1...';
+          document.getElementById('gen-status-pill').textContent = 'Meracik halaman latihan...';
           document.getElementById('gen-main-heading').textContent = 'Paket kamu sedang diracik';
           document.getElementById('gen-progress-label').textContent = `Halaman ${curPage} dari ${totalPages}`;
           if (pageObj) {
@@ -1995,59 +1973,55 @@
             openResultDashboard();
           }, 350);
         }
-      }, 70);
+      }, 75);
     }
 
-    // ==================== NON-REPEATING DECK HELPER (ANTI-DOUBLE ANTARLEMBAR) ====================
-    function createShuffledDeck(items) {
+    // ==================== ANTI-DUPLICATE DECK & GENERATOR SOAL DETAIL ====================
+    function createThemeDeck(theme) {
       let deck = [];
-      let lastItemId = null;
+      let lastPickedId = null;
 
       function refill() {
-        const copy = [...items];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
+        deck = [...theme.items].sort(() => Math.random() - 0.5);
+        if (deck.length > 1 && deck[0].id === lastPickedId) {
+          const swap = deck.shift();
+          deck.push(swap);
         }
-        // Pastikan item pertama dek baru tidak sama dengan item terakhir dek sebelumnya
-        if (copy.length > 1 && lastItemId && copy[0].id === lastItemId) {
-          const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
-          [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
-        }
-        deck = copy;
       }
 
       return {
         next() {
           if (deck.length === 0) refill();
-          const picked = deck.shift();
-          lastItemId = picked.id;
-          return picked;
+          const item = deck.shift();
+          lastPickedId = item.id;
+          return item;
         },
-        nextDistinct(count) {
-          const result = [];
+        nextDistinctBatch(count) {
+          const chosen = [];
           const usedIds = new Set();
-          let safety = 0;
-          while (result.length < count && safety < 50) {
+          let guard = 0;
+          while (chosen.length < count && guard < 60) {
             const candidate = this.next();
-            if (!usedIds.has(candidate.id) || usedIds.size >= items.length) {
+            if (!usedIds.has(candidate.id) || usedIds.size >= theme.items.length) {
               usedIds.add(candidate.id);
-              result.push(candidate);
+              chosen.push(candidate);
             }
-            safety++;
+            guard++;
           }
-          return result;
+          return chosen;
         }
       };
     }
 
-    // ==================== BOOK DATA GENERATOR (DETAIL & ANTI-DUPLIKAT) ====================
     function buildBookPagesData() {
       const pages = [];
       const theme = getThemeObj();
       const lang = state.language;
 
-      // Halaman 0: Sampul
+      // Dek khusus per jenis aktivitas agar tidak pernah mengulang item/gambar berturut-turut
+      const decksByAct = {};
+      const usedSignatures = new Set();
+
       pages.push({
         type: 'cover',
         pageNum: 0,
@@ -2058,29 +2032,26 @@
 
       let pageCounter = 1;
       const solvableSummary = [];
-      const usedSignatures = new Set(); // Mencegah soal/kombinasi kembar persis di 2 halaman berbeda
-
-      // Buat deck item per aktivitas agar tiap halaman dalam aktivitas yang sama selalu memakai objek berbeda
-      const activityDecks = {};
-      ACTIVITIES.forEach(a => {
-        activityDecks[a.id] = createShuffledDeck(theme.items);
-      });
 
       ACTIVITIES.forEach(act => {
-        const deck = activityDecks[act.id];
+        if (!decksByAct[act.id]) {
+          decksByAct[act.id] = createThemeDeck(theme);
+        }
+        const deck = decksByAct[act.id];
+
         for (let i = 0; i < act.count; i++) {
           let exerciseData = null;
-          let attempt = 0;
-
-          while (attempt < 15) {
-            const seed = (pageCounter * 31) + (i * 13) + (attempt * 7) + Math.floor(Math.random() * 97);
-            const candidate = generateExerciseContent(act, theme, state.ageTier, lang, seed, pageCounter, i, deck);
-            if (!usedSignatures.has(candidate.signature) || attempt === 14) {
-              usedSignatures.add(candidate.signature);
+          let attempts = 0;
+          while (attempts < 12) {
+            const seed = pageCounter * 31 + i * 13 + attempts * 7;
+            const candidate = generateExerciseContent(act, theme, state.age, lang, seed, pageCounter, i, deck);
+            const sig = `${act.id}:${candidate.signature || pageCounter + '_' + attempts}`;
+            if (!usedSignatures.has(sig) || attempts === 11) {
+              usedSignatures.add(sig);
               exerciseData = candidate;
               break;
             }
-            attempt++;
+            attempts++;
           }
 
           pages.push({
@@ -2131,168 +2102,164 @@
       return item.id;
     }
 
-    function generateExerciseContent(act, theme, ageTier, lang, seed, pageNum, actIndex, deck) {
-      const distinct4 = deck.nextDistinct(4);
-      const itemA = distinct4[0];
-      const itemB = distinct4[1];
-      const itemC = distinct4[2];
-      const itemD = distinct4[3];
+    function generateExerciseContent(act, theme, age, lang, seed, pageNum, actIndex, deck) {
+      const batch = deck.nextDistinctBatch(5);
+      const itemA = batch[0];
+      const itemB = batch[1];
+      const itemC = batch[2];
+      const itemD = batch[3];
+      const itemE = batch[4];
 
-      const maxNum = ageTier === 'paud' ? 6 : ageTier === 'tk' ? 12 : 25;
+      const tier = getAgeDifficultyTier();
+      const maxNum = tier === 'low' ? 6 : tier === 'mid' ? 12 : 24;
 
       switch (act.id) {
         case 'trace_letter': {
           const word = getItemWord(itemA, lang).toUpperCase();
+          const subWord = getItemWord(itemB, lang).toUpperCase();
           const firstChar = word[0] || 'A';
           return {
-            signature: `trace_letter_${itemA.id}_${word}`,
-            instruction: lang === 'en' ? `Trace the letter and word for ${word}:` : lang === 'zh' ? `描红汉字与词语：${word}` : `Tebalkan huruf dan kata "${word}" di bawah ini:`,
-            content: { kind: 'trace_letter', char: firstChar, word, emoji: itemA.emoji, itemName: getItemWord(itemA, lang) },
+            signature: `tl_${word}_${subWord}`,
+            instruction: lang === 'en' ? `Trace the letter and words for ${word} & ${subWord}:` : lang === 'zh' ? `描红汉字与词语：${word} / ${subWord}` : `Tebalkan huruf awal dan kata "${word}" di bawah ini:`,
+            content: { kind: 'trace_letter', char: firstChar, word, subWord, emoji: itemA.emoji, subEmoji: itemB.emoji, themeName: theme.name },
             answerText: ''
           };
         }
         case 'trace_number': {
-          const num = (actIndex % 10) + 1;
+          const num = ((actIndex) % 10) + 1;
           const numWordsId = ['NOL','SATU','DUA','TIGA','EMPAT','LIMA','ENAM','TUJUH','DELAPAN','SEMBILAN','SEPULUH'];
           const numWordsEn = ['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN'];
           const word = lang === 'en' ? numWordsEn[num] : numWordsId[num];
           return {
-            signature: `trace_number_${num}_${itemA.id}`,
-            instruction: lang === 'en' ? `Count the ${itemA.en}s and trace number ${num}:` : `Hitung ${getItemWord(itemA, lang)} dan tebalkan angka ${num}:`,
-            content: { kind: 'trace_number', num, word, emoji: itemA.emoji },
+            signature: `tn_${num}_${itemA.id}`,
+            instruction: lang === 'en' ? `Count the ${itemA.en}s and trace number ${num}:` : `Hitung gambar ${getItemWord(itemA, lang)} dan tebalkan angka ${num}:`,
+            content: { kind: 'trace_number', num, word, emoji: itemA.emoji, itemName: getItemWord(itemA, lang) },
             answerText: ''
           };
         }
         case 'counting': {
-          // Pastikan tiap baris dalam 1 halaman memiliki jumlah yang berbeda-beda (unik) & objek berbeda
-          const possibleCounts = Array.from({ length: Math.min(8, maxNum) }, (_, k) => k + 1)
-            .sort(() => Math.random() - 0.5);
-          const rows = distinct4.map((it, idx) => {
-            const count = possibleCounts[idx % possibleCounts.length];
-            return { emoji: it.emoji, name: getItemWord(it, lang), count };
-          });
-          const sig = 'counting_' + rows.map(r => `${r.name}:${r.count}`).join('|');
+          // 4 item berbeda + 4 jumlah angka unik dalam 1 halaman (tidak ada item/jumlah kembar)
+          const poolNums = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => n <= Math.max(5, maxNum)).sort(() => Math.random() - 0.5);
+          const rows = [itemA, itemB, itemC, itemD].map((it, idx) => ({
+            emoji: it.emoji,
+            name: getItemWord(it, lang),
+            count: poolNums[idx % poolNums.length]
+          }));
           return {
-            signature: sig,
-            instruction: lang === 'en' ? 'Count each group and write the number:' : 'Hitung jumlah setiap gambar dan tulis angkanya di kotak:',
+            signature: `cnt_${rows.map(r => r.name + r.count).join('_')}`,
+            instruction: lang === 'en' ? 'Count each group and write the number in the box:' : 'Hitung setiap kelompok gambar lalu tulis angkanya di kotak:',
             content: { kind: 'counting', rows },
-            answerText: rows.map((r, i) => `${i + 1}) ${r.count}`).join('   ')
+            answerText: rows.map((r, i) => `${i + 1}) ${r.count} (${r.name})`).join('  •  ')
           };
         }
         case 'addition': {
-          const probs = distinct4.map((it, idx) => {
-            const a = ((seed + idx * 3 + actIndex) % Math.ceil(maxNum / 2)) + 1;
-            const b = ((seed + idx * 5 + pageNum) % Math.ceil(maxNum / 2)) + 1;
-            return { a, b, ans: a + b, emoji: it.emoji };
+          const probs = [itemA, itemB, itemC, itemD].map((it, idx) => {
+            const a = ((seed + idx * 3) % Math.max(3, Math.ceil(maxNum / 2))) + 1;
+            const b = ((seed + idx * 5 + 1) % Math.max(3, Math.ceil(maxNum / 2))) + 1;
+            return { a, b, ans: a + b, emoji: it.emoji, name: getItemWord(it, lang) };
           });
           return {
-            signature: 'add_' + probs.map(p => `${p.a}+${p.b}`).join('|'),
-            instruction: lang === 'en' ? 'Solve the addition problems:' : 'Hitung hasil penjumlahan berikut:',
-            content: { kind: 'math', op: '+', probs },
+            signature: `add_${probs.map(p => `${p.a}+${p.b}`).join('_')}`,
+            instruction: lang === 'en' ? 'Count the pictures and solve the addition:' : 'Hitung gambar dan tulis hasil penjumlahannya:',
+            content: { kind: 'math', op: '+', probs, showVisual: tier !== 'high' },
             answerText: probs.map((p, i) => `${i + 1}) ${p.ans}`).join('   ')
           };
         }
         case 'subtract': {
-          const probs = distinct4.map((it, idx) => {
-            const b = ((seed + idx * 2 + actIndex) % 6) + 1;
-            const a = b + ((seed + idx * 3 + pageNum) % 7) + 1;
-            return { a, b, ans: a - b, emoji: it.emoji };
+          const probs = [itemA, itemB, itemC, itemD].map((it, idx) => {
+            const b = ((seed + idx * 2) % 5) + 1;
+            const a = b + ((seed + idx * 3 + 1) % 6) + 1;
+            return { a, b, ans: a - b, emoji: it.emoji, name: getItemWord(it, lang) };
           });
           return {
-            signature: 'sub_' + probs.map(p => `${p.a}-${p.b}`).join('|'),
+            signature: `sub_${probs.map(p => `${p.a}-${p.b}`).join('_')}`,
             instruction: lang === 'en' ? 'Solve the subtraction problems:' : 'Hitung hasil pengurangan berikut:',
-            content: { kind: 'math', op: '−', probs },
+            content: { kind: 'math', op: '−', probs, showVisual: false },
             answerText: probs.map((p, i) => `${i + 1}) ${p.ans}`).join('   ')
           };
         }
         case 'multiply': {
-          const probs = distinct4.map((it, idx) => {
-            const a = ((seed + idx + actIndex) % 6) + 2;
-            const b = ((seed + idx * 2 + pageNum) % 5) + 2;
-            return { a, b, ans: a * b, emoji: it.emoji };
+          const probs = [itemA, itemB, itemC, itemD].map((it, idx) => {
+            const a = ((seed + idx * 2) % 6) + 2;
+            const b = ((seed + idx * 3 + 1) % 5) + 2;
+            return { a, b, ans: a * b, emoji: it.emoji, name: getItemWord(it, lang) };
           });
           return {
-            signature: 'mul_' + probs.map(p => `${p.a}x${p.b}`).join('|'),
+            signature: `mul_${probs.map(p => `${p.a}x${p.b}`).join('_')}`,
             instruction: lang === 'en' ? 'Multiply the numbers:' : 'Hitung hasil perkalian berikut:',
-            content: { kind: 'math', op: '×', probs },
+            content: { kind: 'math', op: '×', probs, showVisual: false },
             answerText: probs.map((p, i) => `${i + 1}) ${p.ans}`).join('   ')
           };
         }
         case 'division': {
-          const probs = distinct4.map((it, idx) => {
-            const b = ((seed + idx + actIndex) % 4) + 2;
-            const ans = ((seed + idx * 2 + pageNum) % 5) + 2;
-            return { a: b * ans, b, ans, emoji: it.emoji };
+          const probs = [itemA, itemB, itemC, itemD].map((it, idx) => {
+            const b = ((seed + idx * 2) % 4) + 2;
+            const ans = ((seed + idx * 3 + 1) % 5) + 2;
+            return { a: b * ans, b, ans, emoji: it.emoji, name: getItemWord(it, lang) };
           });
           return {
-            signature: 'div_' + probs.map(p => `${p.a}/${p.b}`).join('|'),
+            signature: `div_${probs.map(p => `${p.a}/${p.b}`).join('_')}`,
             instruction: lang === 'en' ? 'Solve the division problems:' : 'Hitung hasil pembagian berikut:',
-            content: { kind: 'math', op: '÷', probs },
+            content: { kind: 'math', op: '÷', probs, showVisual: false },
             answerText: probs.map((p, i) => `${i + 1}) ${p.ans}`).join('   ')
           };
         }
         case 'matching': {
-          const left = distinct4;
+          const left = [itemA, itemB, itemC, itemD];
           const right = [itemC, itemA, itemD, itemB];
           return {
-            signature: 'match_' + left.map(x => x.id).join('_'),
-            instruction: lang === 'en' ? 'Draw a line to match the picture with its name:' : 'Tarik garis untuk mencocokkan gambar dengan namanya:',
+            signature: `mat_${left.map(x => x.id).join('_')}`,
+            instruction: lang === 'en' ? 'Draw a line from the picture to its matching name:' : 'Tarik garis untuk mencocokkan gambar dengan namanya:',
             content: { kind: 'matching', left, right, lang },
             answerText: left.map((it) => `${getItemWord(it, lang)} → ${getItemWord(it, lang)}`).join(', ')
           };
         }
         case 'coloring': {
           return {
-            signature: `coloring_${itemA.id}_${itemB.id}`,
-            instruction: lang === 'en' ? `Color the ${itemA.en} creatively!` : `Warnai gambar ${getItemWord(itemA, lang)} ini sekreatif mungkin!`,
-            content: { kind: 'coloring', emoji: itemA.emoji, cornerEmoji: itemB.emoji, word: getItemWord(itemA, lang) },
+            signature: `col_${itemA.id}_${itemB.id}`,
+            instruction: lang === 'en' ? `Color the ${itemA.en} creatively!` : `Warnai gambar ${getItemWord(itemA, lang)} dan tebalkan namanya!`,
+            content: { kind: 'coloring', emoji: itemA.emoji, subEmoji: itemB.emoji, word: getItemWord(itemA, lang), themeName: theme.name },
             answerText: ''
           };
         }
         case 'maze': {
-          const pathDir = (seed % 2 === 0) ? 'Kanan → Bawah → Kanan → Bawah' : 'Bawah → Kanan → Bawah → Kanan';
+          const pathDir = (actIndex % 2 === 0) ? 'Kanan → Bawah → Kiri → Bawah → Kanan' : 'Bawah → Kanan → Bawah → Kiri → Bawah';
           return {
-            signature: `maze_${itemA.id}_${itemB.id}_${seed % 7}`,
+            signature: `maz_${itemA.id}_${itemB.id}_${actIndex}`,
             instruction: lang === 'en' ? `Help ${itemA.en} reach ${itemB.en}!` : `Bantu ${getItemWord(itemA, lang)} menemukan jalan menuju ${getItemWord(itemB, lang)}!`,
-            content: { kind: 'maze', startEmoji: itemA.emoji, endEmoji: itemB.emoji, seed },
+            content: { kind: 'maze', startEmoji: itemA.emoji, endEmoji: itemB.emoji, seed: seed + actIndex * 5 },
             answerText: `Jalur: ${pathDir}`
           };
         }
         case 'money': {
           const combos = [
             [
-              { label: 'Rp 1.000 + Rp 2.000', ans: 'Rp 3.000' },
-              { label: 'Rp 5.000 + Rp 2.000', ans: 'Rp 7.000' },
-              { label: 'Rp 2.000 + Rp 2.000 + Rp 1.000', ans: 'Rp 5.000' }
+              { label: 'Rp 1.000 + Rp 2.000', ans: 'Rp 3.000', emoji: itemA.emoji },
+              { label: 'Rp 5.000 + Rp 2.000', ans: 'Rp 7.000', emoji: itemB.emoji },
+              { label: 'Rp 2.000 + Rp 2.000 + Rp 1.000', ans: 'Rp 5.000', emoji: itemC.emoji }
             ],
             [
-              { label: 'Rp 5.000 + Rp 5.000', ans: 'Rp 10.000' },
-              { label: 'Rp 2.000 + Rp 1.000 + Rp 1.000', ans: 'Rp 4.000' },
-              { label: 'Rp 10.000 + Rp 5.000', ans: 'Rp 15.000' }
-            ],
-            [
-              { label: 'Rp 1.000 + Rp 5.000', ans: 'Rp 6.000' },
-              { label: 'Rp 2.000 + Rp 5.000 + Rp 1.000', ans: 'Rp 8.000' },
-              { label: 'Rp 10.000 + Rp 2.000', ans: 'Rp 12.000' }
+              { label: 'Rp 5.000 + Rp 5.000', ans: 'Rp 10.000', emoji: itemA.emoji },
+              { label: 'Rp 2.000 + Rp 1.000 + Rp 1.000', ans: 'Rp 4.000', emoji: itemB.emoji },
+              { label: 'Rp 5.000 + Rp 2.000 + Rp 1.000', ans: 'Rp 8.000', emoji: itemC.emoji }
             ]
           ];
           const coins = combos[actIndex % combos.length];
           return {
-            signature: `money_${actIndex % combos.length}_${itemA.id}`,
+            signature: `mon_${actIndex}_${itemA.id}`,
             instruction: lang === 'en' ? 'Add up the money values:' : 'Hitung total nilai uang rupiah berikut:',
-            content: { kind: 'money', coins, emoji: itemA.emoji },
+            content: { kind: 'money', coins },
             answerText: coins.map((c, i) => `${i + 1}) ${c.ans}`).join('  ')
           };
         }
         case 'clock': {
-          const clocks = [
-            { h: ((seed) % 11) + 1, m: 0 },
-            { h: ((seed + 3) % 11) + 1, m: 30 },
-            { h: ((seed + 6) % 11) + 1, m: 0 },
-            { h: ((seed + 8) % 11) + 1, m: 30 }
-          ];
+          const clocks = [0, 1, 2, 3].map(idx => ({
+            h: ((actIndex * 3 + idx * 2) % 12) + 1,
+            m: (idx % 2 === 0) ? 0 : 30,
+            emoji: batch[idx].emoji
+          }));
           return {
-            signature: 'clock_' + clocks.map(c => `${c.h}:${c.m}`).join('|'),
+            signature: `clk_${clocks.map(c => `${c.h}:${c.m}`).join('_')}`,
             instruction: lang === 'en' ? 'Write the time shown on each clock:' : 'Tuliskan pukul berapa yang ditunjukkan jarum jam:',
             content: { kind: 'clock', clocks },
             answerText: clocks.map((c, i) => `${i + 1}) ${String(c.h).padStart(2, '0')}:${String(c.m).padStart(2, '0')}`).join('   ')
@@ -2300,68 +2267,69 @@
         }
         case 'pattern': {
           const rows = [
-            { seq: [itemA.emoji, itemB.emoji, itemA.emoji, itemB.emoji], ans: itemA.emoji },
-            { seq: [itemC.emoji, itemC.emoji, itemD.emoji, itemC.emoji], ans: itemC.emoji },
-            { seq: [itemA.emoji, itemB.emoji, itemC.emoji, itemA.emoji], ans: itemB.emoji }
+            { seq: [itemA.emoji, itemB.emoji, itemA.emoji, itemB.emoji], ans: itemA.emoji, ansName: getItemWord(itemA, lang) },
+            { seq: [itemC.emoji, itemC.emoji, itemD.emoji, itemC.emoji], ans: itemC.emoji, ansName: getItemWord(itemC, lang) },
+            { seq: [itemE.emoji, itemB.emoji, itemA.emoji, itemE.emoji], ans: itemB.emoji, ansName: getItemWord(itemB, lang) }
           ];
           return {
-            signature: `pattern_${itemA.id}_${itemB.id}_${itemC.id}`,
-            instruction: lang === 'en' ? 'What comes next in the pattern?' : 'Lanjutkan gambar pola yang tepat di kotak kosong:',
+            signature: `pat_${itemA.id}_${itemB.id}_${itemC.id}`,
+            instruction: lang === 'en' ? 'What comes next in the pattern?' : 'Lanjutkan gambar pola yang tepat di kotak tanda tanya:',
             content: { kind: 'pattern', rows },
-            answerText: rows.map((r, i) => `${i + 1}) ${r.ans}`).join('   ')
+            answerText: rows.map((r, i) => `${i + 1}) ${r.ansName}`).join('   ')
           };
         }
         case 'oddone': {
           const rows = [
-            { items: [itemA.emoji, itemA.emoji, itemB.emoji, itemA.emoji], oddIdx: 3 },
-            { items: [itemC.emoji, itemD.emoji, itemC.emoji, itemC.emoji], oddIdx: 2 },
-            { items: [itemB.emoji, itemB.emoji, itemB.emoji, itemA.emoji], oddIdx: 4 }
+            { items: [itemA.emoji, itemA.emoji, itemB.emoji, itemA.emoji], oddIdx: 3, oddName: getItemWord(itemB, lang) },
+            { items: [itemC.emoji, itemD.emoji, itemC.emoji, itemC.emoji], oddIdx: 2, oddName: getItemWord(itemD, lang) },
+            { items: [itemE.emoji, itemE.emoji, itemE.emoji, itemA.emoji], oddIdx: 4, oddName: getItemWord(itemA, lang) }
           ];
           return {
-            signature: `oddone_${itemA.id}_${itemB.id}_${itemC.id}`,
+            signature: `odd_${itemA.id}_${itemC.id}_${itemE.id}`,
             instruction: lang === 'en' ? 'Circle the picture that is different:' : 'Lingkari 1 gambar yang berbeda pada setiap baris:',
             content: { kind: 'oddone', rows },
-            answerText: rows.map((r, i) => `Baris ${i + 1}: Urutan ke-${r.oddIdx}`).join(' | ')
+            answerText: rows.map((r, i) => `Baris ${i + 1}: Ke-${r.oddIdx} (${r.oddName})`).join(' | ')
           };
         }
         case 'compare': {
-          const rows = distinct4.map((it, idx) => {
-            const a = ((seed + idx * 3 + actIndex) % maxNum) + 1;
-            const b = ((seed + idx * 5 + pageNum) % maxNum) + 1;
+          const rows = [itemA, itemB, itemC, itemD].map((it, idx) => {
+            const a = ((seed + idx * 4) % maxNum) + 1;
+            let b = ((seed + idx * 7 + 2) % maxNum) + 1;
+            if (idx === 2) b = a;
             const sym = a > b ? '>' : a < b ? '<' : '=';
             return { a, b, sym, emoji: it.emoji };
           });
           return {
-            signature: 'cmp_' + rows.map(r => `${r.a}_${r.b}`).join('|'),
+            signature: `cmp_${rows.map(r => `${r.a}_${r.b}`).join('_')}`,
             instruction: lang === 'en' ? 'Write <, >, or = in the circle:' : 'Isi lingkaran dengan tanda < , > , atau = :',
             content: { kind: 'compare', rows },
             answerText: rows.map((r, i) => `${i + 1}) ${r.a} ${r.sym} ${r.b}`).join('   ')
           };
         }
         case 'fraction': {
-          const sets = [
-            [{ num: 1, den: 2 }, { num: 1, den: 4 }, { num: 3, den: 4 }, { num: 2, den: 3 }],
-            [{ num: 1, den: 3 }, { num: 2, den: 4 }, { num: 1, den: 5 }, { num: 3, den: 5 }],
-            [{ num: 2, den: 5 }, { num: 1, den: 6 }, { num: 5, den: 6 }, { num: 3, den: 8 }]
+          const fracs = [
+            { num: 1, den: 2, emoji: itemA.emoji },
+            { num: 1, den: 4, emoji: itemB.emoji },
+            { num: 3, den: 4, emoji: itemC.emoji },
+            { num: 2, den: 3, emoji: itemD.emoji }
           ];
-          const fracs = sets[actIndex % sets.length];
           return {
-            signature: `frac_${actIndex % sets.length}_${itemA.id}`,
-            instruction: lang === 'en' ? 'Write the fraction for the shaded parts:' : 'Tuliskan nilai pecahan bagian yang diarsir:',
+            signature: `frc_${actIndex}_${itemA.id}`,
+            instruction: lang === 'en' ? 'Write the fraction for the shaded parts:' : 'Tuliskan nilai pecahan bagian yang diwarnai:',
             content: { kind: 'fraction', fracs },
             answerText: fracs.map((f, i) => `${i + 1}) ${f.num}/${f.den}`).join('   ')
           };
         }
         default: {
-          const vocabList = distinct4.map(it => ({
+          const vocabList = [itemA, itemB, itemC, itemD].map(it => ({
             emoji: it.emoji,
             id: it.id,
             en: it.en,
             zh: it.zh
           }));
           return {
-            signature: `vocab_${act.id}_${distinct4.map(x => x.id).join('_')}`,
-            instruction: lang === 'en' ? `Practice ${act.en} with ${theme.en} theme:` : `Latihan ${act.name}, tema ${theme.name}:`,
+            signature: `voc_${act.id}_${vocabList.map(v => v.id).join('_')}`,
+            instruction: lang === 'en' ? `Practice ${act.en} with ${theme.en} theme:` : `Latihan ${act.name} — Tema ${theme.name}:`,
             content: { kind: 'vocab_sheet', actId: act.id, vocabList, lang },
             answerText: act.hasAnswer ? vocabList.map(v => `${v.id} = ${v.en} (${v.zh})`).join(', ') : ''
           };
@@ -2376,8 +2344,8 @@
       document.getElementById('view-result').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      const exPages = getTotalExercisePages();
-      const ansPages = calculateAnswerPages();
+      const exPages = state.generatedPages.filter(p => p.type === 'exercise').length;
+      const ansPages = state.generatedPages.filter(p => p.type === 'answer').length;
       const totalPages = state.generatedPages.length;
 
       document.getElementById('res-book-title').textContent = state.coverTitle;
@@ -2398,7 +2366,7 @@
 
       renderCoverToCanvas(document.getElementById('result-cover-canvas'));
       renderAllPromoSlides();
-      generateDigitalProductCopy();
+      regenerateListingCopy(true);
       renderBookPagesGrid('all');
     }
 
@@ -2431,7 +2399,7 @@
       const thumb0 = document.getElementById('thumb-canvas-0');
       if (thumb0) renderCoverToCanvas(thumb0);
       renderAllPromoSlides();
-      generateDigitalProductCopy();
+      regenerateListingCopy(true);
     }
 
     function changeResultCoverStyle(style) {
@@ -2461,6 +2429,482 @@
         showToast('Gambar sampul diterapkan!', '🖼️');
       };
       reader.readAsDataURL(file);
+    }
+
+    // ==================== DOWNLOAD KONTEN 1:1 (4 SLIDE PROMO DINAMIS) ====================
+    function shufflePromoStyle() {
+      state.promoStyleSeed = (state.promoStyleSeed + 1) % PROMO_PALETTES.length;
+      renderAllPromoSlides();
+      showToast(`Gaya slide diubah: ${PROMO_PALETTES[state.promoStyleSeed].name}`, '🎨');
+    }
+
+    function renderAllPromoSlides() {
+      const pal = PROMO_PALETTES[state.promoStyleSeed % PROMO_PALETTES.length];
+      const theme = getThemeObj();
+      const exPages = state.generatedPages.filter(p => p.type === 'exercise');
+
+      const c1 = document.getElementById('promo-canvas-1');
+      const c2 = document.getElementById('promo-canvas-2');
+      const c3 = document.getElementById('promo-canvas-3');
+      const c4 = document.getElementById('promo-canvas-4');
+      if (!c1 || !c2 || !c3 || !c4) return;
+
+      renderPromoSlide1Hook(c1, pal, theme, exPages.length);
+      renderPromoSlideDetail(c2, pal, theme, exPages[0] || state.generatedPages[1], 1);
+      renderPromoSlideDetail(c3, pal, theme, exPages[Math.min(1, exPages.length - 1)] || exPages[0] || state.generatedPages[1], 2);
+      renderPromoSlide4Closing(c4, pal, theme, exPages.length);
+    }
+
+    function drawPromoBackground(ctx, w, h, pal) {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, pal.bgTop);
+      grad.addColorStop(0.55, pal.bgBottom);
+      grad.addColorStop(1, pal.bgTop);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Dekorasi gelembung & bintang lembut di sudut
+      ctx.save();
+      ctx.fillStyle = pal.cardBorder + '26';
+      ctx.beginPath(); ctx.arc(95, 110, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(w - 110, 150, 74, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(120, h - 130, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(w - 95, h - 110, 56, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawOutlinedBannerText(ctx, text, x, y, fontSize, fillColor, strokeColor = '#FFFFFF', strokeW = 10) {
+      ctx.save();
+      ctx.font = `700 ${fontSize}px "Fredoka", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = strokeW;
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fillColor;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    // Slide 1: Hook Gambar (Referensi Gambar 1)
+    function renderPromoSlide1Hook(canvas, pal, theme, exCount) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      drawPromoBackground(ctx, w, h, pal);
+
+      // Emoji sudut dekorasi tema
+      ctx.font = '68px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(theme.items[0].emoji, 110, 125);
+      ctx.fillText(theme.items[1].emoji, w - 115, 130);
+      ctx.fillText(theme.items[2].emoji, 115, h - 140);
+      ctx.fillText(theme.items[3].emoji, w - 115, h - 140);
+
+      // Hook Headline
+      drawOutlinedBannerText(ctx, 'BUNDA,', w / 2, 105, 76, pal.secondary, '#FFFFFF', 12);
+      drawOutlinedBannerText(ctx, 'SI KECIL SUKA', w / 2, 182, 68, pal.primary, '#FFFFFF', 12);
+      drawOutlinedBannerText(ctx, 'MAIN SAMBIL BELAJAR?', w / 2, 254, 62, pal.primary, '#FFFFFF', 12);
+
+      // Sub-hook pita kuning
+      ctx.fillStyle = pal.badge;
+      roundRect(ctx, 115, 300, w - 230, 54, 27, true, false);
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '700 26px "Fredoka", sans-serif';
+      ctx.fillText(`Yuk kenalkan ${theme.name.toLowerCase()} dengan cara seru!`, w / 2, 327);
+
+      // Mockup buku 3D di tengah yang mengambil langsung cover asli buku user
+      const bookW = 410;
+      const bookH = 540;
+      const bx = (w - bookW) / 2;
+      const by = 382;
+
+      // Bayangan buku
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.18)';
+      roundRect(ctx, bx + 16, by + 18, bookW, bookH, 26, true, false);
+
+      // Punggung buku
+      ctx.fillStyle = pal.pill;
+      roundRect(ctx, bx - 14, by + 6, bookW + 14, bookH - 6, 24, true, false);
+
+      // Render cover nyata ke canvas sementara lalu tempel ke mockup buku
+      const miniCover = document.createElement('canvas');
+      miniCover.width = 420;
+      miniCover.height = 594;
+      renderCoverToCanvas(miniCover);
+
+      ctx.save();
+      roundRect(ctx, bx, by, bookW, bookH, 22, false, false);
+      ctx.clip();
+      ctx.drawImage(miniCover, bx, by, bookW, bookH);
+      ctx.restore();
+
+      ctx.strokeStyle = pal.pill;
+      ctx.lineWidth = 6;
+      roundRect(ctx, bx, by, bookW, bookH, 22, false, true);
+
+      // Footer benefit bar
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      roundRect(ctx, 130, 952, w - 260, 52, 26, true, false);
+      ctx.fillStyle = pal.primary;
+      ctx.font = '700 25px "Fredoka", sans-serif';
+      ctx.fillText(`${theme.emoji} Belajar   •   Bermain   •   ${exCount} Halaman Seru`, w / 2, 978);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 22px "Fredoka", sans-serif';
+      ctx.fillText(`Cocok untuk anak usia ${state.age} & kegiatan belajar di rumah.`, w / 2, 1032);
+    }
+
+    // Slide 2 & 3: Detail Produk (Referensi Gambar 2, 3, 4 — menampilkan halaman asli dari PDF)
+    function renderPromoSlideDetail(canvas, pal, theme, samplePage, slideNum) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      drawPromoBackground(ctx, w, h, pal);
+
+      // Header "DETAIL PRODUK"
+      ctx.font = '62px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(theme.items[slideNum % theme.items.length].emoji, 118, 92);
+      ctx.fillText(theme.items[(slideNum + 2) % theme.items.length].emoji, w - 118, 92);
+
+      drawOutlinedBannerText(ctx, 'DETAIL PRODUK', w / 2, 86, 78, pal.primary, '#FFFFFF', 14);
+
+      // Pita sub-judul
+      ctx.fillStyle = pal.pill;
+      roundRect(ctx, 210, 144, w - 420, 48, 24, true, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 26px "Fredoka", sans-serif';
+      ctx.fillText(
+        slideNum === 1 ? `Belajar Seru Tema ${theme.name}!` : `Aktivitas Kreatif Usia ${state.age}!`,
+        w / 2, 168
+      );
+
+      // Kartu preview halaman PDF asli di tengah
+      const cardX = 285;
+      const cardY = 216;
+      const cardW = 510;
+      const cardH = 745;
+
+      ctx.fillStyle = 'rgba(30,41,59,0.12)';
+      roundRect(ctx, cardX + 8, cardY + 10, cardW, cardH, 28, true, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = pal.cardBorder;
+      ctx.lineWidth = 6;
+      roundRect(ctx, cardX, cardY, cardW, cardH, 28, true, true);
+
+      // Render halaman worksheet sungguhan ke canvas sementara dan tempel ke tengah kartu
+      if (samplePage) {
+        const pageOff = document.createElement('canvas');
+        pageOff.width = 595;
+        pageOff.height = 842;
+        renderWorksheetPageToCanvas(pageOff, samplePage);
+
+        ctx.save();
+        roundRect(ctx, cardX + 8, cardY + 8, cardW - 16, cardH - 16, 22, false, false);
+        ctx.clip();
+        ctx.drawImage(pageOff, cardX + 8, cardY + 8, cardW - 16, cardH - 16);
+        ctx.restore();
+      }
+
+      // 3 Callout Box Kiri & 3 Callout Box Kanan
+      const leftBoxes = slideNum === 1 ? [
+        { title: 'BELAJAR INTERAKTIF', body: `Mengenalkan tema ${theme.name.toLowerCase()} dengan visual yang ramah anak.`, color: '#16A34A', icon: '⭐' },
+        { title: 'AKTIVITAS SERU', body: 'Anak mengamati gambar lalu menyelesaikan tantangan soal.', color: '#0284C7', icon: '🔍' },
+        { title: 'MELATIH LOGIKA', body: 'Membantu anak berpikir runtut dan mengambil keputusan.', color: '#EA580C', icon: '🎯' }
+      ] : [
+        { title: 'ASAH KREATIVITAS', body: 'Anak bebas berkreasi sambil mengenal bentuk dan warna.', color: '#2563EB', icon: '🎨' },
+        { title: `TEMA ${theme.name.toUpperCase()}`, body: 'Ilustrasi bervariasi di setiap lembar sehingga tidak bosan.', color: '#15803D', icon: theme.emoji },
+        { title: 'MELATIH KESABARAN', body: 'Membantu anak lebih fokus, teliti, dan tekun belajar.', color: '#9333EA', icon: '🧠' }
+      ];
+
+      const rightBoxes = slideNum === 1 ? [
+        { title: 'TAMBAH WAWASAN', body: `Memperluas kosakata dan pengetahuan anak tentang ${theme.name.toLowerCase()}.`, color: '#DB2777', icon: '📚' },
+        { title: 'FOKUS & KETELITIAN', body: 'Melatih konsentrasi dan kemampuan mengamati detail.', color: '#D97706', icon: '💡' },
+        { title: 'BELAJAR & BERMAIN', body: 'Tampilan bersih dan ceria bikin anak betah belajar.', color: '#0891B2', icon: '💛' }
+      ] : [
+        { title: 'SIAP CETAK A4', body: 'Format PDF jernih siap cetak berkali-kali di rumah.', color: '#E11D48', icon: '🖨️' },
+        { title: 'RAMAH ANAK', body: `Tingkat soal sudah disesuaikan untuk usia ${state.age}.`, color: '#CA8A04', icon: '✨' },
+        { title: 'RUMAH & SEKOLAH', body: 'Cocok untuk pendamping belajar di rumah maupun PAUD/TK.', color: '#0D9488', icon: '🏫' }
+      ];
+
+      leftBoxes.forEach((box, i) => {
+        drawCalloutBox(ctx, 28, 224 + i * 222, 232, 198, box, 'right', cardX);
+      });
+
+      rightBoxes.forEach((box, i) => {
+        drawCalloutBox(ctx, w - 260, 224 + i * 222, 232, 198, box, 'left', cardX + cardW);
+      });
+
+      // Badge sudut kiri bawah
+      ctx.save();
+      ctx.translate(142, 932);
+      ctx.rotate(-0.07);
+      ctx.fillStyle = pal.secondary;
+      roundRect(ctx, -112, -34, 224, 68, 18, true, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 20px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AKTIVITAS SERU', 0, -10);
+      ctx.fillText('& EDUKATIF!', 0, 14);
+      ctx.restore();
+
+      // Strip bawah (5 skill / indera)
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      roundRect(ctx, 180, 992, w - 360, 56, 28, true, false);
+      const skills = [
+        { icon: '👁️', label: 'Mengamati' },
+        { icon: '✏️', label: 'Menulis' },
+        { icon: '🧠', label: 'Berpikir' },
+        { icon: '🎯', label: 'Fokus' },
+        { icon: '😊', label: 'Menyenangkan' }
+      ];
+      ctx.font = '700 18px "Fredoka", sans-serif';
+      ctx.fillStyle = '#1E293B';
+      skills.forEach((sk, idx) => {
+        const sx = 245 + idx * 146;
+        ctx.fillText(`${sk.icon} ${sk.label}`, sx, 1020);
+      });
+    }
+
+    function drawCalloutBox(ctx, x, y, w, h, box, arrowSide, targetX) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.strokeStyle = box.color;
+      ctx.lineWidth = 4;
+      roundRect(ctx, x, y, w, h, 20, true, true);
+
+      // Ikon & Judul
+      ctx.font = '26px serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(box.icon, x + 14, y + 32);
+
+      ctx.fillStyle = box.color;
+      ctx.font = '700 17px "Fredoka", sans-serif';
+      wrapCanvasText(ctx, box.title, x + 48, y + 26, w - 58, 20, 'left');
+
+      // Isi teks
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 15px "Fredoka", sans-serif';
+      wrapCanvasText(ctx, box.body, x + 16, y + 78, w - 32, 20, 'left');
+
+      // Garis panah putus-putus ke kartu tengah
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = box.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const midY = y + h / 2;
+      if (arrowSide === 'right') {
+        ctx.moveTo(x + w + 4, midY);
+        ctx.lineTo(targetX - 8, midY);
+      } else {
+        ctx.moveTo(x - 4, midY);
+        ctx.lineTo(targetX + 8, midY);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Slide 4: Penutup / Pricelist (Referensi Gambar 5)
+    function renderPromoSlide4Closing(canvas, pal, theme, exCount) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      drawPromoBackground(ctx, w, h, pal);
+
+      const oldPrice = document.getElementById('promo-old-price')?.value.trim() || 'Rp 25.000';
+      const newPrice = document.getElementById('promo-new-price')?.value.trim() || 'Rp 5.000';
+      const ctaLink = document.getElementById('promo-cta-link')?.value.trim() || 'LINK PEMBELIAN ADA DI BIO';
+
+      // Banner pink/merah atas
+      ctx.fillStyle = pal.secondary;
+      roundRect(ctx, 110, 44, w - 220, 175, 86, true, false);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 40px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BUNDA & IBU GURU,', w / 2, 92);
+
+      ctx.fillStyle = '#FDE047';
+      ctx.font = '700 40px "Fredoka", sans-serif';
+      ctx.fillText('SIAPKAN AKTIVITAS SERU', w / 2, 138);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 40px "Fredoka", sans-serif';
+      ctx.fillText('UNTUK SI KECIL! 🥰', w / 2, 184);
+
+      // Kolom Kiri: Judul Tema + Pricelist
+      ctx.textAlign = 'left';
+      ctx.fillStyle = pal.primary;
+      ctx.font = '700 36px "Fredoka", sans-serif';
+      ctx.fillText('LKPD / WORKSHEET TEMA', 76, 286);
+
+      const themeWords = theme.name.toUpperCase().split(' ');
+      const line1 = themeWords[0] || theme.name.toUpperCase();
+      const line2 = themeWords.slice(1).join(' ') || `${exCount} HALAMAN`;
+
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.font = '700 84px "Fredoka", sans-serif';
+      ctx.strokeText(line1, 76, 368);
+      ctx.fillStyle = pal.pill;
+      ctx.fillText(line1, 76, 368);
+
+      ctx.strokeText(line2, 76, 454);
+      ctx.fillStyle = pal.secondary;
+      ctx.fillText(line2, 76, 454);
+      ctx.restore();
+
+      // Pil usia
+      ctx.fillStyle = pal.primary;
+      roundRect(ctx, 76, 514, 340, 72, 36, true, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Cocok untuk', 246, 538);
+      ctx.fillStyle = '#FDE047';
+      ctx.fillText(`Anak Usia ${state.age} (${exCount} Hal)`, 246, 566);
+
+      // Kartu Harga Coret & Harga Spesial
+      ctx.fillStyle = '#FEF08A';
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 4;
+      roundRect(ctx, 76, 616, 365, 250, 32, true, true);
+
+      // Harga coret
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '700 44px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(oldPrice, 258, 668);
+      const oldW = ctx.measureText(oldPrice).width;
+      ctx.strokeStyle = pal.secondary;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(258 - oldW / 2 - 10, 668);
+      ctx.lineTo(258 + oldW / 2 + 10, 668);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.secondary;
+      ctx.font = '700 30px "Fredoka", sans-serif';
+      ctx.fillText('SEKARANG CUMA', 258, 722);
+
+      // Pil harga promo
+      ctx.fillStyle = pal.secondary;
+      roundRect(ctx, 98, 752, 320, 92, 46, true, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 54px "Fredoka", sans-serif';
+      ctx.fillText(newPrice, 258, 798);
+
+      // Kolom Kanan: Preview Sampul + Karakter Tema
+      const miniCover = document.createElement('canvas');
+      miniCover.width = 420;
+      miniCover.height = 594;
+      renderCoverToCanvas(miniCover);
+
+      ctx.save();
+      ctx.translate(770, 560);
+      ctx.rotate(0.05);
+      ctx.fillStyle = 'rgba(30,41,59,0.16)';
+      roundRect(ctx, -185, -255, 390, 530, 24, true, false);
+      roundRect(ctx, -195, -265, 390, 530, 22, false, false);
+      ctx.clip();
+      ctx.drawImage(miniCover, -195, -265, 390, 530);
+      ctx.restore();
+
+      // Karakter tema melayang di sekitar buku
+      ctx.font = '86px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(theme.items[0].emoji, 545, 340);
+      ctx.fillText(theme.items[1].emoji, 975, 330);
+      ctx.fillText(theme.items[2].emoji, 535, 760);
+      ctx.fillText(theme.items[3].emoji, 965, 810);
+
+      // Banner CTA bawah
+      ctx.fillStyle = pal.primary;
+      roundRect(ctx, 130, 916, w - 260, 74, 37, true, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 36px "Fredoka", sans-serif';
+      ctx.fillText('YUK, CEK & LIHAT PRODUKNYA!', w / 2, 953);
+
+      // Pil link pembelian
+      ctx.fillStyle = '#FEF08A';
+      roundRect(ctx, 230, 1004, w - 460, 46, 23, true, false);
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '700 24px "Fredoka", sans-serif';
+      ctx.fillText(`${ctaLink} 👆`, w / 2, 1027);
+    }
+
+    function downloadSinglePromoSlide(slideNum) {
+      const canvas = document.getElementById(`promo-canvas-${slideNum}`);
+      if (!canvas) return;
+      const safeName = state.coverTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'konten_worksheet';
+      const link = document.createElement('a');
+      link.download = `${safeName}_slide_${slideNum}_1x1.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`Slide ${slideNum} (1:1) berhasil diunduh!`, '🖼️');
+    }
+
+    async function downloadAllPromoSlides() {
+      for (let i = 1; i <= 4; i++) {
+        downloadSinglePromoSlide(i);
+        await new Promise(r => setTimeout(r, 250));
+      }
+      showToast('Semua 4 konten 1:1 berhasil diunduh!', '🎉');
+    }
+
+    // ==================== SARAN TITLE & DESKRIPSI PRODUK DIGITAL (NATURAL HUMAN COPY) ====================
+    function regenerateListingCopy(silent = false) {
+      state.copyVariantSeed++;
+      const theme = getThemeObj();
+      const exCount = state.generatedPages.filter(p => p.type === 'exercise').length;
+      const ansCount = state.generatedPages.filter(p => p.type === 'answer').length;
+      const activeActs = ACTIVITIES.filter(a => a.count > 0).map(a => a.name.toLowerCase());
+      const actSummary = activeActs.slice(0, 4).join(', ') + (activeActs.length > 4 ? ', dan lainnya' : '');
+
+      const v = state.copyVariantSeed % 3;
+
+      const titles = [
+        `Worksheet Anak Tema ${theme.name} (${exCount} Halaman Siap Print) - Usia ${state.age}`,
+        `Buku Aktivitas Anak ${theme.name} ${exCount} Lembar PDF Siap Cetak | Usia ${state.age}`,
+        `LKPD Anak PAUD TK Tema ${theme.name} - ${exCount} Halaman Belajar & Bermain`
+      ];
+
+      const descriptions = [
+        `Lagi cari kegiatan seru buat si kecil di rumah biar nggak melulu main HP?\n\nPaket worksheet tema ${theme.name} ini berisi ${exCount} halaman aktivitas${ansCount > 0 ? ` ditambah ${ansCount} halaman kunci jawaban` : ''} yang dirancang khusus untuk anak usia ${state.age}.\n\nDi dalamnya sudah lengkap ada latihan ${actSummary}. Gambarnya bersih, jelas, dan gampang dipahami anak.\n\nYang didapat:\n- File PDF ukuran A4 siap cetak (bisa diprint ulang berkali-kali)\n- Total ${state.generatedPages.length} halaman termasuk sampul depan\n- Cocok dipakai belajar santai di rumah atau pendamping materi PAUD/TK\n\nCatatan: Ini produk digital berupa file PDF, bukan buku fisik yang dikirim lewat kurir. Setelah pesanan selesai, file bisa langsung diunduh dan dicetak sendiri di rumah.`,
+
+        `Biar waktu belajar anak di rumah terasa lebih ringan dan menyenangkan, coba pakai lembar aktivitas tema ${theme.name} ini.\n\nSatu paket isinya ${exCount} lembar latihan bertahap untuk anak usia ${state.age}, mulai dari ${actSummary}. Setiap halaman disusun dengan ilustrasi bertema ${theme.name.toLowerCase()} supaya anak lebih cepat paham dan betah ngerjainnya.\n\nDetail paket:\n- Format file PDF resolusi tajam ukuran A4\n- Isi ${exCount} halaman soal${ansCount > 0 ? ` + ${ansCount} halaman kunci jawaban` : ''}\n- Tinggal cetak sesuai kebutuhan anak\n\nProduk ini berbentuk file digital (PDF), tidak ada pengiriman barang fisik ke rumah.`,
+
+        `Paket lembar kerja anak tema ${theme.name} untuk usia ${state.age}, total ${exCount} halaman latihan${ansCount > 0 ? ` lengkap dengan kunci jawaban` : ''}.\n\nIsinya beragam seperti ${actSummary}, pas banget buat ngisi waktu luang anak sambil melatih fokus, motorik halus, dan logika dasar tanpa terasa seperti sedang belajar berat.\n\nKeunggulan file ini:\n- Ukuran standar A4, tinggal print pakai kertas HVS biasa\n- File PDF awet, bisa dicetak ulang kapan saja kalau anak mau mengulang\n- Desain rapi dan nyaman di mata anak\n\nPenting: Produk dikirim dalam bentuk file digital PDF, bukan buku cetak fisik.`
+      ];
+
+      const titleBox = document.getElementById('listing-title-box');
+      const descBox = document.getElementById('listing-desc-box');
+      if (titleBox) titleBox.value = titles[v];
+      if (descBox) descBox.value = descriptions[v];
+
+      if (!silent) showToast('Variasi judul & deskripsi baru dibuat!', '✍️');
+    }
+
+    function copyTextField(elementId, toastMessage) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(() => document.execCommand('copy'));
+      } else {
+        document.execCommand('copy');
+      }
+      showToast(toastMessage, '📋');
     }
 
     // ==================== RENDERER CANVAS SAMPUL & HALAMAN ====================
@@ -2544,7 +2988,9 @@
       wrapCanvasText(ctx, state.coverTitle, w * 0.5, 108, w - 76, 34);
 
       if (state.coverRibbon) {
-        const exPages = getTotalExercisePages();
+        const exPages = state.generatedPages.length > 1
+          ? state.generatedPages.filter(p => p.type === 'exercise').length
+          : getTotalExercisePages();
         ctx.save();
         ctx.translate(w - 66, 175);
         ctx.rotate(0.18);
@@ -2580,6 +3026,7 @@
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
+      const theme = getThemeObj();
 
       ctx.fillStyle = state.pageColor || '#FFFDF9';
       ctx.fillRect(0, 0, w, h);
@@ -2594,7 +3041,7 @@
       ctx.font = 'bold 18px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(pageObj.title, pad + 16, pad + 23);
+      ctx.fillText(`${theme.emoji} ${pageObj.title}`, pad + 16, pad + 23);
 
       ctx.fillStyle = '#FFD23F';
       roundRect(ctx, w - pad - 76, pad + 10, 62, 26, 8, true, false);
@@ -2608,7 +3055,7 @@
       ctx.textAlign = 'left';
       ctx.fillText('Nama: __________________________', pad + 4, pad + 64);
       ctx.textAlign = 'right';
-      ctx.fillText('Tanggal: ___ / ___ / 2026', w - pad - 4, pad + 64);
+      ctx.fillText('Nilai / Bintang: ☆ ☆ ☆ ☆ ☆', w - pad - 4, pad + 64);
 
       ctx.strokeStyle = '#EADFCB';
       ctx.lineWidth = 1.5;
@@ -2631,7 +3078,7 @@
       ctx.fillStyle = '#9B97B5';
       ctx.font = '600 10px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`${state.coverTitle} • Usia ${state.age}`, pad + 4, h - 24);
+      ctx.fillText(`${state.coverTitle} • Tema ${theme.name} • Usia ${state.age}`, pad + 4, h - 24);
       ctx.textAlign = 'right';
       ctx.fillText(state.publisherName || 'LembarKecil Studio', w - pad - 4, h - 24);
     }
@@ -2675,34 +3122,33 @@
       ctx.textBaseline = 'middle';
 
       if (content.kind === 'trace_letter') {
+        // Kartu utama ilustrasi + huruf besar putus-putus + kartu kata kedua
         ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#CBD5E1';
-        ctx.lineWidth = 2;
         roundRect(ctx, pad, topY, bodyW, 155, 16, true, true);
-
-        // Badge objek di sisi kiri kartu
-        ctx.fillStyle = '#FFF8E7';
-        roundRect(ctx, pad + 18, topY + 18, 120, 118, 14, true, false);
-        ctx.font = '74px serif';
+        ctx.font = '82px serif';
         ctx.textAlign = 'center';
-        ctx.fillText(content.emoji, pad + 78, topY + 72);
-        ctx.fillStyle = '#2D2A4A';
-        ctx.font = 'bold 13px "Fredoka", sans-serif';
-        ctx.fillText(content.itemName || content.word, pad + 78, topY + 122);
+        ctx.fillText(content.emoji, pad + 88, topY + 78);
 
-        // Huruf besar + panah arah tulis
         ctx.save();
-        ctx.font = 'bold 96px "Fredoka", sans-serif';
+        ctx.font = 'bold 92px "Fredoka", sans-serif';
         ctx.strokeStyle = '#6B6887';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.setLineDash([5, 5]);
-        ctx.strokeText(`${content.char}   ${content.char.toLowerCase()}`, pad + 325, topY + 78);
+        ctx.strokeText(`${content.char}  ${content.char.toLowerCase()}`, pad + 260, topY + 78);
         ctx.restore();
 
+        ctx.fillStyle = '#FFF8E7';
+        roundRect(ctx, w - pad - 125, topY + 20, 110, 115, 14, true, true);
+        ctx.font = '52px serif';
+        ctx.fillText(content.subEmoji || content.emoji, w - pad - 70, topY + 64);
+        ctx.fillStyle = '#2D2A4A';
+        ctx.font = 'bold 13px "Fredoka", sans-serif';
+        ctx.fillText(content.word, w - pad - 70, topY + 114);
+
         for (let r = 0; r < 4; r++) {
-          const ry = topY + 182 + r * 95;
+          const ry = topY + 182 + r * 94;
           ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(pad, ry); ctx.lineTo(w - pad, ry);
           ctx.moveTo(pad, ry + 56); ctx.lineTo(w - pad, ry + 56);
@@ -2714,36 +3160,38 @@
           ctx.moveTo(pad, ry + 28); ctx.lineTo(w - pad, ry + 28);
           ctx.stroke();
 
-          ctx.font = 'bold 34px "Fredoka", sans-serif';
+          ctx.font = 'bold 32px "Fredoka", sans-serif';
           ctx.strokeStyle = r === 0 ? '#2D2A4A' : '#94A3B8';
           ctx.lineWidth = 1.6;
           ctx.textAlign = 'left';
-          ctx.strokeText(`${content.word}    ${content.word}`, pad + 16, ry + 30);
+          const lineWord = r < 2 ? content.word : (content.subWord || content.word);
+          ctx.strokeText(`${lineWord}    ${lineWord}`, pad + 16, ry + 30);
           ctx.restore();
         }
       } else if (content.kind === 'trace_number') {
         ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#CBD5E1';
-        ctx.lineWidth = 2;
-        roundRect(ctx, pad, topY, bodyW, 145, 16, true, true);
-        ctx.font = '42px serif';
+        roundRect(ctx, pad, topY, bodyW, 148, 16, true, true);
+        ctx.font = '40px serif';
         ctx.textAlign = 'center';
-        const spacing = Math.min(54, (bodyW - 70) / content.num);
+        const spacing = Math.min(52, (bodyW - 60) / content.num);
         for (let i = 0; i < content.num; i++) {
-          ctx.fillText(content.emoji, pad + 48 + i * spacing, topY + 72);
+          ctx.fillText(content.emoji, pad + 45 + i * spacing, topY + 62);
         }
+        ctx.fillStyle = '#6B6887';
+        ctx.font = 'bold 13px "Fredoka", sans-serif';
+        ctx.fillText(`Ada ${content.num} ${content.itemName || ''}`, w * 0.5, topY + 122);
 
         for (let r = 0; r < 4; r++) {
-          const ry = topY + 172 + r * 98;
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.strokeRect(pad, ry, bodyW, 64);
+          const ry = topY + 174 + r * 96;
+          ctx.fillStyle = '#FFFFFF';
+          roundRect(ctx, pad, ry, bodyW, 64, 12, true, true);
           ctx.save();
           ctx.setLineDash([4, 4]);
-          ctx.font = 'bold 38px "Fredoka", sans-serif';
+          ctx.font = 'bold 36px "Fredoka", sans-serif';
           ctx.strokeStyle = r === 0 ? '#2D2A4A' : '#6B6887';
           ctx.textAlign = 'left';
           const rowText = r < 2
-            ? `${content.num}    ${content.num}    ${content.num}    ${content.num}    ${content.num}`
+            ? `${content.num}     ${content.num}     ${content.num}     ${content.num}     ${content.num}`
             : `${content.word}      ${content.word}`;
           ctx.strokeText(rowText, pad + 20, ry + 34);
           ctx.restore();
@@ -2752,75 +3200,59 @@
         content.rows.forEach((row, idx) => {
           const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
-          roundRect(ctx, pad, ry, bodyW - 95, 120, 14, true, true);
+          roundRect(ctx, pad, ry, bodyW - 102, 122, 14, true, true);
 
-          // Nomor baris kecil
-          ctx.fillStyle = '#FFD23F';
-          ctx.beginPath();
-          ctx.arc(pad + 18, ry + 20, 11, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 11px "Fredoka", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(String(idx + 1), pad + 18, ry + 20);
-
-          ctx.font = '38px serif';
+          ctx.font = '36px serif';
           ctx.textAlign = 'left';
           for (let c = 0; c < row.count; c++) {
-            const col = c % 4;
-            const line = Math.floor(c / 4);
-            ctx.fillText(row.emoji, pad + 38 + col * 82, ry + 42 + line * 48);
+            const col = c % 5;
+            const line = Math.floor(c / 5);
+            ctx.fillText(row.emoji, pad + 20 + col * 72, ry + 38 + line * 48);
           }
 
           ctx.fillStyle = '#FFF8E7';
           ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2;
-          roundRect(ctx, w - pad - 80, ry + 15, 80, 90, 14, true, true);
-          ctx.fillStyle = '#94A3B8';
-          ctx.font = '600 10px "Fredoka", sans-serif';
+          roundRect(ctx, w - pad - 88, ry + 12, 88, 98, 14, true, true);
+          ctx.fillStyle = '#6B6887';
+          ctx.font = 'bold 11px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('Jumlah', w - pad - 40, ry + 92);
+          ctx.fillText(row.name, w - pad - 44, ry + 94);
         });
       } else if (content.kind === 'math') {
         content.probs.forEach((p, idx) => {
           const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
-          roundRect(ctx, pad, ry, bodyW, 120, 14, true, true);
+          roundRect(ctx, pad, ry, bodyW, 122, 14, true, true);
+
+          ctx.font = '32px serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.emoji, pad + 34, ry + 61);
 
           ctx.fillStyle = '#2D2A4A';
           ctx.font = 'bold 30px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}.   ${p.a}   ${content.op}   ${p.b}   =`, pad + 26, ry + 54);
-
-          // Ilustrasi mini bantu hitung di bawah angka
-          ctx.font = '18px serif';
-          ctx.fillText(`${p.emoji} × ${p.a}   ${content.op}   ${p.emoji} × ${p.b}`, pad + 56, ry + 94);
+          ctx.fillText(`${idx + 1}.  ${p.a}  ${content.op}  ${p.b}  =`, pad + 68, ry + 61);
 
           ctx.strokeStyle = '#FF6B6B';
-          ctx.lineWidth = 2.5;
-          roundRect(ctx, w - pad - 110, ry + 25, 85, 70, 12, false, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, w - pad - 110, ry + 25, 85, 72, 12, false, true);
         });
       } else if (content.kind === 'matching') {
         content.left.forEach((it, idx) => {
           const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
           roundRect(ctx, pad, ry, 160, 115, 14, true, true);
           ctx.font = '54px serif';
           ctx.textAlign = 'center';
           ctx.fillText(it.emoji, pad + 80, ry + 58);
 
-          ctx.fillStyle = '#FF6B6B';
+          ctx.fillStyle = '#7B61FF';
           ctx.beginPath();
           ctx.arc(pad + 178, ry + 58, 7, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = '#4CC9F0';
+          ctx.fillStyle = '#FF6B6B';
           ctx.beginPath();
           ctx.arc(w - pad - 198, ry + 58, 7, 0, Math.PI * 2);
           ctx.fill();
@@ -2834,30 +3266,21 @@
         });
       } else if (content.kind === 'coloring') {
         ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#CBD5E1';
-        ctx.lineWidth = 2;
         roundRect(ctx, pad, topY, bodyW, bodyH - 20, 20, true, true);
 
-        // Bingkai dalam dekoratif & sudut tema
+        // Bingkai ornamen dalam area mewarnai
         ctx.save();
-        ctx.strokeStyle = '#E2E8F0';
+        ctx.strokeStyle = '#CBD5E1';
         ctx.setLineDash([6, 6]);
-        roundRect(ctx, pad + 18, topY + 18, bodyW - 36, bodyH - 56, 14, false, true);
+        roundRect(ctx, pad + 20, topY + 20, bodyW - 40, bodyH - 135, 16, false, true);
         ctx.restore();
 
         ctx.save();
-        ctx.font = '235px serif';
+        ctx.font = '230px serif';
         ctx.textAlign = 'center';
         ctx.globalAlpha = 0.24;
-        ctx.fillText(content.emoji, w * 0.5, topY + bodyH * 0.43);
+        ctx.fillText(content.emoji, w * 0.5, topY + bodyH * 0.42);
         ctx.restore();
-
-        if (content.cornerEmoji) {
-          ctx.font = '34px serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(content.cornerEmoji, pad + 44, topY + 46);
-          ctx.fillText(content.cornerEmoji, w - pad - 44, topY + 46);
-        }
 
         ctx.save();
         ctx.setLineDash([4, 4]);
@@ -2865,12 +3288,10 @@
         ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 2;
         ctx.textAlign = 'center';
-        ctx.strokeText(content.word.toUpperCase(), w * 0.5, topY + bodyH - 75);
+        ctx.strokeText(content.word.toUpperCase(), w * 0.5, topY + bodyH - 68);
         ctx.restore();
       } else if (content.kind === 'maze') {
         ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#CBD5E1';
-        ctx.lineWidth = 2;
         roundRect(ctx, pad, topY, bodyW, bodyH - 20, 18, true, true);
 
         ctx.font = '44px serif';
@@ -2890,7 +3311,7 @@
         const cw = mw / cols, ch = mh / rows;
         for (let r = 1; r < rows; r++) {
           ctx.beginPath();
-          const gapCol = (r + content.seed) % cols;
+          const gapCol = (r * 2 + content.seed) % cols;
           for (let c = 0; c < cols; c++) {
             if (c !== gapCol) {
               ctx.moveTo(mx + c * cw, my + r * ch);
@@ -2947,21 +3368,21 @@
         content.coins.forEach((c, idx) => {
           const ry = topY + idx * 185;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
           roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
+
+          ctx.font = '40px serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(c.emoji || '🪙', pad + 42, ry + 78);
 
           ctx.fillStyle = '#2D2A4A';
           ctx.font = 'bold 21px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}.  ${c.label}  =  Rp ___________`, pad + 26, ry + 78);
+          ctx.fillText(`${idx + 1}.  ${c.label}  =  Rp _________`, pad + 78, ry + 78);
         });
       } else if (content.kind === 'pattern' || content.kind === 'oddone') {
         content.rows.forEach((row, idx) => {
           const ry = topY + idx * 185;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
           roundRect(ctx, pad, ry, bodyW, 150, 16, true, true);
           const list = content.kind === 'pattern' ? [...row.seq, '❓'] : row.items;
           ctx.font = '48px serif';
@@ -2974,8 +3395,6 @@
         content.rows.forEach((r, idx) => {
           const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
           roundRect(ctx, pad, ry, bodyW, 118, 14, true, true);
           ctx.fillStyle = '#2D2A4A';
           ctx.font = 'bold 34px "Fredoka", sans-serif';
@@ -3020,8 +3439,6 @@
         content.vocabList.forEach((v, idx) => {
           const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 2;
           roundRect(ctx, pad, ry, bodyW, 120, 14, true, true);
           ctx.font = '50px serif';
           ctx.textAlign = 'left';
@@ -3056,497 +3473,6 @@
         ctx.font = 'bold 16px "Fredoka", sans-serif';
         wrapCanvasText(ctx, item.answer, pad + 20, ry + 75, bodyW - 40, 24, 'left');
       });
-    }
-
-    // ==================== DOWNLOAD KONTEN 1:1 (4 SLIDE PROMOSI OTOMATIS) ====================
-    const PROMO_THEMES_PALETTE = [
-      { bgTop: '#E6F4FF', bgBot: '#FFF8E7', primary: '#1E3A8A', secondary: '#E11D48', banner: '#0284C7', pill: '#FFD23F', cardBorder: '#38BDF8' },
-      { bgTop: '#FFF1F2', bgBot: '#FEF9C3', primary: '#881337', secondary: '#7C3AED', banner: '#E11D48', pill: '#A7F3D0', cardBorder: '#FB7185' },
-      { bgTop: '#ECFDF5', bgBot: '#E0F2FE', primary: '#064E3B', secondary: '#EA580C', banner: '#059669', pill: '#FDE047', cardBorder: '#34D399' },
-      { bgTop: '#F3E8FF', bgBot: '#FFE4E6', primary: '#4C1D95', secondary: '#DB2777', banner: '#7C3AED', pill: '#FDE68A', cardBorder: '#A78BFA' },
-      { bgTop: '#FEF3C7', bgBot: '#DCFCE7', primary: '#78350F', secondary: '#2563EB', banner: '#D97706', pill: '#BAE6FD', cardBorder: '#FBBF24' },
-      { bgTop: '#E0E7FF', bgBot: '#FCE7F3', primary: '#1E1B4B', secondary: '#DC2626', banner: '#4F46E5', pill: '#FED7AA', cardBorder: '#818CF8' }
-    ];
-
-    function rerollContentStyle() {
-      state.promoStyleSeed = (state.promoStyleSeed + 1) % PROMO_THEMES_PALETTE.length;
-      renderAllPromoSlides();
-      showToast('Gaya konten 1:1 diperbarui!', '🎨');
-    }
-
-    function renderAllPromoSlides() {
-      const c1 = document.getElementById('promo-slide-1');
-      const c2 = document.getElementById('promo-slide-2');
-      const c3 = document.getElementById('promo-slide-3');
-      const c4 = document.getElementById('promo-slide-4');
-      if (!c1 || !c2 || !c3 || !c4) return;
-
-      const pal = PROMO_THEMES_PALETTE[state.promoStyleSeed % PROMO_THEMES_PALETTE.length];
-      renderPromoSlide1(c1, pal);
-      renderPromoDetailSlide(c2, pal, 1);
-      renderPromoDetailSlide(c3, pal, 2);
-      renderPromoSlide4(c4, pal);
-    }
-
-    function drawPromoBg(ctx, w, h, pal) {
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, pal.bgTop);
-      grad.addColorStop(1, pal.bgBot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Dekorasi gelembung lembut
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      [
-        [95, 110, 36], [980, 140, 44], [80, 520, 28],
-        [1005, 620, 34], [140, 940, 42], [940, 960, 30]
-      ].forEach(([cx, cy, r]) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // SLIDE 1: HOOK GAMBAR (1080 x 1080)
-    function renderPromoSlide1(canvas, pal) {
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
-      const theme = getThemeObj();
-      const exPages = getTotalExercisePages();
-
-      drawPromoBg(ctx, w, h, pal);
-
-      // Headline Hook Atas
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      ctx.fillStyle = pal.secondary;
-      ctx.font = 'bold 64px "Fredoka", sans-serif';
-      ctx.fillText('BUNDA,', w * 0.5, 86);
-
-      ctx.fillStyle = pal.primary;
-      ctx.font = 'bold 54px "Fredoka", sans-serif';
-      ctx.fillText('SI KECIL SUKA', w * 0.5, 152);
-      ctx.fillText('MAIN SAMBIL BELAJAR?', w * 0.5, 214);
-
-      // Pita Kuning Sub-Hook
-      ctx.fillStyle = pal.pill;
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, 110, 256, w - 220, 56, 28, true, true);
-      ctx.fillStyle = '#2D2A4A';
-      ctx.font = 'bold 26px "Fredoka", sans-serif';
-      ctx.fillText(`Yuk ajak si kecil mengenal ${theme.name.toLowerCase()} dengan cara seru!`, w * 0.5, 284);
-
-      // Mockup Sampul Buku PDF di tengah (mengambil langsung dari cover canvas)
-      const coverSrc = document.getElementById('result-cover-canvas');
-      const bookW = 410;
-      const bookH = 565;
-      const bookX = (w - bookW) / 2;
-      const bookY = 342;
-
-      // Bayangan buku
-      ctx.fillStyle = 'rgba(45, 42, 74, 0.22)';
-      roundRect(ctx, bookX + 14, bookY + 16, bookW, bookH, 28, true, false);
-
-      // Bingkai buku
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 6;
-      roundRect(ctx, bookX, bookY, bookW, bookH, 28, true, true);
-
-      if (coverSrc) {
-        ctx.save();
-        roundRect(ctx, bookX + 8, bookY + 8, bookW - 16, bookH - 16, 22, false, false);
-        ctx.clip();
-        ctx.drawImage(coverSrc, bookX + 8, bookY + 8, bookW - 16, bookH - 16);
-        ctx.restore();
-      }
-
-      // Ikon tema melayang di sekitar buku
-      ctx.font = '76px serif';
-      ctx.fillText(theme.items[0].emoji, 175, 430);
-      ctx.fillText(theme.items[1].emoji, w - 175, 450);
-      ctx.fillText(theme.items[2].emoji, 165, 760);
-      ctx.fillText(theme.items[3].emoji, w - 165, 760);
-
-      // Badge Jumlah Halaman
-      ctx.fillStyle = pal.secondary;
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, w - 285, 325, 195, 58, 18, true, true);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 26px "Fredoka", sans-serif';
-      ctx.fillText(`${exPages} Halaman!`, w - 187, 354);
-
-      // Footer Pills
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, 130, 935, w - 260, 58, 29, true, true);
-      ctx.fillStyle = '#2D2A4A';
-      ctx.font = 'bold 25px "Fredoka", sans-serif';
-      ctx.fillText(`${theme.emoji} Belajar   •   Bermain   •   Mengenal ${theme.name}`, w * 0.5, 964);
-
-      ctx.fillStyle = pal.primary;
-      ctx.font = 'bold 23px "Fredoka", sans-serif';
-      ctx.fillText(`Cocok untuk anak usia ${state.age} dan kegiatan belajar di rumah.`, w * 0.5, 1028);
-    }
-
-    // SLIDE 2 & 3: DETAIL PRODUK DENGAN CUPLIKAN LEMBAR PDF NYATA (1080 x 1080)
-    function renderPromoDetailSlide(canvas, pal, detailIndex) {
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
-      const theme = getThemeObj();
-
-      drawPromoBg(ctx, w, h, pal);
-
-      // Header "DETAIL PRODUK"
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = 'bold 74px "Fredoka", sans-serif';
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.strokeText('DETAIL PRODUK', w * 0.5, 78);
-      ctx.fillStyle = pal.primary;
-      ctx.fillText('DETAIL', w * 0.5 - 165, 78);
-      ctx.fillStyle = pal.secondary;
-      ctx.fillText('PRODUK', w * 0.5 + 150, 78);
-
-      ctx.font = '56px serif';
-      ctx.fillText(theme.items[(detailIndex) % theme.items.length].emoji, 115, 78);
-      ctx.fillText(theme.items[(detailIndex + 2) % theme.items.length].emoji, w - 115, 78);
-
-      // Banner Subheader
-      ctx.fillStyle = pal.banner;
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, 220, 132, w - 440, 48, 24, true, true);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 25px "Fredoka", sans-serif';
-      const subBanner = detailIndex === 1
-        ? `Belajar Seru Tema ${theme.name}!`
-        : `Aktivitas Edukatif Usia ${state.age}!`;
-      ctx.fillText(subBanner, w * 0.5, 156);
-
-      // Ambil halaman latihan nyata dari PDF yang dibuat
-      const exPagesList = state.generatedPages.filter(p => p.type === 'exercise');
-      const chosenPage = exPagesList.length > 0
-        ? exPagesList[(detailIndex === 1 ? 0 : Math.floor(exPagesList.length / 2)) % exPagesList.length]
-        : state.generatedPages[0];
-
-      // Render halaman PDF tersebut ke offscreen canvas lalu tempel di tengah
-      const sheetX = 290, sheetY = 205, sheetW = 500, sheetH = 710;
-      ctx.fillStyle = 'rgba(45,42,74,0.16)';
-      roundRect(ctx, sheetX + 10, sheetY + 12, sheetW, sheetH, 24, true, false);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 5;
-      roundRect(ctx, sheetX, sheetY, sheetW, sheetH, 24, true, true);
-
-      if (chosenPage) {
-        const off = document.createElement('canvas');
-        off.width = 595;
-        off.height = 842;
-        renderWorksheetPageToCanvas(off, chosenPage);
-        ctx.save();
-        roundRect(ctx, sheetX + 6, sheetY + 6, sheetW - 12, sheetH - 12, 18, false, false);
-        ctx.clip();
-        ctx.drawImage(off, sheetX + 6, sheetY + 6, sheetW - 12, sheetH - 12);
-        ctx.restore();
-      }
-
-      // 6 Kartu Callout Manfaat di Kiri (3) & Kanan (3) seperti referensi
-      const calloutsLeft = detailIndex === 1 ? [
-        { title: 'BELAJAR', sub: '5 INDERA', desc: 'Mengenalkan anak pada pengamatan gambar & detail.', color: '#84CC16' },
-        { title: 'AKTIVITAS', sub: 'INTERAKTIF', desc: `Anak mengamati tema ${theme.name.toLowerCase()} & berlatih.`, color: '#0284C7' },
-        { title: 'MELATIH', sub: 'POLA PIKIR', desc: 'Membantu anak berpikir logis sejak dini.', color: '#EA580C' }
-      ] : [
-        { title: 'ASAH', sub: 'KREATIVITAS', desc: 'Mendorong imajinasi & motorik halus anak.', color: '#0284C7' },
-        { title: 'KENAL', sub: 'KOSAKATA', desc: `Menambah pengetahuan seputar ${theme.name.toLowerCase()}.`, color: '#16A34A' },
-        { title: 'MELATIH', sub: 'FOKUS ANAK', desc: 'Melatih kesabaran & ketelitian saat belajar.', color: '#9333EA' }
-      ];
-
-      const calloutsRight = detailIndex === 1 ? [
-        { title: 'MENAMBAH', sub: 'WAWASAN', desc: `Memperluas wawasan anak tentang ${theme.name.toLowerCase()}.`, color: '#E11D48' },
-        { title: 'FOKUS &', sub: 'KETELITIAN', desc: 'Meningkatkan kemampuan mengamati bentuk.', color: '#EAB308' },
-        { title: 'BELAJAR', sub: 'SAMBIL MAIN', desc: 'Desain ramah anak bikin betah belajar!', color: '#2563EB' }
-      ] : [
-        { title: 'MOTORIK', sub: 'HALUS ANAK', desc: 'Melatih koordinasi mata dan tangan.', color: '#EA580C' },
-        { title: 'SIAP CETAK', sub: 'UKURAN A4', desc: 'Praktis dicetak berulang kali di rumah.', color: '#0284C7' },
-        { title: 'RUMAH &', sub: 'KELAS PAUD', desc: 'Cocok untuk belajar mandiri atau di sekolah.', color: '#16A34A' }
-      ];
-
-      calloutsLeft.forEach((c, idx) => {
-        drawCalloutBox(ctx, 28, 215 + idx * 220, 238, 195, c, 'right');
-      });
-      calloutsRight.forEach((c, idx) => {
-        drawCalloutBox(ctx, w - 266, 215 + idx * 220, 238, 195, c, 'left');
-      });
-
-      // Badge Merah Miring di Kiri Bawah
-      ctx.save();
-      ctx.translate(145, 918);
-      ctx.rotate(-0.08);
-      ctx.fillStyle = pal.secondary;
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, -115, -34, 230, 68, 16, true, true);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 21px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('AKTIVITAS SERU', 0, -10);
-      ctx.fillText('& EDUKATIF!', 0, 15);
-      ctx.restore();
-
-      // Strip Bawah 5 Indera / Manfaat
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, 210, 965, w - 420, 56, 28, true, true);
-      ctx.fillStyle = '#2D2A4A';
-      ctx.font = 'bold 21px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('👁️ Mengamati   •   🧠 Berpikir   •   ✍️ Menulis   •   🎨 Kreasi', w * 0.5, 993);
-    }
-
-    function drawCalloutBox(ctx, x, y, w, h, info, arrowSide) {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = info.color;
-      ctx.lineWidth = 4;
-      roundRect(ctx, x, y, w, h, 20, true, true);
-
-      ctx.fillStyle = info.color;
-      ctx.font = 'bold 20px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(info.title, x + w * 0.5, y + 32);
-      ctx.fillText(info.sub, x + w * 0.5, y + 56);
-
-      ctx.fillStyle = '#334155';
-      ctx.font = '600 17px "Fredoka", sans-serif';
-      wrapCanvasText(ctx, info.desc, x + w * 0.5, y + 95, w - 26, 23, 'center');
-
-      // Panah putus-putus kecil menunjuk ke lembar tengah
-      ctx.save();
-      ctx.strokeStyle = info.color;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      if (arrowSide === 'right') {
-        ctx.moveTo(x + w + 2, y + h * 0.5);
-        ctx.lineTo(x + w + 22, y + h * 0.5);
-      } else {
-        ctx.moveTo(x - 2, y + h * 0.5);
-        ctx.lineTo(x - 22, y + h * 0.5);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // SLIDE 4: PENUTUP / PRICELIST (1080 x 1080)
-    function renderPromoSlide4(canvas, pal) {
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
-      const theme = getThemeObj();
-      const origPrice = document.getElementById('promo-orig-price')?.value || 'Rp25.000';
-      const salePrice = document.getElementById('promo-sale-price')?.value || 'Rp5.000';
-      const ctaText = document.getElementById('promo-cta-text')?.value || 'LINK PEMBELIAN ADA DI BIO';
-
-      drawPromoBg(ctx, w, h, pal);
-
-      // Banner Pink/Merah Atas
-      ctx.fillStyle = pal.secondary;
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 5;
-      roundRect(ctx, 110, 48, w - 220, 175, 42, true, true);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 42px "Fredoka", sans-serif';
-      ctx.fillText('BUNDA & IBU GURU,', w * 0.5, 95);
-      ctx.fillStyle = '#FFD23F';
-      ctx.fillText('SIAPKAN AKTIVITAS SERU', w * 0.5, 145);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText('UNTUK SI KECIL! 🥰', w * 0.5, 192);
-
-      // Sisi Kiri: Judul Tema Besar + Kotak Harga
-      ctx.textAlign = 'left';
-      ctx.fillStyle = pal.primary;
-      ctx.font = 'bold 40px "Fredoka", sans-serif';
-      ctx.fillText('LKPD TEMA', 75, 292);
-
-      const themeWords = theme.name.toUpperCase().split(' ');
-      ctx.font = 'bold 84px "Fredoka", sans-serif';
-      themeWords.forEach((word, idx) => {
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.strokeText(word, 75, 370 + idx * 88);
-        ctx.fillStyle = idx % 2 === 0 ? pal.banner : pal.secondary;
-        ctx.fillText(word, 75, 370 + idx * 88);
-      });
-
-      const badgeY = 370 + themeWords.length * 88 + 15;
-      ctx.fillStyle = pal.primary;
-      roundRect(ctx, 75, badgeY, 340, 74, 24, true, false);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 24px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Cocok untuk', 245, badgeY + 25);
-      ctx.fillStyle = '#FFD23F';
-      ctx.fillText(`Anak Usia ${state.age}`, 245, badgeY + 52);
-
-      // Kotak Pricelist Kuning
-      const priceY = badgeY + 95;
-      ctx.fillStyle = '#FFF3B0';
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, 68, priceY, 370, 215, 28, true, true);
-
-      // Harga Coret
-      ctx.fillStyle = '#475569';
-      ctx.font = 'bold 34px "Fredoka", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(origPrice, 253, priceY + 42);
-      ctx.strokeStyle = '#DC2626';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(145, priceY + 42);
-      ctx.lineTo(360, priceY + 42);
-      ctx.stroke();
-
-      ctx.fillStyle = pal.secondary;
-      ctx.font = 'bold 25px "Fredoka", sans-serif';
-      ctx.fillText('SEKARANG CUMA', 253, priceY + 86);
-
-      // Pill Harga Promo
-      ctx.fillStyle = pal.secondary;
-      roundRect(ctx, 92, priceY + 112, 322, 82, 41, true, false);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 48px "Fredoka", sans-serif';
-      ctx.fillText(salePrice, 253, priceY + 154);
-
-      // Sisi Kanan: Kumpulan Karakter Tema Ceria
-      const rightCenterX = 765;
-      const rightCenterY = 580;
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.beginPath();
-      ctx.arc(rightCenterX, rightCenterY, 240, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.font = '195px serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(theme.emoji, rightCenterX, rightCenterY + 10);
-
-      ctx.font = '92px serif';
-      ctx.fillText(theme.items[1].emoji, rightCenterX - 165, rightCenterY - 125);
-      ctx.fillText(theme.items[2].emoji, rightCenterX + 165, rightCenterY - 115);
-      ctx.fillText(theme.items[3].emoji, rightCenterX - 155, rightCenterY + 155);
-      ctx.fillText(theme.items[4].emoji, rightCenterX + 160, rightCenterY + 150);
-
-      // Tombol CTA Bawah
-      ctx.fillStyle = pal.primary;
-      ctx.strokeStyle = '#2D2A4A';
-      ctx.lineWidth = 4;
-      roundRect(ctx, 130, 922, w - 260, 68, 34, true, true);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 31px "Fredoka", sans-serif';
-      ctx.fillText('YUK, CEK & LIHAT PRODUKNYA!', w * 0.5, 956);
-
-      ctx.fillStyle = pal.pill;
-      roundRect(ctx, 250, 1002, w - 500, 46, 23, true, true);
-      ctx.fillStyle = '#2D2A4A';
-      ctx.font = 'bold 23px "Fredoka", sans-serif';
-      ctx.fillText(`${ctaText} 👆`, w * 0.5, 1025);
-    }
-
-    function downloadSinglePromoSlide(slideNum) {
-      const canvas = document.getElementById(`promo-slide-${slideNum}`);
-      if (!canvas) return;
-      const link = document.createElement('a');
-      const safeTheme = getThemeObj().name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      link.download = `konten_slide${slideNum}_${safeTheme}_1x1.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast(`Slide ${slideNum} (1:1) berhasil diunduh!`, '🖼️');
-    }
-
-    async function downloadAllPromoSlides() {
-      for (let i = 1; i <= 4; i++) {
-        downloadSinglePromoSlide(i);
-        await new Promise(r => setTimeout(r, 250));
-      }
-      showToast('Semua 4 gambar konten 1:1 berhasil diunduh!', '🎉');
-    }
-
-    // ==================== SARAN PRODUK DIGITAL (NATURAL HUMAN COPY) ====================
-    function regenerateDigitalCopy() {
-      state.copyVariantSeed = (state.copyVariantSeed + 1) % 3;
-      generateDigitalProductCopy();
-      showToast('Variasi judul & deskripsi baru dibuat!', '✍️');
-    }
-
-    function generateDigitalProductCopy() {
-      const theme = getThemeObj();
-      const exPages = getTotalExercisePages();
-      const activeActs = ACTIVITIES.filter(a => a.count > 0).map(a => a.name.toLowerCase());
-      const sampleActs = activeActs.slice(0, 4).join(', ');
-      const v = state.copyVariantSeed;
-
-      const titles = [
-        `Worksheet Anak Tema ${theme.name} (${exPages} Halaman PDF Siap Print) - Usia ${state.age}`,
-        `Buku Aktivitas & Lembar Kerja Anak ${theme.name} | ${exPages} Halaman PDF Usia ${state.age}`,
-        `Printable Worksheet Anak PAUD TK Tema ${theme.name} - Isi ${exPages} Halaman`
-      ];
-
-      const descriptions = [
-        `Bingung cari kegiatan buat si kecil di rumah biar nggak melulu pegang HP?\n\n` +
-        `Paket worksheet tema ${theme.name} ini berisi ${exPages} halaman latihan yang dirancang khusus buat anak usia ${state.age}. ` +
-        `Isinya variatif dan nggak bikin cepat bosan, mulai dari ${sampleActs}, sampai berbagai aktivitas seru lainnya${state.includeAnswers ? ' yang sudah dilengkapi kunci jawaban' : ''}.\n\n` +
-        `Kenapa banyak bunda dan guru suka paket ini:\n` +
-        `- File PDF ukuran A4, tinggal download lalu print sendiri di rumah kapan saja\n` +
-        `- Bisa dicetak berulang kali kalau anak mau latihan lagi\n` +
-        `- Ilustrasi bertema ${theme.name.toLowerCase()} yang dekat dengan keseharian anak\n` +
-        `- Membantu melatih fokus, motorik halus, dan logika dasar pelan-pelan\n\n` +
-        `Catatan: Ini adalah produk digital (file PDF), tidak ada pengiriman fisik ke rumah. Setelah pembayaran berhasil, file langsung bisa diunduh dan dicetak.`,
-
-        `Temani waktu belajar anak di rumah dengan lembar aktivitas tema ${theme.name} yang santai dan menyenangkan.\n\n` +
-        `Dalam 1 paket ini sudah tersedia ${exPages} halaman siap cetak untuk usia ${state.age}. ` +
-        `Anak bisa belajar sambil bermain lewat latihan ${sampleActs} dengan tampilan yang rapi dan mudah dipahami.\n\n` +
-        `Detail yang kamu dapatkan:\n` +
-        `- Format file PDF (ukuran kertas A4, siap cetak)\n` +
-        `- Total ${exPages} halaman materi latihan${state.includeAnswers ? ' plus halaman kunci jawaban untuk pendamping' : ''}\n` +
-        `- Desain bersih dan ramah mata anak\n\n` +
-        `Produk berbentuk file digital, jadi tidak perlu menunggu kurir. Tinggal unduh, cetak di rumah atau tempat fotokopi terdekat, dan langsung siap dipakai belajar bersama si kecil.`,
-
-        `Lagi cari bahan belajar harian untuk anak usia ${state.age}? Paket lembar kerja tema ${theme.name} ini bisa langsung dipakai tanpa ribet.\n\n` +
-        `Total ada ${exPages} halaman latihan dengan materi yang beragam seperti ${sampleActs}. ` +
-        `Cocok dipakai untuk kegiatan belajar di rumah, tugas tambahan PAUD/TK, maupun pengisi waktu luang anak.\n\n` +
-        `Yang perlu diketahui:\n` +
-        `- Produk berupa softfile PDF ukuran A4 (bukan buku cetak fisik)\n` +
-        `- Bisa di-print berkali-kali sesuai kebutuhan\n` +
-        `- Materi disusun bertahap agar anak tidak mudah bosan\n\n` +
-        `Silakan langsung checkout, file otomatis siap diunduh setelah transaksi selesai.`
-      ];
-
-      const titleEl = document.getElementById('digital-product-title');
-      const descEl = document.getElementById('digital-product-desc');
-      if (titleEl) titleEl.value = titles[v % titles.length];
-      if (descEl) descEl.value = descriptions[v % descriptions.length];
-    }
-
-    function copyTextField(elementId, successMsg) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      el.select();
-      el.setSelectionRange(0, 99999);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(el.value).catch(() => document.execCommand('copy'));
-      } else {
-        document.execCommand('copy');
-      }
-      showToast(successMsg, '📋');
     }
 
     function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
@@ -3710,24 +3636,43 @@
       showToast(`PDF ${total} halaman berhasil diunduh!`, '🎉');
     }
 
-    // ==================== RIWAYAT / PAKET SAYA ====================
+    // ==================== RIWAYAT / PAKET SAYA (DAPAT DIBUKA KEMBALI SEPENUHNYA) ====================
     function savePackageToHistory() {
       try {
         const entry = {
           id: Date.now(),
           title: state.coverTitle,
+          publisherName: state.publisherName,
           age: state.age,
+          ageLevel: state.ageLevel,
+          themeId: state.themeId,
           themeName: getThemeObj().name,
           themeEmoji: getThemeObj().emoji,
+          language: state.language,
+          pageColor: state.pageColor,
+          pageColorName: state.pageColorName,
+          borderStyle: state.borderStyle,
+          coverMode: state.coverMode,
+          coverStyle: state.coverStyle,
+          coverRibbon: state.coverRibbon,
+          coverSeed: state.coverSeed,
+          promoStyleSeed: state.promoStyleSeed,
+          includeAnswers: state.includeAnswers,
           totalPages: state.generatedPages.length,
+          pagesSnapshot: JSON.parse(JSON.stringify(state.generatedPages)),
           date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
         };
         state.savedHistory.unshift(entry);
-        state.savedHistory = state.savedHistory.slice(0, 10);
+        state.savedHistory = state.savedHistory.slice(0, 8);
         localStorage.setItem('lembarkecil_history', JSON.stringify(state.savedHistory));
         updateHistoryBadge();
       } catch (e) {
-        // Abaikan jika penyimpanan penuh
+        // Fallback jika kuota localStorage penuh: simpan 3 terakhir
+        try {
+          state.savedHistory = state.savedHistory.slice(0, 3);
+          localStorage.setItem('lembarkecil_history', JSON.stringify(state.savedHistory));
+          updateHistoryBadge();
+        } catch (err) {}
       }
     }
 
@@ -3745,6 +3690,48 @@
       document.getElementById('history-count-badge').textContent = state.savedHistory.length;
     }
 
+    function openSavedPackage(entryId) {
+      const entry = state.savedHistory.find(item => item.id === entryId);
+      if (!entry) return;
+
+      state.coverTitle = entry.title || 'Buku Worksheet Anak';
+      state.publisherName = entry.publisherName || '';
+      state.age = entry.age || '3-4 th';
+      state.ageLevel = entry.ageLevel || 'PAUD / TK A';
+      state.themeId = entry.themeId || 'hewan_darat';
+      state.language = entry.language || 'id';
+      state.pageColor = entry.pageColor || '#FFFDF9';
+      state.pageColorName = entry.pageColorName || 'Krem Lembut';
+      state.borderStyle = entry.borderStyle || 'garis';
+      state.coverMode = entry.coverMode || 'ai';
+      state.coverStyle = entry.coverStyle || 'Ceria';
+      state.coverRibbon = typeof entry.coverRibbon === 'boolean' ? entry.coverRibbon : true;
+      state.coverSeed = entry.coverSeed || 1;
+      state.promoStyleSeed = entry.promoStyleSeed || 0;
+      state.includeAnswers = typeof entry.includeAnswers === 'boolean' ? entry.includeAnswers : true;
+
+      if (Array.isArray(entry.pagesSnapshot) && entry.pagesSnapshot.length > 0) {
+        state.generatedPages = JSON.parse(JSON.stringify(entry.pagesSnapshot));
+      } else {
+        buildBookPagesData();
+      }
+
+      closeHistoryModal();
+      openResultDashboard();
+      showToast(`Paket "${state.coverTitle}" dibuka kembali!`, '📂');
+    }
+
+    function deleteSavedPackage(event, entryId) {
+      event.stopPropagation();
+      state.savedHistory = state.savedHistory.filter(item => item.id !== entryId);
+      try {
+        localStorage.setItem('lembarkecil_history', JSON.stringify(state.savedHistory));
+      } catch (e) {}
+      updateHistoryBadge();
+      openHistoryModal();
+      showToast('Paket dihapus dari riwayat', '🗑️');
+    }
+
     function openHistoryModal() {
       const container = document.getElementById('history-list-container');
       if (state.savedHistory.length === 0) {
@@ -3752,12 +3739,12 @@
           <div class="text-center py-8 text-muted text-sm space-y-2">
             <div class="text-4xl">📚</div>
             <p class="font-bold text-ink">Belum ada paket tersimpan</p>
-            <p>Buat paket pertamamu, riwayatnya akan muncul di sini.</p>
+            <p>Buat paket pertamamu, riwayatnya akan muncul di sini dan bisa dibuka kapan saja.</p>
           </div>
         `;
       } else {
         container.innerHTML = state.savedHistory.map(item => `
-          <div class="p-3.5 rounded-2xl bg-cream border-[3px] border-line flex items-center justify-between gap-3">
+          <div onclick="openSavedPackage(${item.id})" class="cursor-pointer p-3.5 rounded-2xl bg-cream hover:bg-sunSoft border-[3px] border-line hover:border-ink transition flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-11 h-11 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-xl shrink-0">${item.themeEmoji}</span>
               <div class="min-w-0">
@@ -3765,7 +3752,10 @@
                 <div class="text-[11px] text-muted">${item.themeName} • Usia ${item.age} • ${item.totalPages} hal • ${item.date}</div>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-mint border-2 border-ink text-[11px] font-bold shrink-0">Selesai</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2.5 py-1 rounded-lg bg-mint border-2 border-ink text-[11px] font-bold">Buka</span>
+              <button type="button" onclick="deleteSavedPackage(event, ${item.id})" title="Hapus" class="w-7 h-7 rounded-lg bg-white border-2 border-line hover:border-tomato hover:text-tomato text-xs font-bold">✕</button>
+            </div>
           </div>
         `).join('');
       }
