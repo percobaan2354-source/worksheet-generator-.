@@ -161,8 +161,8 @@
 
       <div class="flex items-center gap-2">
         <button type="button" onclick="openApiKeyModal()" id="api-status-btn" class="btn-pop bg-white px-3 py-2 text-xs flex items-center gap-1.5">
-          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-mint border border-ink"></span>
-          <span>Gemini API</span>
+          <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-sun border border-ink"></span>
+          <span id="api-status-label">Gemini Auto</span>
         </button>
 
         <button type="button" onclick="openHistoryModal()" class="btn-pop bg-white px-3 py-2 text-sm flex items-center gap-1.5">
@@ -907,55 +907,116 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 5: PENGATURAN GEMINI API KEY ==================== -->
+  <!-- ==================== MODAL 5: DETEKSI & PENGATURAN GEMINI API KEY ==================== -->
   <div id="modal-apikey" class="fixed inset-0 z-50 hidden bg-ink/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-[2rem] p-5 sm:p-6 border-[3px] border-ink shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Konfigurasi Gemini API Key</h3>
+        <h3 class="text-lg font-bold">Deteksi Otomatis Gemini API</h3>
         <button type="button" onclick="closeApiKeyModal()" class="w-9 h-9 rounded-full bg-cream border-2 border-ink font-bold">✕</button>
       </div>
-      <p class="text-sm text-muted">Jika kamu deploy di GitHub dengan <b>GitHub Secret</b> (placeholder <code class="bg-cream px-1.5 py-0.5 rounded font-bold">__GEMINI_API_KEY__</code>), key terisi otomatis. Kamu juga bisa menempelkan API Key Gemini langsung di sini.</p>
-      <div id="api-key-status-box" class="p-3 rounded-2xl bg-mintSoft border-2 border-ink text-xs font-bold">
-        Status: Terhubung
+      <p class="text-sm text-muted">Sistem otomatis mendeteksi API Key dari <b>GitHub Secret</b> (<code class="bg-cream px-1.5 py-0.5 rounded font-bold">__GEMINI_API_KEY__</code>) saat deploy. Jika belum ter-inject, kamu juga bisa tempel key manual di bawah.</p>
+      <div id="api-key-status-box" class="p-3.5 rounded-2xl bg-mintSoft border-2 border-ink text-xs font-bold space-y-1">
+        <div id="api-key-source-text">Mendeteksi sumber API Key...</div>
+        <div id="api-key-ping-text" class="text-[11px] font-semibold text-muted">Status koneksi: Siap</div>
       </div>
-      <input type="password" id="manual-gemini-key-input" placeholder="AIzaSy..."
+      <input type="password" id="manual-gemini-key-input" placeholder="Opsional: tempel AIzaSy... jika tidak lewat GitHub Secret"
         class="w-full px-4 py-3 rounded-2xl bg-cream border-[3px] border-line text-sm font-bold focus:outline-none focus:border-ink" />
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-between gap-2">
+        <button type="button" onclick="verifyGeminiApiConnection(true)" class="btn-pop bg-sun px-4 py-2.5 text-xs">🔍 Cek Koneksi Gemini</button>
         <button type="button" onclick="saveManualApiKey()" class="btn-pop bg-grape text-white px-5 py-2.5 text-sm border-ink">Simpan Key</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==================== KONFIGURASI GEMINI API (GITHUB SECRET READY) ====================
-    // GitHub Actions dapat mengganti "__GEMINI_API_KEY__" dengan secrets.GEMINI_API_KEY saat build/deploy
+    // ==================== SISTEM DETEKSI GEMINI API OTOMATIS (GITHUB SECRET + MANUAL) ====================
+    // GitHub Actions akan mengganti placeholder "__GEMINI_API_KEY__" dengan secrets.GEMINI_API_KEY saat deploy
     const GITHUB_SECRET_GEMINI_KEY = "__GEMINI_API_KEY__";
 
-    function getActiveGeminiKey() {
-      const manual = localStorage.getItem('lembarkecil_gemini_key');
-      if (manual && manual.trim().startsWith('AIza')) return manual.trim();
-      if (GITHUB_SECRET_GEMINI_KEY && !GITHUB_SECRET_GEMINI_KEY.includes('__GEMINI_API_KEY')) {
-        return GITHUB_SECRET_GEMINI_KEY.trim();
+    function detectGeminiKeyInfo() {
+      const injectedKey = (typeof GITHUB_SECRET_GEMINI_KEY === 'string') ? GITHUB_SECRET_GEMINI_KEY.trim() : '';
+      const isInjectedValid = injectedKey.length > 10 && !injectedKey.includes('__GEMINI_API_KEY');
+      const manualKey = (localStorage.getItem('lembarkecil_gemini_key') || '').trim();
+      const isManualValid = manualKey.length > 10 && manualKey.startsWith('AIza');
+
+      if (isInjectedValid) {
+        return {
+          available: true,
+          key: injectedKey,
+          source: 'github_secret',
+          sourceLabel: 'Otomatis terdeteksi dari GitHub Secret'
+        };
       }
-      return '';
+      if (isManualValid) {
+        return {
+          available: true,
+          key: manualKey,
+          source: 'local_storage',
+          sourceLabel: 'Terdeteksi dari penyimpanan lokal (Manual)'
+        };
+      }
+      return {
+        available: false,
+        key: '',
+        source: 'none',
+        sourceLabel: 'Belum terdeteksi (menunggu inject GitHub Secret atau input manual)'
+      };
     }
 
-    function updateApiStatusIndicator() {
-      const key = getActiveGeminiKey();
+    function getActiveGeminiKey() {
+      return detectGeminiKeyInfo().key;
+    }
+
+    function updateApiStatusIndicator(pingStatus = null) {
+      const info = detectGeminiKeyInfo();
       const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
       const box = document.getElementById('api-key-status-box');
-      if (key) {
+      const srcTxt = document.getElementById('api-key-source-text');
+      const pingTxt = document.getElementById('api-key-ping-text');
+
+      if (info.available) {
+        const masked = `${info.key.slice(0, 6)}••••${info.key.slice(-4)}`;
         if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-mint border border-ink';
-        if (box) {
-          box.className = 'p-3 rounded-2xl bg-mintSoft border-2 border-ink text-xs font-bold';
-          box.textContent = `Status: Aktif (${key.slice(0, 6)}••••${key.slice(-4)})`;
-        }
+        if (label) label.textContent = info.source === 'github_secret' ? 'Gemini Secret ✓' : 'Gemini Aktif ✓';
+        if (box) box.className = 'p-3.5 rounded-2xl bg-mintSoft border-2 border-ink text-xs font-bold space-y-1';
+        if (srcTxt) srcTxt.textContent = `✅ ${info.sourceLabel} (${masked})`;
+        if (pingTxt && pingStatus) pingTxt.textContent = pingStatus;
       } else {
         if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-sun border border-ink';
-        if (box) {
-          box.className = 'p-3 rounded-2xl bg-sunSoft border-2 border-ink text-xs font-bold';
-          box.textContent = 'Status: Menunggu GitHub Secret / Input API Key manual';
+        if (label) label.textContent = 'Gemini Auto';
+        if (box) box.className = 'p-3.5 rounded-2xl bg-sunSoft border-2 border-ink text-xs font-bold space-y-1';
+        if (srcTxt) srcTxt.textContent = `⚠️ ${info.sourceLabel}`;
+        if (pingTxt) pingTxt.textContent = pingStatus || 'Mode fallback ilustrasi lokal tetap siap dipakai.';
+      }
+    }
+
+    async function verifyGeminiApiConnection(notifyUser = false) {
+      const info = detectGeminiKeyInfo();
+      if (!info.available) {
+        updateApiStatusIndicator('API Key belum terpasang.');
+        if (notifyUser) showToast('API Key belum terdeteksi di halaman ini', '⚠️');
+        return false;
+      }
+
+      updateApiStatusIndicator('⏳ Menguji koneksi ke Gemini API...');
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(info.key)}`);
+        if (res.ok) {
+          updateApiStatusIndicator('🟢 Koneksi Gemini API valid & siap melukis!');
+          if (notifyUser) showToast('Koneksi Gemini API berhasil & valid!', '✅');
+          return true;
+        } else {
+          const dot = document.getElementById('api-status-dot');
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-tomato border border-ink';
+          updateApiStatusIndicator(`🔴 API Key ditolak server (HTTP ${res.status})`);
+          if (notifyUser) showToast(`API Key tidak valid (Error ${res.status})`, '❌');
+          return false;
         }
+      } catch (err) {
+        updateApiStatusIndicator('⚠️ Gagal menjangkau server Gemini (cek internet)');
+        if (notifyUser) showToast('Gagal terhubung ke server Gemini', '⚠️');
+        return false;
       }
     }
 
@@ -970,16 +1031,17 @@
       document.getElementById('modal-apikey').classList.add('hidden');
     }
 
-    function saveManualApiKey() {
+    async function saveManualApiKey() {
       const val = document.getElementById('manual-gemini-key-input').value.trim();
       if (val) {
         localStorage.setItem('lembarkecil_gemini_key', val);
-        showToast('Gemini API Key berhasil disimpan!', '🔑');
+        showToast('Gemini API Key disimpan, mengecek koneksi...', '🔑');
+        await verifyGeminiApiConnection(true);
       } else {
         localStorage.removeItem('lembarkecil_gemini_key');
+        updateApiStatusIndicator();
         showToast('API Key manual dihapus', '🗑️');
       }
-      updateApiStatusIndicator();
       closeApiKeyModal();
     }
 
@@ -1333,6 +1395,10 @@
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       updateApiStatusIndicator();
+      // Cek koneksi Gemini secara senyap di latar belakang saat halaman dibuka
+      if (detectGeminiKeyInfo().available) {
+        verifyGeminiApiConnection(false);
+      }
       renderThemesGrid();
       renderActivitiesLists();
       renderColorPaletteModal();
@@ -2046,7 +2112,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         </div>
       `).join('');
 
-      // Jalankan request Gemini AI secara paralel saat animasi berjalan
       let geminiCoverPromise = null;
       if (state.coverMode === 'ai') {
         geminiCoverPromise = generateCoverImageWithGemini();
@@ -2062,7 +2127,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       const timer = setInterval(async () => {
         progress += 4;
         if (progress > 92 && geminiCoverPromise) {
-          // Tunggu sebentar jika Gemini image masih selesai melukis
           progress = 92;
         }
         if (progress > 100) progress = 100;
@@ -2509,7 +2573,7 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       }
     }
 
-    // ==================== RENDERER ILUSTRASI KAWAII HAND-DRAWN CUSTOM (ANTI-KAKU / ANTI-BURIK) ====================
+    // ==================== RENDERER ILUSTRASI KAWAII HAND-DRAWN CUSTOM ====================
     function drawCuteCharacter(ctx, item, cx, cy, size, outlineOnly = false) {
       if (!item) return;
       ctx.save();
@@ -2527,26 +2591,21 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.strokeStyle = strokeCol;
       ctx.lineWidth = lw;
 
-      // Helper wajah imut (mata berbinar + pipi merona + senyum)
       const drawKawaiiFace = (ox = 0, oy = 0, scale = 1) => {
         ctx.save();
         ctx.translate(ox, oy);
         ctx.scale(scale, scale);
-        // Mata kiri & kanan
         ctx.fillStyle = strokeCol;
         ctx.beginPath(); ctx.arc(-r * 0.28, -r * 0.05, r * 0.085, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(r * 0.28, -r * 0.05, r * 0.085, 0, Math.PI * 2); ctx.fill();
-        // Kilau mata putih
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath(); ctx.arc(-r * 0.31, -r * 0.08, r * 0.032, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(r * 0.25, -r * 0.08, r * 0.032, 0, Math.PI * 2); ctx.fill();
-        // Pipi merona
         if (!outlineOnly) {
           ctx.fillStyle = 'rgba(255, 107, 107, 0.38)';
           ctx.beginPath(); ctx.ellipse(-r * 0.42, r * 0.1, r * 0.11, r * 0.065, 0, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.ellipse(r * 0.42, r * 0.1, r * 0.11, r * 0.065, 0, 0, Math.PI * 2); ctx.fill();
         }
-        // Mulut senyum
         ctx.strokeStyle = strokeCol;
         ctx.lineWidth = Math.max(1.8, lw * 0.75);
         ctx.beginPath();
@@ -2556,7 +2615,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       };
 
       if (shape === 'lion' || shape === 'sun' || shape === 'flower' || shape === 'pinwheel') {
-        // Surai singa / kelopak bunga / sinar matahari bergelombang
         const petals = 10;
         ctx.fillStyle = c2;
         for (let i = 0; i < petals; i++) {
@@ -2570,13 +2628,10 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         drawKawaiiFace(0, 0, 0.9);
       } else if (shape === 'elephant') {
-        // Telinga lebar
         ctx.fillStyle = c1;
         ctx.beginPath(); ctx.ellipse(-r * 0.72, -r * 0.05, r * 0.38, r * 0.52, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(r * 0.72, -r * 0.05, r * 0.38, r * 0.52, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Kepala
         ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Belalai melengkung
         ctx.fillStyle = c2;
         ctx.beginPath();
         ctx.moveTo(-r * 0.14, r * 0.12);
@@ -2597,11 +2652,9 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.beginPath(); ctx.arc(0, r * 0.08, r * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         drawKawaiiFace(0, r * 0.08, 0.9);
       } else if (shape === 'bear' || shape === 'panda' || shape === 'cow' || shape === 'sheep' || shape === 'fox' || shape === 'tiger' || shape === 'giraffe') {
-        // Telinga bulat / runcing
         ctx.fillStyle = c2;
         ctx.beginPath(); ctx.arc(-r * 0.56, -r * 0.52, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(r * 0.56, -r * 0.52, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Kepala
         ctx.fillStyle = c1;
         ctx.beginPath(); ctx.arc(0, r * 0.05, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (shape === 'panda' && !outlineOnly) {
@@ -2611,12 +2664,10 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         }
         drawKawaiiFace(0, r * 0.05, 0.95);
       } else if (shape === 'whale' || shape === 'dolphin' || shape === 'fish' || shape === 'shark') {
-        // Badan paus / ikan melengkung
         ctx.fillStyle = c1;
         ctx.beginPath();
         ctx.ellipse(-r * 0.08, r * 0.06, r * 0.76, r * 0.52, 0, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
-        // Ekor
         ctx.fillStyle = c2;
         ctx.beginPath();
         ctx.moveTo(r * 0.62, r * 0.06);
@@ -2637,12 +2688,10 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.fill(); ctx.stroke();
         drawKawaiiFace(0, -r * 0.08, 0.85);
       } else if (shape === 'apple' || shape === 'tomato' || shape === 'orange' || shape === 'strawberry' || shape === 'pumpkin' || shape === 'peach') {
-        // Daun hijau di atas
         ctx.fillStyle = outlineOnly ? '#FFFFFF' : '#22C55E';
         ctx.beginPath();
         ctx.ellipse(r * 0.18, -r * 0.72, r * 0.24, r * 0.12, -0.4, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
-        // Badan buah bulat
         ctx.fillStyle = c1;
         ctx.beginPath();
         ctx.arc(0, r * 0.06, r * 0.72, 0, Math.PI * 2);
@@ -2662,25 +2711,20 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.fill(); ctx.stroke();
         drawKawaiiFace(0, -r * 0.15, 0.75);
       } else if (shape === 'car' || shape === 'train' || shape === 'bus' || shape === 'tractor') {
-        // Kabin atas
         ctx.fillStyle = c2;
         roundRect(ctx, -r * 0.52, -r * 0.56, r * 1.04, r * 0.52, r * 0.18, true, true);
-        // Badan kendaraan
         ctx.fillStyle = c1;
         roundRect(ctx, -r * 0.85, -r * 0.14, r * 1.7, r * 0.56, r * 0.2, true, true);
-        // Roda
         ctx.fillStyle = outlineOnly ? '#FFFFFF' : '#1E293B';
         ctx.beginPath(); ctx.arc(-r * 0.46, r * 0.46, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(r * 0.46, r * 0.46, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         drawKawaiiFace(0, r * 0.08, 0.72);
       } else if (shape === 'rocket' || shape === 'pencil' || shape === 'crayon') {
-        // Sirip roket
         ctx.fillStyle = c2;
         ctx.beginPath();
         ctx.moveTo(-r * 0.42, r * 0.25); ctx.lineTo(-r * 0.78, r * 0.65); ctx.lineTo(-r * 0.2, r * 0.55);
         ctx.moveTo(r * 0.42, r * 0.25); ctx.lineTo(r * 0.78, r * 0.65); ctx.lineTo(r * 0.2, r * 0.55);
         ctx.fill(); ctx.stroke();
-        // Badan roket
         ctx.fillStyle = c1;
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.88);
@@ -2718,7 +2762,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
           ctx.arc(0, r * 0.35, r * m, Math.PI, 0);
           ctx.fill(); ctx.stroke();
         });
-        // Awan di kaki pelangi
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath(); ctx.arc(-r * 0.65, r * 0.38, r * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(r * 0.65, r * 0.38, r * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2740,7 +2783,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         roundRect(ctx, -r * 0.64, -r * 0.14, r * 1.28, r * 0.84, r * 0.14, true, true);
         drawKawaiiFace(0, r * 0.26, 0.82);
       } else {
-        // Fallback karakter bulat kawaii penuh warna + telinga/aksen lembut
         ctx.fillStyle = c2;
         ctx.beginPath(); ctx.arc(-r * 0.48, -r * 0.52, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(r * 0.48, -r * 0.52, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2843,7 +2885,7 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       reader.readAsDataURL(file);
     }
 
-    // ==================== RENDERER SAMPUL PENUH WARNA & HIDUP (STORYBOOK STYLE) ====================
+    // ==================== RENDERER SAMPUL PENUH WARNA & HIDUP ====================
     function renderCoverToCanvas(canvas) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -2852,7 +2894,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
 
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Jika ada gambar dari Gemini AI atau Upload user, gambar full-bleed lalu beri tipografi sampul hidup
       const imgSource = (state.coverMode === 'upload' && state.uploadedCoverDataUrl)
         ? state.uploadedCoverDataUrl
         : (state.coverMode === 'ai' && state.aiCoverDataUrl)
@@ -2876,7 +2917,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         return;
       }
 
-      // 2. Fallback Ilustrasi Storybook Scene Penuh (tidak kotak kuning + emoji tempelan!)
       const palettes = {
         Ceria: { skyTop: '#E3F6FF', skyBot: '#FFF9E6', hill1: '#B7E4C7', hill2: '#95D5B2', title1: '#F43F5E', title2: '#65A30D', badge: '#E11D48' },
         Pastel: { skyTop: '#F5EFFF', skyBot: '#FFF6F9', hill1: '#D8F3DC', hill2: '#CDEAC0', title1: '#9333EA', title2: '#EC4899', badge: '#7C3AED' },
@@ -2886,7 +2926,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ? { skyTop: '#FFFFFF', skyBot: '#FFFDF9', hill1: '#F1F5F9', hill2: '#E2E8F0', title1: '#2D2A4A', title2: '#475569', badge: '#2D2A4A' }
         : (palettes[state.coverStyle] || palettes.Ceria);
 
-      // Langit gradasi hangat
       const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
       skyGrad.addColorStop(0, pal.skyTop);
       skyGrad.addColorStop(1, pal.skyBot);
@@ -2894,12 +2933,10 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.fillRect(0, 0, w, h);
 
       if (state.coverMode !== 'minimal') {
-        // Awan lembut & bintang kecil di langit
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
         ctx.beginPath(); ctx.arc(70, 62, 26, 0, Math.PI * 2); ctx.arc(96, 58, 32, 0, Math.PI * 2); ctx.arc(124, 65, 22, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(w - 115, 76, 22, 0, Math.PI * 2); ctx.arc(w - 88, 72, 28, 0, Math.PI * 2); ctx.arc(w - 62, 78, 20, 0, Math.PI * 2); ctx.fill();
 
-        // Bukit bergelombang berlapis di bagian bawah
         ctx.fillStyle = pal.hill1;
         ctx.beginPath();
         ctx.moveTo(0, h * 0.58);
@@ -2915,18 +2952,14 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
         ctx.fill();
 
-        // Kelompok 5 karakter kawaii berpose hidup seperti sampul peternakan di referensi!
         const items = theme.items;
         const s = state.coverSeed || 1;
-        // Karakter belakang (tengah besar + kiri kanan)
         drawCuteCharacter(ctx, items[(0 + s) % items.length], w * 0.50, h * 0.52, 132);
         drawCuteCharacter(ctx, items[(1 + s) % items.length], w * 0.23, h * 0.60, 106);
         drawCuteCharacter(ctx, items[(2 + s) % items.length], w * 0.77, h * 0.60, 106);
-        // Karakter depan kiri & kanan
         drawCuteCharacter(ctx, items[(3 + s) % items.length], w * 0.35, h * 0.72, 98);
         drawCuteCharacter(ctx, items[(4 + s) % items.length], w * 0.65, h * 0.72, 98);
 
-        // Bunga-bunga & rumput kecil pemanis
         const flowerCols = ['#FB7185', '#FACC15', '#38BDF8', '#C084FC'];
         [[64, h * 0.74], [w - 64, h * 0.75], [w * 0.50, h * 0.78], [115, h * 0.46], [w - 110, h * 0.45]].forEach(([fx, fy], idx) => {
           ctx.fillStyle = flowerCols[idx % flowerCols.length];
@@ -2945,7 +2978,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
     }
 
     function drawRichStorybookCoverTypography(ctx, w, h, pal = { title1: '#F43F5E', title2: '#16A34A', badge: '#E11D48' }) {
-      // Judul besar ber-outline putih tebal seperti buku anak profesional
       const words = state.coverTitle.toUpperCase().split(' ');
       const mid = Math.ceil(words.length / 2);
       const line1 = words.slice(0, mid).join(' ');
@@ -2972,7 +3004,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.fillText(line2, w * 0.5, 98);
       }
 
-      // Pita usia di bawah judul
       const pillY = line2 ? 132 : 104;
       ctx.fillStyle = pal.badge;
       roundRect(ctx, w * 0.22, pillY - 14, w * 0.56, 28, 14, true, false);
@@ -2997,7 +3028,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.restore();
       }
 
-      // Kotak nama anak rapi di bawah
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.strokeStyle = '#2D2A4A';
       ctx.lineWidth = 2;
@@ -3063,20 +3093,17 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.restore();
     }
 
-    // SLIDE 1: HOOK UTAMA — Sampul Utama + 2 Lembar Halaman Mengintip di Kiri-Kanan
     function renderPromoSlide1Hook(canvas, pal, theme, exPages) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
       drawPromoBackground(ctx, w, h, pal);
 
-      // Karakter tema kawaii di 4 sudut
       drawCuteCharacter(ctx, theme.items[0], 115, 130, 125);
       drawCuteCharacter(ctx, theme.items[1], w - 115, 130, 125);
       drawCuteCharacter(ctx, theme.items[2], 110, h - 165, 115);
       drawCuteCharacter(ctx, theme.items[3], w - 110, h - 165, 115);
 
-      // Pita & Headline Hook
       ctx.fillStyle = pal.secondary;
       roundRect(ctx, 220, 46, w - 440, 62, 31, true, false);
       ctx.fillStyle = '#FFFFFF';
@@ -3091,7 +3118,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.font = '700 26px "Fredoka", sans-serif';
       ctx.fillText(`Cocok untuk usia ${state.age} & kegiatan belajar di rumah`, w / 2, 204);
 
-      // 2 Halaman Latihan mengintip miring di belakang buku utama
       const pLeft = exPages[0];
       const pRight = exPages[Math.min(1, exPages.length - 1)];
       if (pLeft) {
@@ -3121,7 +3147,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.restore();
       }
 
-      // Sampul Utama Buku di Tengah
       const bookW = 415;
       const bookH = 560;
       const bx = (w - bookW) / 2;
@@ -3145,7 +3170,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.lineWidth = 8;
       roundRect(ctx, bx, by, bookW, bookH, 24, false, true);
 
-      // Footer bar
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
       roundRect(ctx, 110, 845, w - 220, 56, 28, true, false);
       ctx.fillStyle = pal.secondary;
@@ -3157,14 +3181,12 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.fillText(`📚 Edukatif   •   🎨 Menyenangkan   •   ✨ ${exPages.length} Halaman Siap Cetak`, w / 2, 945);
     }
 
-    // SLIDE 2: DESAIN BENTO SPLIT — Kartu Worksheet Besar Miring di Kiri + 3 Kartu Manfaat di Kanan
     function renderPromoSlide2Bento(canvas, pal, theme, samplePage) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
       drawPromoBackground(ctx, w, h, pal);
 
-      // Header atas kiri-rata modern
       ctx.fillStyle = pal.pill;
       roundRect(ctx, 64, 52, 290, 44, 22, true, false);
       ctx.fillStyle = '#FFFFFF';
@@ -3180,7 +3202,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.font = '700 54px "Fredoka", sans-serif';
       ctx.fillText(`Serunya Belajar ${theme.name}`, 64, 146);
 
-      // KIRI: Kartu Worksheet miring lembut dengan bingkai tebal
       if (samplePage) {
         const pageOff = document.createElement('canvas');
         pageOff.width = 595;
@@ -3200,7 +3221,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.restore();
       }
 
-      // KANAN: 3 Kartu Bento Manfaat Bertingkat (Berbeda total dari kotak kiri-kanan simetris)
       const cards = [
         { num: '01', title: 'Ilustrasi Hidup & Ramah Anak', desc: `Karakter ${theme.name.toLowerCase()} digambar lucu agar anak langsung tertarik tanpa disuruh.`, bg: '#FEF3C7', border: '#F59E0B' },
         { num: '02', title: 'Melatih Fokus & Logika', desc: 'Soal disusun bertahap sesuai usia anak untuk melatih konsentrasi dan motorik halus.', bg: '#E0F2FE', border: '#0284C7' },
@@ -3218,7 +3238,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.lineWidth = 5;
         roundRect(ctx, cx, cy, cw, ch, 26, true, true);
 
-        // Badge nomor
         ctx.fillStyle = c.border;
         roundRect(ctx, cx + 22, cy + 22, 58, 38, 12, true, false);
         ctx.fillStyle = '#FFFFFF';
@@ -3236,7 +3255,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         wrapCanvasText(ctx, c.desc, cx + 24, cy + 92, cw - 48, 28, 'left');
       });
 
-      // Strip bawah
       ctx.fillStyle = pal.primary;
       roundRect(ctx, 64, 975, w - 128, 60, 30, true, false);
       ctx.fillStyle = '#FFFFFF';
@@ -3245,7 +3263,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.fillText(`✨ Belajar Interaktif  •  Mengurangi Screen Time  •  Usia ${state.age}`, w / 2, 1005);
     }
 
-    // SLIDE 3: DESAIN KIPAS 2 LEMBAR SOAL SEKALIGUS + 4 KEUNGGULAN ATAS-BAWAH
     function renderPromoSlide3FanPages(canvas, pal, theme, exPages) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -3254,7 +3271,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
 
       drawOutlinedBannerText(ctx, 'RAGAM AKTIVITAS SERU', w / 2, 76, 64, pal.primary, '#FFFFFF', 12);
 
-      // 2 Pil Keunggulan di Atas
       const topBadges = [
         { title: 'Anti Bosan & Variatif', sub: 'Tiap lembar punya tantangan berbeda', col: '#DB2777' },
         { title: 'Mudah Dipahami Anak', sub: 'Instruksi singkat & visual jelas', col: '#0284C7' }
@@ -3274,7 +3290,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.fillText(b.sub, bx + 230, 206);
       });
 
-      // TENGAH: 2 Halaman Worksheet berbeda berdampingan membentuk kipas
       const pageA = exPages[Math.min(1, exPages.length - 1)] || exPages[0];
       const pageB = exPages[Math.min(2, exPages.length - 1)] || exPages[0];
 
@@ -3301,7 +3316,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.restore();
       });
 
-      // Badge Tengah Mengambang
       ctx.fillStyle = pal.badge;
       ctx.strokeStyle = pal.primary;
       ctx.lineWidth = 5;
@@ -3311,7 +3325,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.textAlign = 'center';
       ctx.fillText(`${exPages.length} HALAMAN LENGKAP`, w / 2, 796);
 
-      // 2 Pil Keunggulan di Bawah
       const botBadges = [
         { title: 'Cocok Belajar di Rumah', sub: 'Quality time orang tua & anak', col: '#16A34A' },
         { title: 'Bisa untuk PAUD & TK', sub: 'Praktis untuk materi guru kelas', col: '#EA580C' }
@@ -3339,7 +3352,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.fillText('File Digital PDF • Langsung Unduh & Cetak Sendiri', w / 2, 1012);
     }
 
-    // SLIDE 4: PENUTUP / KATALOG HARGA PROMO
     function renderPromoSlide4Closing(canvas, pal, theme, exCount) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -3350,7 +3362,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       const newPrice = document.getElementById('promo-new-price')?.value.trim() || 'Rp 5.000';
       const ctaLink = document.getElementById('promo-cta-link')?.value.trim() || 'LINK PEMBELIAN ADA DI BIO';
 
-      // Banner atas
       ctx.fillStyle = pal.secondary;
       roundRect(ctx, 110, 44, w - 220, 175, 86, true, false);
 
@@ -3368,7 +3379,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.font = '700 40px "Fredoka", sans-serif';
       ctx.fillText('UNTUK SI KECIL!', w / 2, 184);
 
-      // Kolom Kiri
       ctx.textAlign = 'left';
       ctx.fillStyle = pal.primary;
       ctx.font = '700 34px "Fredoka", sans-serif';
@@ -3402,7 +3412,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.fillStyle = '#FDE047';
       ctx.fillText(`Anak Usia ${state.age} (${exCount} Hal)`, 253, 566);
 
-      // Kartu Harga
       ctx.fillStyle = '#FEF08A';
       ctx.strokeStyle = '#FACC15';
       ctx.lineWidth = 4;
@@ -3430,7 +3439,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.font = '700 54px "Fredoka", sans-serif';
       ctx.fillText(newPrice, 258, 798);
 
-      // Kolom Kanan: Sampul Buku + Karakter Kawaii
       const miniCover = document.createElement('canvas');
       miniCover.width = 420;
       miniCover.height = 594;
@@ -3451,7 +3459,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       drawCuteCharacter(ctx, theme.items[2], 535, 770, 110);
       drawCuteCharacter(ctx, theme.items[3], 965, 810, 110);
 
-      // Banner CTA bawah
       ctx.fillStyle = pal.primary;
       roundRect(ctx, 130, 916, w - 260, 74, 37, true, false);
       ctx.fillStyle = '#FFFFFF';
@@ -3530,7 +3537,7 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       showToast(toastMessage, '📋');
     }
 
-    // ==================== WORKSHEET RENDERER (HIDUP, HANGAT & HAND-DRAWN) ====================
+    // ==================== WORKSHEET RENDERER ====================
     function renderWorksheetPageToCanvas(canvas, pageObj) {
       if (pageObj.type === 'cover') {
         renderCoverToCanvas(canvas);
@@ -3546,8 +3553,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       ctx.fillRect(0, 0, w, h);
 
       drawPageBorder(ctx, w, h, state.borderStyle);
-
-      // Dekorasi lembut di sudut halaman agar tidak terasa sepi namun tetap bersih
       drawCuteCharacter(ctx, theme.items[pageObj.pageNum % theme.items.length], w - 58, 126, 48);
 
       const pad = 34;
@@ -3644,7 +3649,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.lineWidth = 2;
         roundRect(ctx, pad, topY, bodyW, 155, 16, true, true);
 
-        // Karakter utama hand-drawn
         drawCuteCharacter(ctx, content.itemA, pad + 88, topY + 78, 108);
 
         ctx.save();
@@ -3655,7 +3659,6 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.strokeText(`${content.char}  ${content.char.toLowerCase()}`, pad + 260, topY + 78);
         ctx.restore();
 
-        // Kartu kata kedua di sisi kanan
         ctx.fillStyle = '#FFF8E7';
         ctx.strokeStyle = '#EADFCB';
         roundRect(ctx, w - pad - 125, topY + 18, 110, 118, 14, true, true);
@@ -3708,343 +3711,380 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.textAlign = 'center';
         ctx.fillText(content.word, pad + 88, topY + 158);
 
-        // Gambar karakter berjajar rapi untuk dihitung
         const cols = Math.min(5, content.num);
         const startX = pad + 205;
         for (let k = 0; k < content.num; k++) {
           const cx = startX + (k % cols) * 62;
-          const cy = topY + (k < 5 ? 58 : 128);
-          drawCuteCharacter(ctx, content.itemA, cx, cy, 48);
+          const cy = topY + (content.num > 5 ? 58 : 92) + Math.floor(k / cols) * 68;
+          drawCuteCharacter(ctx, content.itemA, cx, cy, 52);
         }
 
         for (let r = 0; r < 3; r++) {
           const ry = topY + 215 + r * 112;
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(pad, ry, bodyW, 74);
-          ctx.save();
-          ctx.font = 'bold 42px "Fredoka", sans-serif';
-          ctx.strokeStyle = '#94A3B8';
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 4]);
-          ctx.textAlign = 'left';
-          ctx.strokeText(`${content.num}     ${content.num}     ${content.num}     ${content.num}     ${content.num}`, pad + 24, ry + 38);
-          ctx.restore();
+          for (let c = 0; c < 6; c++) {
+            const bx = pad + c * ((bodyW - 40) / 6 + 8);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#CBD5E1';
+            roundRect(ctx, bx, ry, 76, 86, 12, true, true);
+
+            if (c < 4) {
+              ctx.save();
+              ctx.font = 'bold 46px "Fredoka", sans-serif';
+              ctx.strokeStyle = c === 0 ? '#2D2A4A' : '#94A3B8';
+              ctx.lineWidth = 2;
+              ctx.setLineDash(c === 0 ? [] : [4, 4]);
+              ctx.textAlign = 'center';
+              ctx.strokeText(String(content.num), bx + 38, ry + 45);
+              ctx.restore();
+            }
+          }
         }
       } else if (content.kind === 'counting') {
-        const rowH = Math.floor(bodyH / content.rows.length) - 12;
         content.rows.forEach((row, idx) => {
-          const ry = topY + idx * (rowH + 12);
+          const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
+          ctx.strokeStyle = '#EADFCB';
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
 
           ctx.fillStyle = '#6B6887';
           ctx.font = 'bold 12px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}. ${row.name}`, pad + 18, ry + 20);
+          ctx.fillText(`${idx + 1}. ${row.name}`, pad + 16, ry + 20);
 
           const maxPerRow = 5;
           for (let k = 0; k < row.count; k++) {
-            const ix = pad + 56 + (k % maxPerRow) * 74;
-            const iy = row.count > 5 ? (ry + 50 + Math.floor(k / maxPerRow) * 44) : (ry + rowH * 0.58);
-            const sz = row.count > 5 ? 38 : 48;
-            drawCuteCharacter(ctx, row.item, ix, iy, sz);
+            const colIdx = k % maxPerRow;
+            const rowIdx = Math.floor(k / maxPerRow);
+            const yPos = row.count > maxPerRow ? (ry + 52 + rowIdx * 44) : (ry + 72);
+            const sz = row.count > maxPerRow ? 40 : 54;
+            drawCuteCharacter(ctx, row.item, pad + 46 + colIdx * 66, yPos, sz);
           }
 
-          ctx.fillStyle = '#FFFDF9';
-          ctx.strokeStyle = '#7B61FF';
+          ctx.fillStyle = '#FFF8E7';
+          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2.5;
-          roundRect(ctx, w - pad - 96, ry + (rowH - 68) / 2, 74, 68, 14, true, true);
+          roundRect(ctx, w - pad - 96, ry + 24, 76, 76, 14, true, true);
         });
       } else if (content.kind === 'math') {
-        const rowH = Math.floor(bodyH / content.probs.length) - 12;
         content.probs.forEach((p, idx) => {
-          const ry = topY + idx * (rowH + 12);
+          const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
-
-          drawCuteCharacter(ctx, p.item, pad + 56, ry + rowH / 2, 54);
+          ctx.strokeStyle = '#EADFCB';
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
 
           ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 28px "Fredoka", sans-serif';
+          ctx.font = 'bold 34px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}.  ${p.a}  ${content.op}  ${p.b}  =`, pad + 108, ry + rowH / 2);
+          ctx.fillText(`${idx + 1}.   ${p.a}   ${content.op}   ${p.b}   =`, pad + 22, ry + 48);
 
-          if (content.showVisual && p.a <= 5 && p.b <= 5) {
-            for (let k = 0; k < p.a; k++) drawCuteCharacter(ctx, p.item, pad + 115 + k * 24, ry + rowH - 22, 20);
+          const visCountA = Math.min(4, p.a);
+          const visCountB = Math.min(4, p.b);
+          for (let i = 0; i < visCountA; i++) {
+            drawCuteCharacter(ctx, p.item, pad + 78 + i * 26, ry + 96, 24);
+          }
+          ctx.font = 'bold 14px "Fredoka", sans-serif';
+          ctx.fillStyle = '#6B6887';
+          ctx.fillText(content.op, pad + 78 + visCountA * 26 + 4, ry + 96);
+          for (let j = 0; j < visCountB; j++) {
+            drawCuteCharacter(ctx, p.item, pad + 78 + visCountA * 26 + 26 + j * 26, ry + 96, 24);
           }
 
-          ctx.strokeStyle = '#FF6B6B';
+          ctx.fillStyle = '#FFF8E7';
+          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2.5;
-          roundRect(ctx, w - pad - 98, ry + (rowH - 64) / 2, 76, 64, 14, false, true);
+          roundRect(ctx, w - pad - 108, ry + 24, 86, 76, 14, true, true);
         });
       } else if (content.kind === 'matching') {
-        const rowH = Math.floor(bodyH / 4) - 12;
-        content.left.forEach((item, idx) => {
-          const ry = topY + idx * (rowH + 12);
+        content.left.forEach((it, idx) => {
+          const ry = topY + 14 + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, 175, rowH, 16, true, true);
-          drawCuteCharacter(ctx, item, pad + 88, ry + rowH / 2, 64);
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, pad, ry, 150, 114, 16, true, true);
+          drawCuteCharacter(ctx, it, pad + 75, ry + 57, 78);
 
-          ctx.fillStyle = '#7B61FF';
-          ctx.beginPath(); ctx.arc(pad + 194, ry + rowH / 2, 7, 0, Math.PI * 2); ctx.fill();
-
-          const rItem = content.right[idx];
-          ctx.fillStyle = '#FF6B6B';
-          ctx.beginPath(); ctx.arc(w - pad - 194, ry + rowH / 2, 7, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          roundRect(ctx, w - pad - 175, ry, 175, rowH, 16, true, true);
           ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 17px "Fredoka", sans-serif';
+          ctx.beginPath();
+          ctx.arc(pad + 172, ry + 57, 7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        content.right.forEach((it, idx) => {
+          const ry = topY + 14 + idx * 145;
+          ctx.fillStyle = '#2D2A4A';
+          ctx.beginPath();
+          ctx.arc(w - pad - 196, ry + 57, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#7B61FF';
+          ctx.lineWidth = 2;
+          roundRect(ctx, w - pad - 176, ry + 14, 176, 86, 14, true, true);
+
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 18px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(getItemWord(rItem, content.lang), w - pad - 88, ry + rowH / 2);
+          ctx.fillText(getItemWord(it, content.lang), w - pad - 88, ry + 57);
         });
       } else if (content.kind === 'coloring') {
-        // Bingkai kanvas mewarnai dengan sudut dekoratif
         ctx.fillStyle = '#FFFFFF';
         ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 2.5;
-        roundRect(ctx, pad, topY, bodyW, bodyH - 96, 22, true, true);
+        roundRect(ctx, pad + 12, topY + 8, bodyW - 24, bodyH - 125, 22, true, true);
 
-        // Garis bukit/lantai tipis untuk diwarnai anak
-        ctx.strokeStyle = '#94A3B8';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(pad + 24, topY + bodyH - 165);
-        ctx.quadraticCurveTo(w / 2, topY + bodyH - 195, w - pad - 24, topY + bodyH - 165);
-        ctx.stroke();
+        drawCuteCharacter(ctx, content.itemA, w / 2, topY + 215, 240, true);
 
-        // Karakter utama besar mode outline hitam-putih siap diwarnai
-        drawCuteCharacter(ctx, content.itemA, w / 2 - 45, topY + (bodyH - 125) / 2, 235, true);
-        // Karakter pendamping kecil di kanan bawah
-        drawCuteCharacter(ctx, content.itemB || content.itemA, w - pad - 115, topY + bodyH - 195, 110, true);
+        if (content.itemB) {
+          drawCuteCharacter(ctx, content.itemB, pad + 72, topY + 68, 56, true);
+          drawCuteCharacter(ctx, content.itemB, w - pad - 72, topY + 68, 56, true);
+        }
 
-        // Kata tebalkan di bawah
         ctx.save();
-        ctx.font = 'bold 46px "Fredoka", sans-serif';
+        ctx.font = 'bold 48px "Fredoka", sans-serif';
         ctx.strokeStyle = '#6B6887';
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 5]);
         ctx.textAlign = 'center';
-        ctx.strokeText(content.word.toUpperCase(), w / 2, topY + bodyH - 42);
+        ctx.strokeText(content.word.toUpperCase(), w / 2, h - 108);
         ctx.restore();
       } else if (content.kind === 'maze') {
-        const boxSize = Math.min(bodyW - 40, bodyH - 90);
-        const startX = (w - boxSize) / 2;
-        const startY = topY + 42;
+        const boxSize = Math.min(bodyW - 20, bodyH - 95);
+        const mx = (w - boxSize) / 2;
+        const my = topY + 45;
 
-        // Karakter Start & Finish
-        drawCuteCharacter(ctx, content.startItem, startX + 32, startY - 24, 46);
-        ctx.fillStyle = '#16A34A';
-        ctx.font = 'bold 13px "Fredoka", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('MULAI', startX + 64, startY - 22);
-
+        ctx.fillStyle = '#FFFFFF';
         ctx.strokeStyle = '#2D2A4A';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(startX, startY, boxSize, boxSize);
-
-        ctx.fillStyle = '#FFFDF9';
-        ctx.fillRect(startX + 12, startY - 4, 46, 8);
-        ctx.fillRect(startX + boxSize - 58, startY + boxSize - 4, 46, 8);
-
-        const step = boxSize / 5;
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(startX, startY + step); ctx.lineTo(startX + step * 3.5, startY + step);
-        ctx.moveTo(startX + step * 1.5, startY + step * 2); ctx.lineTo(startX + boxSize, startY + step * 2);
-        ctx.moveTo(startX, startY + step * 3); ctx.lineTo(startX + step * 3, startY + step * 3);
-        ctx.moveTo(startX + step * 2, startY + step * 4); ctx.lineTo(startX + boxSize, startY + step * 4);
-        ctx.stroke();
+        roundRect(ctx, mx, my, boxSize, boxSize, 16, true, true);
 
-        ctx.fillStyle = '#E11D48';
-        ctx.font = 'bold 13px "Fredoka", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('TUJUAN', startX + boxSize - 64, startY + boxSize + 24);
-        drawCuteCharacter(ctx, content.endItem, startX + boxSize - 32, startY + boxSize + 24, 46);
+        const grid = 6;
+        const cell = boxSize / grid;
+        ctx.strokeStyle = '#2D2A4A';
+        ctx.lineWidth = 2.5;
+
+        for (let r = 0; r < grid; r++) {
+          for (let c = 0; c < grid; c++) {
+            const hash = (content.seed + r * 7 + c * 13) % 4;
+            const cx = mx + c * cell;
+            const cy = my + r * cell;
+            if (hash === 0 && c < grid - 1) {
+              ctx.beginPath(); ctx.moveTo(cx + cell, cy); ctx.lineTo(cx + cell, cy + cell); ctx.stroke();
+            } else if (hash === 1 && r < grid - 1) {
+              ctx.beginPath(); ctx.moveTo(cx, cy + cell); ctx.lineTo(cx + cell, cy + cell); ctx.stroke();
+            }
+          }
+        }
+
+        drawCuteCharacter(ctx, content.startItem, mx + cell * 0.5, my - 24, 42);
+        drawCuteCharacter(ctx, content.endItem, mx + boxSize - cell * 0.5, my + boxSize + 24, 42);
       } else if (content.kind === 'money') {
-        const rowH = Math.floor(bodyH / content.coins.length) - 16;
         content.coins.forEach((c, idx) => {
-          const ry = topY + idx * (rowH + 16);
+          const ry = topY + idx * 185;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
 
-          drawCuteCharacter(ctx, c.item, pad + 54, ry + rowH / 2, 52);
-
-          ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 19px "Fredoka", sans-serif';
+          drawCuteCharacter(ctx, c.item, pad + 42, ry + 34, 34);
+          ctx.fillStyle = '#15803D';
+          ctx.font = 'bold 21px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}.  ${c.label}  =  Rp ___________`, pad + 98, ry + rowH / 2);
+          ctx.fillText(c.label, pad + 72, ry + 36);
+
+          const parts = c.label.split(' + ');
+          parts.forEach((pText, pIdx) => {
+            ctx.fillStyle = '#DCFCE7';
+            ctx.strokeStyle = '#16A34A';
+            ctx.lineWidth = 2;
+            roundRect(ctx, pad + 24 + pIdx * 124, ry + 76, 112, 54, 10, true, true);
+            ctx.fillStyle = '#166534';
+            ctx.font = 'bold 14px "Fredoka", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(pText, pad + 80 + pIdx * 124, ry + 103);
+          });
+
+          ctx.fillStyle = '#FFF8E7';
+          ctx.strokeStyle = '#2D2A4A';
+          ctx.lineWidth = 2;
+          roundRect(ctx, w - pad - 128, ry + 42, 108, 72, 12, true, true);
+          ctx.fillStyle = '#6B6887';
+          ctx.font = 'bold 11px "Fredoka", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Rp .........', w - pad - 74, ry + 78);
         });
       } else if (content.kind === 'clock') {
-        const cellW = (bodyW - 20) / 2;
-        const cellH = (bodyH - 20) / 2;
-        content.clocks.forEach((clk, idx) => {
-          const cx = pad + (idx % 2) * (cellW + 20);
-          const cy = topY + Math.floor(idx / 2) * (cellH + 20);
+        content.clocks.forEach((ck, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const bx = pad + col * (bodyW / 2 + 8);
+          const by = topY + row * 285;
+          const bw = bodyW / 2 - 8;
+
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, cx, cy, cellW, cellH, 18, true, true);
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, bx, by, bw, 260, 16, true, true);
 
-          const midX = cx + cellW / 2;
-          const midY = cy + cellH * 0.43;
-          const r = 68;
+          const cx = bx + bw / 2;
+          const cy = by + 105;
+          const r = 74;
 
-          ctx.strokeStyle = '#2D2A4A';
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFDF9';
+          ctx.fill();
           ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(midX, midY, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#2D2A4A';
+          ctx.stroke();
 
-          ctx.font = 'bold 12px "Fredoka", sans-serif';
-          ctx.fillStyle = '#2D2A4A';
-          ctx.textAlign = 'center';
           for (let n = 1; n <= 12; n++) {
-            const ang = (n * 30 - 90) * (Math.PI / 180);
-            ctx.fillText(String(n), midX + Math.cos(ang) * (r - 14), midY + Math.sin(ang) * (r - 14));
+            const ang = (n * Math.PI) / 6 - Math.PI / 2;
+            ctx.fillStyle = '#2D2A4A';
+            ctx.font = 'bold 12px "Fredoka", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(n), cx + Math.cos(ang) * (r - 15), cy + Math.sin(ang) * (r - 15));
           }
 
-          const mAng = (clk.m * 6 - 90) * (Math.PI / 180);
-          const hAng = ((clk.h % 12) * 30 + clk.m * 0.5 - 90) * (Math.PI / 180);
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(midX, midY); ctx.lineTo(midX + Math.cos(hAng) * 36, midY + Math.sin(hAng) * 36); ctx.stroke();
+          const hAng = ((ck.h % 12) + ck.m / 60) * (Math.PI / 6) - Math.PI / 2;
           ctx.strokeStyle = '#FF6B6B';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(midX, midY); ctx.lineTo(midX + Math.cos(mAng) * 50, midY + Math.sin(mAng) * 50); ctx.stroke();
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hAng) * 38, cy + Math.sin(hAng) * 38); ctx.stroke();
 
-          ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 15px "Fredoka", sans-serif';
-          ctx.fillText('Pukul  ____ : ____', midX, cy + cellH - 28);
+          const mAng = (ck.m / 60) * Math.PI * 2 - Math.PI / 2;
+          ctx.strokeStyle = '#7B61FF';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mAng) * 56, cy + Math.sin(mAng) * 56); ctx.stroke();
+
+          ctx.fillStyle = '#FFF8E7';
+          ctx.strokeStyle = '#2D2A4A';
+          ctx.lineWidth = 2;
+          roundRect(ctx, cx - 56, by + 202, 112, 38, 10, true, true);
+          ctx.fillStyle = '#6B6887';
+          ctx.font = 'bold 14px "Fredoka", sans-serif';
+          ctx.fillText('____ : ____', cx, by + 221);
         });
       } else if (content.kind === 'pattern') {
-        const rowH = Math.floor(bodyH / content.rows.length) - 16;
-        content.rows.forEach((row, idx) => {
-          const ry = topY + idx * (rowH + 16);
+        content.rows.forEach((r, idx) => {
+          const ry = topY + idx * 185;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
 
-          row.seq.forEach((it, sIdx) => {
-            drawCuteCharacter(ctx, it, pad + 62 + sIdx * 82, ry + rowH / 2, 54);
+          r.seq.forEach((it, sIdx) => {
+            const sx = pad + 20 + sIdx * 96;
+            ctx.fillStyle = '#FFF8E7';
+            ctx.strokeStyle = '#CBD5E1';
+            roundRect(ctx, sx, ry + 34, 82, 86, 12, true, true);
+            drawCuteCharacter(ctx, it, sx + 41, ry + 77, 56);
           });
 
-          ctx.strokeStyle = '#7B61FF';
+          const qx = pad + 20 + 4 * 96;
+          ctx.fillStyle = '#FEF3C7';
+          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2.5;
-          ctx.setLineDash([5, 4]);
-          roundRect(ctx, w - pad - 102, ry + (rowH - 72) / 2, 76, 72, 14, false, true);
-          ctx.setLineDash([]);
-          ctx.fillStyle = '#7B61FF';
-          ctx.font = 'bold 28px "Fredoka", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('?', w - pad - 64, ry + rowH / 2);
-        });
-      } else if (content.kind === 'oddone') {
-        const rowH = Math.floor(bodyH / content.rows.length) - 16;
-        content.rows.forEach((row, idx) => {
-          const ry = topY + idx * (rowH + 16);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
-
-          row.items.forEach((it, sIdx) => {
-            const cx = pad + 82 + sIdx * 116;
-            const cy = ry + rowH / 2;
-            ctx.strokeStyle = '#E2E8F0';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.stroke();
-            drawCuteCharacter(ctx, it, cx, cy, 58);
-          });
-        });
-      } else if (content.kind === 'compare') {
-        const rowH = Math.floor(bodyH / content.rows.length) - 12;
-        content.rows.forEach((row, idx) => {
-          const ry = topY + idx * (rowH + 12);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
-
-          drawCuteCharacter(ctx, row.item, pad + 56, ry + rowH / 2, 50);
-
+          roundRect(ctx, qx, ry + 34, 82, 86, 12, true, true);
           ctx.fillStyle = '#2D2A4A';
           ctx.font = 'bold 34px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(String(row.a), pad + 165, ry + rowH / 2);
+          ctx.fillText('?', qx + 41, ry + 77);
+        });
+      } else if (content.kind === 'oddone') {
+        content.rows.forEach((r, idx) => {
+          const ry = topY + idx * 185;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
 
-          ctx.strokeStyle = '#7B61FF';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(pad + 265, ry + rowH / 2, 28, 0, Math.PI * 2); ctx.stroke();
+          r.items.forEach((it, iIdx) => {
+            const ix = pad + 28 + iIdx * 118;
+            ctx.fillStyle = '#FFFDF9';
+            ctx.strokeStyle = '#CBD5E1';
+            roundRect(ctx, ix, ry + 26, 102, 102, 16, true, true);
+            drawCuteCharacter(ctx, it, ix + 51, ry + 77, 68);
+          });
+        });
+      } else if (content.kind === 'compare') {
+        content.rows.forEach((r, idx) => {
+          const ry = topY + idx * 145;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
+
+          drawCuteCharacter(ctx, r.item, pad + 38, ry + 62, 38);
 
           ctx.fillStyle = '#2D2A4A';
-          ctx.fillText(String(row.b), pad + 365, ry + rowH / 2);
+          ctx.font = 'bold 42px "Fredoka", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(r.a), pad + 135, ry + 62);
+          ctx.fillText(String(r.b), w - pad - 110, ry + 62);
+
+          ctx.beginPath();
+          ctx.arc(w / 2 + 12, ry + 62, 34, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFF8E7';
+          ctx.fill();
+          ctx.strokeStyle = '#2D2A4A';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
         });
       } else if (content.kind === 'fraction') {
-        const cellW = (bodyW - 20) / 2;
-        const cellH = (bodyH - 20) / 2;
         content.fracs.forEach((f, idx) => {
-          const cx = pad + (idx % 2) * (cellW + 20);
-          const cy = topY + Math.floor(idx / 2) * (cellH + 20);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, cx, cy, cellW, cellH, 18, true, true);
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const bx = pad + col * (bodyW / 2 + 8);
+          const by = topY + row * 285;
+          const bw = bodyW / 2 - 8;
 
-          const midX = cx + cellW * 0.42;
-          const midY = cy + cellH * 0.48;
-          const r = 56;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, bx, by, bw, 260, 16, true, true);
+
+          drawCuteCharacter(ctx, f.item, bx + 36, by + 36, 36);
+
+          const cx = bx + bw / 2;
+          const cy = by + 100;
+          const r = 68;
           for (let s = 0; s < f.den; s++) {
             const a1 = (s / f.den) * Math.PI * 2 - Math.PI / 2;
             const a2 = ((s + 1) / f.den) * Math.PI * 2 - Math.PI / 2;
             ctx.beginPath();
-            ctx.moveTo(midX, midY);
-            ctx.arc(midX, midY, r, a1, a2);
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, a1, a2);
             ctx.closePath();
-            ctx.fillStyle = s < f.num ? '#FFD23F' : '#FFFFFF';
+            ctx.fillStyle = s < f.num ? '#7B61FF' : '#FFFDF9';
             ctx.fill();
             ctx.strokeStyle = '#2D2A4A';
             ctx.lineWidth = 2.5;
             ctx.stroke();
           }
 
-          const fx = cx + cellW * 0.78;
+          ctx.fillStyle = '#FFF8E7';
           ctx.strokeStyle = '#2D2A4A';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(fx - 20, midY - 40, 40, 32);
-          ctx.beginPath(); ctx.moveTo(fx - 26, midY); ctx.lineTo(fx + 26, midY); ctx.stroke();
-          ctx.strokeRect(fx - 20, midY + 8, 40, 32);
+          ctx.lineWidth = 2;
+          roundRect(ctx, cx - 34, by + 188, 68, 56, 10, true, true);
+          ctx.beginPath();
+          ctx.moveTo(cx - 20, by + 216); ctx.lineTo(cx + 20, by + 216);
+          ctx.stroke();
         });
       } else {
-        const rowH = Math.floor(bodyH / content.vocabList.length) - 12;
         content.vocabList.forEach((v, idx) => {
-          const ry = topY + idx * (rowH + 12);
+          const ry = topY + idx * 145;
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.8;
-          roundRect(ctx, pad, ry, bodyW, rowH, 16, true, true);
+          ctx.strokeStyle = '#EADFCB';
+          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
 
-          drawCuteCharacter(ctx, v, pad + 62, ry + rowH / 2, 58);
+          drawCuteCharacter(ctx, v, pad + 60, ry + 62, 68);
 
           ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 18px "Fredoka", sans-serif';
+          ctx.font = 'bold 20px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}. ${v.id}  •  ${v.en}  •  ${v.zh}`, pad + 114, ry + rowH * 0.36);
+          const mainLabel = content.actId === 'mandarin' ? v.zh : content.actId === 'english' ? v.en : getItemWord(v, content.lang);
+          ctx.fillText(mainLabel, pad + 118, ry + 44);
 
           ctx.strokeStyle = '#94A3B8';
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
-          ctx.moveTo(pad + 114, ry + rowH * 0.74);
-          ctx.lineTo(w - pad - 24, ry + rowH * 0.74);
+          ctx.moveTo(pad + 118, ry + 92);
+          ctx.lineTo(w - pad - 24, ry + 92);
           ctx.stroke();
           ctx.setLineDash([]);
         });
@@ -4052,81 +4092,92 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
     }
 
     function renderAnswerKeyBody(ctx, w, h, pad, pageObj) {
-      const topY = pad + 100;
+      const topY = pad + 105;
       const bodyW = w - pad * 2;
-      const cardH = 148;
+
+      ctx.fillStyle = '#DDF9EC';
+      ctx.strokeStyle = '#2BB673';
+      ctx.lineWidth = 2;
+      roundRect(ctx, pad, topY, bodyW, 38, 10, true, true);
+      ctx.fillStyle = '#15803D';
+      ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Panduan jawaban untuk orang tua & guru:', pad + 14, topY + 19);
 
       pageObj.items.forEach((item, idx) => {
-        const cy = topY + idx * (cardH + 14);
+        const ry = topY + 56 + idx * 145;
         ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#3DDC97';
+        ctx.strokeStyle = '#CBD5E1';
         ctx.lineWidth = 2;
-        roundRect(ctx, pad, cy, bodyW, cardH, 14, true, true);
+        roundRect(ctx, pad, ry, bodyW, 126, 14, true, true);
 
-        ctx.fillStyle = '#3DDC97';
-        roundRect(ctx, pad + 14, cy + 14, 155, 26, 8, true, false);
-        ctx.fillStyle = '#2D2A4A';
+        ctx.fillStyle = '#7B61FF';
+        roundRect(ctx, pad + 14, ry + 14, 96, 26, 8, true, false);
+        ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 12px "Fredoka", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`Halaman ${item.pageNum} • ${item.title}`, pad + 22, cy + 27);
+        ctx.textAlign = 'center';
+        ctx.fillText(`Halaman ${item.pageNum}`, pad + 62, ry + 27);
 
         ctx.fillStyle = '#2D2A4A';
-        ctx.font = 'bold 14px "Fredoka", sans-serif';
-        wrapCanvasText(ctx, item.answer, pad + 16, cy + 62, bodyW - 32, 22, 'left');
+        ctx.font = 'bold 15px "Fredoka", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.title, pad + 122, ry + 27);
+
+        ctx.fillStyle = '#1E293B';
+        ctx.font = 'bold 15px "Fredoka", sans-serif';
+        wrapCanvasText(ctx, item.answer, pad + 18, ry + 68, bodyW - 36, 22, 'left');
       });
     }
 
-    // ==================== PRATINJAU SEMUA HALAMAN ====================
-    let currentPageFilter = 'all';
-
-    function filterBookPages(filterType) {
-      currentPageFilter = filterType;
-      renderBookPagesGrid(filterType);
-    }
-
-    function renderBookPagesGrid(filterType) {
+    // ==================== RENDERER GRID HALAMAN & ZOOM ====================
+    function renderBookPagesGrid(filter) {
       document.querySelectorAll('.page-filter-btn').forEach(btn => {
-        const active = btn.dataset.pfilter === filterType;
+        const active = btn.dataset.pfilter === filter;
         btn.className = active
-          ? 'page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink text-white transition'
-          : 'page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-ink transition';
+          ? 'page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink text-white'
+          : 'page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-ink';
       });
 
       const grid = document.getElementById('book-pages-grid');
-      const filtered = state.generatedPages.map((p, realIdx) => ({ ...p, realIdx })).filter(p => {
-        if (filterType === 'all') return true;
-        return p.type === filterType;
+      const filtered = state.generatedPages.map((pg, idx) => ({ pg, idx })).filter(({ pg }) => {
+        if (filter === 'all') return true;
+        return pg.type === filter;
       });
 
-      grid.innerHTML = filtered.map(p => {
-        const badgeLabel = p.type === 'cover' ? 'Sampul' : p.type === 'answer' ? `Kunci #${p.pageNum}` : `Hal ${p.pageNum}`;
-        const badgeBg = p.type === 'cover' ? 'bg-sun' : p.type === 'answer' ? 'bg-mint' : 'bg-white';
+      grid.innerHTML = filtered.map(({ pg, idx }) => {
+        const badgeLabel = pg.type === 'cover' ? 'Sampul' : pg.type === 'answer' ? `Kunci • Hal ${pg.pageNum}` : `Hal ${pg.pageNum}`;
+        const badgeBg = pg.type === 'cover' ? 'bg-sun' : pg.type === 'answer' ? 'bg-mint' : 'bg-white';
         return `
-          <div onclick="openZoomModal(${p.realIdx})" class="group cursor-pointer bg-cream rounded-2xl p-2.5 border-2 border-line hover:border-ink transition flex flex-col">
-            <div class="relative rounded-xl overflow-hidden border border-line bg-white aspect-[210/297]">
-              <canvas id="thumb-canvas-${p.realIdx}" width="298" height="421" class="w-full h-full block"></canvas>
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md ${badgeBg} border border-ink text-[10px] font-bold">${badgeLabel}</span>
+          <button type="button" onclick="openZoomModal(${idx})"
+            class="group text-left bg-cream rounded-2xl p-2.5 border-[3px] border-line hover:border-ink transition flex flex-col gap-2">
+            <div class="relative w-full aspect-[420/594] bg-white rounded-xl overflow-hidden border-2 border-ink/20">
+              <canvas id="thumb-canvas-${idx}" width="420" height="594" class="w-full h-full object-cover"></canvas>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg ${badgeBg} border border-ink text-[10px] font-bold">${badgeLabel}</span>
             </div>
-            <div class="mt-2 px-0.5">
-              <div class="text-xs font-bold truncate">${p.title}</div>
+            <div class="px-1">
+              <div class="text-xs font-bold truncate group-hover:text-grape">${pg.title}</div>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
 
       requestAnimationFrame(() => {
-        filtered.forEach(p => {
-          const c = document.getElementById(`thumb-canvas-${p.realIdx}`);
-          if (c) renderWorksheetPageToCanvas(c, p);
+        filtered.forEach(({ pg, idx }) => {
+          const c = document.getElementById(`thumb-canvas-${idx}`);
+          if (c) renderWorksheetPageToCanvas(c, pg);
         });
       });
     }
 
-    // ==================== ZOOM MODAL ====================
+    function filterBookPages(filter) {
+      renderBookPagesGrid(filter);
+    }
+
     function openZoomModal(pageIndex) {
       state.currentZoomIndex = pageIndex;
       document.getElementById('modal-page-zoom').classList.remove('hidden');
-      renderZoomedPage();
+      renderZoomCanvas();
     }
 
     function closeZoomModal() {
@@ -4134,216 +4185,182 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
     }
 
     function navigateZoomPage(delta) {
-      const total = state.generatedPages.length;
-      state.currentZoomIndex = (state.currentZoomIndex + delta + total) % total;
-      renderZoomedPage();
+      const next = state.currentZoomIndex + delta;
+      if (next < 0 || next >= state.generatedPages.length) return;
+      state.currentZoomIndex = next;
+      renderZoomCanvas();
     }
 
-    function renderZoomedPage() {
-      const pageObj = state.generatedPages[state.currentZoomIndex];
-      if (!pageObj) return;
-      const badge = pageObj.type === 'cover' ? 'Sampul Buku' : pageObj.type === 'answer' ? `Kunci Jawaban • Hal ${pageObj.pageNum}` : `Halaman ${pageObj.pageNum}`;
-      document.getElementById('zoom-page-badge').textContent = badge;
-      document.getElementById('zoom-page-title').textContent = pageObj.title;
+    function renderZoomCanvas() {
+      const pg = state.generatedPages[state.currentZoomIndex];
+      if (!pg) return;
+      document.getElementById('zoom-page-badge').textContent = pg.type === 'cover' ? 'Sampul Depan' : `Halaman ${pg.pageNum}`;
+      document.getElementById('zoom-page-title').textContent = pg.title;
       document.getElementById('zoom-page-counter').textContent = `${state.currentZoomIndex + 1} / ${state.generatedPages.length}`;
-
-      const canvas = document.getElementById('zoom-page-canvas');
-      renderWorksheetPageToCanvas(canvas, pageObj);
+      renderWorksheetPageToCanvas(document.getElementById('zoom-page-canvas'), pg);
     }
 
-    // ==================== EKSPOR PDF LENGKAP ====================
+    // ==================== EKSPOR PDF MULTI-HALAMAN (jsPDF) ====================
     async function downloadFullPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast('Pustaka PDF masih dimuat, coba sesaat lagi...', '⏳');
+        showToast('Library PDF belum siap, muat ulang halaman ya!', '⚠️');
         return;
       }
 
       const btn = document.getElementById('download-pdf-btn');
-      const progressBox = document.getElementById('pdf-export-progress');
-      const progressText = document.getElementById('pdf-export-text');
-      const progressPct = document.getElementById('pdf-export-pct');
+      const progBox = document.getElementById('pdf-export-progress');
+      const progText = document.getElementById('pdf-export-text');
+      const progPct = document.getElementById('pdf-export-pct');
 
       btn.disabled = true;
-      progressBox.classList.remove('hidden');
+      progBox.classList.remove('hidden');
 
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = 1190;
-      offCanvas.height = 1684;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      const offscreen = document.createElement('canvas');
+      offscreen.width = 794;
+      offscreen.height = 1123;
 
       const total = state.generatedPages.length;
-
       for (let i = 0; i < total; i++) {
         const pct = Math.round(((i + 1) / total) * 100);
-        progressText.textContent = `Merender halaman ${i + 1} dari ${total}...`;
-        progressPct.textContent = `${pct}%`;
+        progText.textContent = `Merender halaman ${i + 1} dari ${total}...`;
+        progPct.textContent = `${pct}%`;
 
-        renderWorksheetPageToCanvas(offCanvas, state.generatedPages[i]);
-        const imgData = offCanvas.toDataURL('image/jpeg', 0.90);
+        renderWorksheetPageToCanvas(offscreen, state.generatedPages[i]);
+        const imgData = offscreen.toDataURL('image/jpeg', 0.92);
 
-        if (i > 0) doc.addPage();
-        doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+        if (i > 0) pdf.addPage('a4', 'portrait');
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
 
         await new Promise(r => setTimeout(r, 12));
       }
 
-      const safeFilename = state.coverTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'buku_worksheet_anak';
-      doc.save(`${safeFilename}_${total}_halaman.pdf`);
+      const safeFilename = (state.coverTitle || 'worksheet_anak').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      pdf.save(`${safeFilename}_${total}_halaman.pdf`);
 
       btn.disabled = false;
-      progressBox.classList.add('hidden');
+      progBox.classList.add('hidden');
       showToast(`PDF ${total} halaman berhasil diunduh!`, '🎉');
     }
 
-    // ==================== PAKET SAYA / RIWAYAT (LENGKAP DENGAN THUMBNAIL) ====================
-    function loadHistoryFromStorage() {
-      try {
-        const raw = localStorage.getItem('lembarkecil_history_v2');
-        if (raw) state.savedHistory = JSON.parse(raw);
-      } catch (e) { state.savedHistory = []; }
-      updateHistoryBadge();
-    }
-
-    function updateHistoryBadge() {
-      const badge = document.getElementById('history-count-badge');
-      if (badge) badge.textContent = state.savedHistory.length;
-    }
-
+    // ==================== RIWAYAT / PAKET SAYA ====================
     function savePackageToHistory() {
-      const thumbCanvas = document.createElement('canvas');
-      thumbCanvas.width = 210;
-      thumbCanvas.height = 297;
-      renderCoverToCanvas(thumbCanvas);
-      let thumbData = '';
-      try { thumbData = thumbCanvas.toDataURL('image/jpeg', 0.72); } catch (e) {}
-
-      const entry = {
+      const snapshot = {
         id: Date.now(),
-        title: state.coverTitle,
-        themeId: state.themeId,
-        themeName: getThemeObj().name,
-        themeEmoji: getThemeObj().emoji,
+        createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         age: state.age,
         ageLevel: state.ageLevel,
+        themeId: state.themeId,
         language: state.language,
         pageColor: state.pageColor,
         pageColorName: state.pageColorName,
         borderStyle: state.borderStyle,
+        coverTitle: state.coverTitle,
         publisherName: state.publisherName,
+        coverMode: state.coverMode,
         coverStyle: state.coverStyle,
         coverRibbon: state.coverRibbon,
         includeAnswers: state.includeAnswers,
-        activitiesSnapshot: ACTIVITIES.map(a => ({ id: a.id, count: a.count })),
-        pagesSnapshot: state.generatedPages,
-        thumbData: thumbData,
-        totalPages: state.generatedPages.length,
-        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        activities: ACTIVITIES.map(a => ({ id: a.id, count: a.count })),
+        totalPages: state.generatedPages.length
       };
 
-      state.savedHistory.unshift(entry);
-      if (state.savedHistory.length > 10) state.savedHistory.pop();
-      try {
-        localStorage.setItem('lembarkecil_history_v2', JSON.stringify(state.savedHistory));
-      } catch (e) {
-        const slim = state.savedHistory.map(item => ({ ...item, pagesSnapshot: null }));
-        try { localStorage.setItem('lembarkecil_history_v2', JSON.stringify(slim)); } catch (_) {}
-      }
-      updateHistoryBadge();
-    }
-
-    function openHistoryModal() {
-      const list = document.getElementById('history-list-container');
-      if (state.savedHistory.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-muted text-sm">Belum ada paket yang dibuat. Yuk buat satu dulu!</div>`;
-      } else {
-        list.innerHTML = state.savedHistory.map((item, idx) => `
-          <div class="p-3 rounded-2xl bg-cream border-2 border-line hover:border-ink transition flex items-center justify-between gap-3">
-            <div onclick="reopenHistoryPackage(${idx})" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
-              ${item.thumbData
-                ? `<img src="${item.thumbData}" alt="Sampul" class="w-12 h-16 object-cover rounded-xl border-2 border-ink shrink-0 bg-white" />`
-                : `<div class="w-12 h-16 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-2xl shrink-0">${item.themeEmoji}</div>`}
-              <div class="min-w-0">
-                <div class="font-bold text-sm truncate text-ink">${item.title}</div>
-                <div class="text-xs text-muted mt-0.5">${item.themeName} • Usia ${item.age} • ${item.totalPages} hal</div>
-                <div class="text-[11px] text-muted/80 mt-0.5">Dibuat: ${item.date}</div>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1.5 shrink-0">
-              <button type="button" onclick="reopenHistoryPackage(${idx})" class="btn-pop bg-sun px-3 py-1.5 text-xs">Buka</button>
-              <button type="button" onclick="deleteHistoryPackage(${idx})" class="text-[11px] font-bold text-muted hover:text-tomato">Hapus</button>
-            </div>
-          </div>
-        `).join('');
-      }
-      document.getElementById('modal-history').classList.remove('hidden');
-    }
-
-    function reopenHistoryPackage(idx) {
-      const item = state.savedHistory[idx];
-      if (!item) return;
-
-      state.coverTitle = item.title;
-      state.themeId = item.themeId || 'hewan_darat';
-      state.age = item.age || '3-4 th';
-      state.ageLevel = item.ageLevel || 'PAUD / TK A';
-      state.language = item.language || 'id';
-      state.pageColor = item.pageColor || '#FFFDF9';
-      state.pageColorName = item.pageColorName || 'Krem Lembut';
-      state.borderStyle = item.borderStyle || 'garis';
-      state.publisherName = item.publisherName || '';
-      state.coverStyle = item.coverStyle || 'Ceria';
-      state.coverRibbon = typeof item.coverRibbon === 'boolean' ? item.coverRibbon : true;
-      state.includeAnswers = typeof item.includeAnswers === 'boolean' ? item.includeAnswers : true;
-
-      if (Array.isArray(item.activitiesSnapshot)) {
-        item.activitiesSnapshot.forEach(snap => {
-          const act = ACTIVITIES.find(a => a.id === snap.id);
-          if (act) act.count = snap.count;
-        });
-      }
-
-      renderThemesGrid();
-      renderActivitiesLists();
-      updateSummaryCounts();
-
-      if (Array.isArray(item.pagesSnapshot) && item.pagesSnapshot.length > 0) {
-        state.generatedPages = item.pagesSnapshot;
-      } else {
-        buildBookPagesData();
-      }
-
-      closeHistoryModal();
-      openResultDashboard();
-      showToast(`Paket "${item.title}" dibuka kembali!`, '📂');
-    }
-
-    function deleteHistoryPackage(idx) {
-      state.savedHistory.splice(idx, 1);
+      state.savedHistory.unshift(snapshot);
+      if (state.savedHistory.length > 12) state.savedHistory.pop();
       try {
         localStorage.setItem('lembarkecil_history_v2', JSON.stringify(state.savedHistory));
       } catch (e) {}
-      updateHistoryBadge();
-      openHistoryModal();
-      showToast('Paket dihapus dari daftar', '🗑️');
+      document.getElementById('history-count-badge').textContent = state.savedHistory.length;
+    }
+
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem('lembarkecil_history_v2');
+        if (raw) {
+          state.savedHistory = JSON.parse(raw);
+          document.getElementById('history-count-badge').textContent = state.savedHistory.length;
+        }
+      } catch (e) {}
+    }
+
+    function openHistoryModal() {
+      const container = document.getElementById('history-list-container');
+      if (state.savedHistory.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-muted">Belum ada paket tersimpan. Yuk buat paket pertamamu!</div>`;
+      } else {
+        container.innerHTML = state.savedHistory.map((item, idx) => {
+          const th = THEMES.find(t => t.id === item.themeId) || THEMES[0];
+          return `
+            <div class="p-3.5 rounded-2xl bg-cream border-2 border-line flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate">${th.emoji} ${item.coverTitle}</div>
+                <div class="text-xs text-muted">Usia ${item.age} • ${item.totalPages} hal • Pukul ${item.createdAt}</div>
+              </div>
+              <button type="button" onclick="restoreHistoryItem(${idx})" class="btn-pop bg-sun px-3.5 py-2 text-xs shrink-0">Buka</button>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('modal-history').classList.remove('hidden');
     }
 
     function closeHistoryModal() {
       document.getElementById('modal-history').classList.add('hidden');
     }
 
+    function restoreHistoryItem(idx) {
+      const item = state.savedHistory[idx];
+      if (!item) return;
+
+      state.age = item.age;
+      state.ageLevel = item.ageLevel;
+      state.themeId = item.themeId;
+      state.language = item.language;
+      state.pageColor = item.pageColor;
+      state.pageColorName = item.pageColorName;
+      state.borderStyle = item.borderStyle;
+      state.coverTitle = item.coverTitle;
+      state.publisherName = item.publisherName;
+      state.coverMode = item.coverMode || 'ai';
+      state.coverStyle = item.coverStyle;
+      state.coverRibbon = item.coverRibbon;
+      state.includeAnswers = item.includeAnswers;
+
+      ACTIVITIES.forEach(a => {
+        const found = item.activities.find(x => x.id === a.id);
+        a.count = found ? found.count : 0;
+      });
+
+      document.getElementById('cover-title-input').value = item.coverTitle;
+      document.getElementById('publisher-name-input').value = item.publisherName;
+      document.getElementById('include-answers-checkbox').checked = item.includeAnswers;
+
+      renderThemesGrid();
+      renderActivitiesLists();
+      updateSummaryCounts();
+      buildBookPagesData();
+      closeHistoryModal();
+      openResultDashboard();
+      showToast('Paket berhasil dimuat kembali!', '🗂️');
+    }
+
     // ==================== CANVAS HELPERS ====================
     function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      if (typeof radius === 'number') {
+        radius = { tl: radius, tr: radius, br: radius, bl: radius };
+      }
       ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.lineTo(x + width - radius, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-      ctx.lineTo(x + width, y + height - radius);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-      ctx.lineTo(x + radius, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-      ctx.lineTo(x, y + radius);
-      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.moveTo(x + radius.tl, y);
+      ctx.lineTo(x + width - radius.tr, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+      ctx.lineTo(x + width, y + height - radius.br);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+      ctx.lineTo(x + radius.bl, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+      ctx.lineTo(x, y + radius.tl);
+      ctx.quadraticCurveTo(x, y, x + radius.tl, y);
       ctx.closePath();
       if (fill) ctx.fill();
       if (stroke) ctx.stroke();
@@ -4351,21 +4368,22 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
 
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, align = 'center') {
       ctx.textAlign = align;
-      const words = text.split(' ');
+      const words = String(text).split(' ');
       let line = '';
-      let curY = y;
+      let currentY = y;
+
       for (let n = 0; n < words.length; n++) {
         const testLine = line + words[n] + ' ';
         const metrics = ctx.measureText(testLine);
         if (metrics.width > maxWidth && n > 0) {
-          ctx.fillText(line.trim(), x, curY);
+          ctx.fillText(line.trim(), x, currentY);
           line = words[n] + ' ';
-          curY += lineHeight;
+          currentY += lineHeight;
         } else {
           line = testLine;
         }
       }
-      ctx.fillText(line.trim(), x, curY);
+      ctx.fillText(line.trim(), x, currentY);
     }
   </script>
 </body>
