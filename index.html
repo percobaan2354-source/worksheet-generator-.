@@ -919,7 +919,7 @@
         <div id="api-key-source-text">Mendeteksi sumber API Key...</div>
         <div id="api-key-ping-text" class="text-[11px] font-semibold text-muted">Status koneksi: Siap</div>
       </div>
-      <input type="password" id="manual-gemini-key-input" placeholder="Opsional: tempel AIzaSy... jika tidak lewat GitHub Secret"
+      <input type="text" id="manual-gemini-key-input" autocomplete="off" spellcheck="false" oninput="updateApiStatusIndicator()" placeholder="Tempel AIzaSy... di sini"
         class="w-full px-4 py-3 rounded-2xl bg-cream border-[3px] border-line text-sm font-bold focus:outline-none focus:border-ink" />
       <div class="flex flex-wrap justify-between gap-2">
         <button type="button" onclick="verifyGeminiApiConnection(true)" class="btn-pop bg-sun px-4 py-2.5 text-xs">🔍 Cek Koneksi Gemini</button>
@@ -929,15 +929,43 @@
   </div>
 
   <script>
-    // ==================== SISTEM DETEKSI GEMINI API OTOMATIS (GITHUB SECRET + MANUAL) ====================
-    // GitHub Actions akan mengganti placeholder "__GEMINI_API_KEY__" dengan secrets.GEMINI_API_KEY saat deploy
+    // ==================== SISTEM DETEKSI GEMINI API OTOMATIS (FIXED) ====================
     const GITHUB_SECRET_GEMINI_KEY = "__GEMINI_API_KEY__";
+    let _sessionMemoryKey = "";
+
+    function cleanApiKeyString(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      return raw.replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
+    }
+
+    function readStoredKey() {
+      if (_sessionMemoryKey) return _sessionMemoryKey;
+      try {
+        return cleanApiKeyString(localStorage.getItem('lembarkecil_gemini_key') || '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function writeStoredKey(val) {
+      const cleaned = cleanApiKeyString(val);
+      _sessionMemoryKey = cleaned;
+      try {
+        if (cleaned) localStorage.setItem('lembarkecil_gemini_key', cleaned);
+        else localStorage.removeItem('lembarkecil_gemini_key');
+      } catch (e) {}
+      return cleaned;
+    }
 
     function detectGeminiKeyInfo() {
-      const injectedKey = (typeof GITHUB_SECRET_GEMINI_KEY === 'string') ? GITHUB_SECRET_GEMINI_KEY.trim() : '';
-      const isInjectedValid = injectedKey.length > 10 && !injectedKey.includes('__GEMINI_API_KEY');
-      const manualKey = (localStorage.getItem('lembarkecil_gemini_key') || '').trim();
-      const isManualValid = manualKey.length > 10 && manualKey.startsWith('AIza');
+      const injectedKey = cleanApiKeyString(GITHUB_SECRET_GEMINI_KEY);
+      const isInjectedValid = injectedKey.length > 20 && !injectedKey.includes('__GEMINI_API_KEY');
+
+      const inputEl = document.getElementById('manual-gemini-key-input');
+      const liveInputKey = inputEl ? cleanApiKeyString(inputEl.value) : '';
+      const storedKey = readStoredKey();
+      const manualKey = liveInputKey || storedKey;
+      const isManualValid = manualKey.length > 20;
 
       if (isInjectedValid) {
         return {
@@ -952,14 +980,14 @@
           available: true,
           key: manualKey,
           source: 'local_storage',
-          sourceLabel: 'Terdeteksi dari penyimpanan lokal (Manual)'
+          sourceLabel: 'Terdeteksi dari input/penyimpanan lokal'
         };
       }
       return {
         available: false,
         key: '',
         source: 'none',
-        sourceLabel: 'Belum terdeteksi (menunggu inject GitHub Secret atau input manual)'
+        sourceLabel: 'Belum terdeteksi (GitHub Secret belum ter-inject & input kosong)'
       };
     }
 
@@ -992,10 +1020,15 @@
     }
 
     async function verifyGeminiApiConnection(notifyUser = false) {
+      const inputEl = document.getElementById('manual-gemini-key-input');
+      if (inputEl && cleanApiKeyString(inputEl.value)) {
+        writeStoredKey(inputEl.value);
+      }
+
       const info = detectGeminiKeyInfo();
       if (!info.available) {
-        updateApiStatusIndicator('API Key belum terpasang.');
-        if (notifyUser) showToast('API Key belum terdeteksi di halaman ini', '⚠️');
+        updateApiStatusIndicator('API Key masih kosong atau kurang dari 20 karakter.');
+        if (notifyUser) showToast('Tempel API Key dulu di kotak input', '⚠️');
         return false;
       }
 
@@ -1007,23 +1040,26 @@
           if (notifyUser) showToast('Koneksi Gemini API berhasil & valid!', '✅');
           return true;
         } else {
+          const errData = await res.json().catch(() => ({}));
+          const reason = errData?.error?.message || `HTTP ${res.status}`;
           const dot = document.getElementById('api-status-dot');
           if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-tomato border border-ink';
-          updateApiStatusIndicator(`🔴 API Key ditolak server (HTTP ${res.status})`);
-          if (notifyUser) showToast(`API Key tidak valid (Error ${res.status})`, '❌');
+          updateApiStatusIndicator(`🔴 Ditolak Google: ${reason}`);
+          if (notifyUser) showToast(`Error ${res.status}: ${reason}`, '❌');
           return false;
         }
       } catch (err) {
-        updateApiStatusIndicator('⚠️ Gagal menjangkau server Gemini (cek internet)');
+        updateApiStatusIndicator('⚠️ Gagal menjangkau server Gemini (cek internet/AdBlock)');
         if (notifyUser) showToast('Gagal terhubung ke server Gemini', '⚠️');
         return false;
       }
     }
 
     function openApiKeyModal() {
+      const saved = readStoredKey();
+      const inputEl = document.getElementById('manual-gemini-key-input');
+      if (inputEl) inputEl.value = saved;
       updateApiStatusIndicator();
-      const saved = localStorage.getItem('lembarkecil_gemini_key') || '';
-      document.getElementById('manual-gemini-key-input').value = saved;
       document.getElementById('modal-apikey').classList.remove('hidden');
     }
 
@@ -1032,17 +1068,17 @@
     }
 
     async function saveManualApiKey() {
-      const val = document.getElementById('manual-gemini-key-input').value.trim();
-      if (val) {
-        localStorage.setItem('lembarkecil_gemini_key', val);
-        showToast('Gemini API Key disimpan, mengecek koneksi...', '🔑');
-        await verifyGeminiApiConnection(true);
+      const inputEl = document.getElementById('manual-gemini-key-input');
+      const cleaned = writeStoredKey(inputEl ? inputEl.value : '');
+      if (cleaned) {
+        showToast('API Key disimpan, mengecek koneksi...', '🔑');
+        const ok = await verifyGeminiApiConnection(true);
+        if (ok) closeApiKeyModal();
       } else {
-        localStorage.removeItem('lembarkecil_gemini_key');
         updateApiStatusIndicator();
         showToast('API Key manual dihapus', '🗑️');
+        closeApiKeyModal();
       }
-      closeApiKeyModal();
     }
 
     // ==================== DATA DEFINITIONS ====================
@@ -1395,7 +1431,6 @@
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       updateApiStatusIndicator();
-      // Cek koneksi Gemini secara senyap di latar belakang saat halaman dibuka
       if (detectGeminiKeyInfo().available) {
         verifyGeminiApiConnection(false);
       }
@@ -3701,390 +3736,382 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
         ctx.font = 'bold 116px "Fredoka", sans-serif';
         ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 2.5;
-        ctx.setLineDash([6, 5]);
+        ctx.setLineDash([6, 6]);
         ctx.textAlign = 'center';
-        ctx.strokeText(String(content.num), pad + 88, topY + 86);
+        ctx.strokeText(String(content.num), pad + 92, topY + 76);
         ctx.restore();
 
-        ctx.fillStyle = '#2D2A4A';
-        ctx.font = 'bold 15px "Fredoka", sans-serif';
+        ctx.fillStyle = '#7B61FF';
+        ctx.font = 'bold 17px "Fredoka", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(content.word, pad + 88, topY + 158);
+        ctx.fillText(content.word, pad + 92, topY + 154);
 
         const cols = Math.min(5, content.num);
-        const startX = pad + 205;
-        for (let k = 0; k < content.num; k++) {
-          const cx = startX + (k % cols) * 62;
-          const cy = topY + (content.num > 5 ? 58 : 92) + Math.floor(k / cols) * 68;
-          drawCuteCharacter(ctx, content.itemA, cx, cy, 52);
+        for (let i = 0; i < content.num; i++) {
+          const cx = pad + 210 + (i % 5) * 60;
+          const cy = topY + (content.num <= 5 ? 92 : (i < 5 ? 62 : 128));
+          drawCuteCharacter(ctx, content.itemA, cx, cy, 48);
         }
 
         for (let r = 0; r < 3; r++) {
-          const ry = topY + 215 + r * 112;
-          for (let c = 0; c < 6; c++) {
-            const bx = pad + c * ((bodyW - 40) / 6 + 8);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.strokeStyle = '#CBD5E1';
-            roundRect(ctx, bx, ry, 76, 86, 12, true, true);
+          const ry = topY + 215 + r * 115;
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad, ry); ctx.lineTo(w - pad, ry);
+          ctx.moveTo(pad, ry + 70); ctx.lineTo(w - pad, ry + 70);
+          ctx.stroke();
 
-            if (c < 4) {
-              ctx.save();
-              ctx.font = 'bold 46px "Fredoka", sans-serif';
-              ctx.strokeStyle = c === 0 ? '#2D2A4A' : '#94A3B8';
-              ctx.lineWidth = 2;
-              ctx.setLineDash(c === 0 ? [] : [4, 4]);
-              ctx.textAlign = 'center';
-              ctx.strokeText(String(content.num), bx + 38, ry + 45);
-              ctx.restore();
-            }
+          ctx.save();
+          ctx.font = 'bold 46px "Fredoka", sans-serif';
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 5]);
+          ctx.textAlign = 'center';
+          for (let c = 0; c < 6; c++) {
+            ctx.strokeText(String(content.num), pad + 45 + c * 86, ry + 36);
           }
+          ctx.restore();
         }
       } else if (content.kind === 'counting') {
         content.rows.forEach((row, idx) => {
-          const ry = topY + idx * 145;
+          const ry = topY + idx * 135;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
           ctx.lineWidth = 2;
-          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
-
-          ctx.fillStyle = '#6B6887';
-          ctx.font = 'bold 12px "Fredoka", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}. ${row.name}`, pad + 16, ry + 20);
-
-          const maxPerRow = 5;
-          for (let k = 0; k < row.count; k++) {
-            const colIdx = k % maxPerRow;
-            const rowIdx = Math.floor(k / maxPerRow);
-            const yPos = row.count > maxPerRow ? (ry + 52 + rowIdx * 44) : (ry + 72);
-            const sz = row.count > maxPerRow ? 40 : 54;
-            drawCuteCharacter(ctx, row.item, pad + 46 + colIdx * 66, yPos, sz);
-          }
+          roundRect(ctx, pad, ry, bodyW, 118, 16, true, true);
 
           ctx.fillStyle = '#FFF8E7';
+          roundRect(ctx, pad + 10, ry + 10, 96, 98, 12, true, false);
+          ctx.fillStyle = '#6B6887';
+          ctx.font = 'bold 12px "Fredoka", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(row.name, pad + 58, ry + 94);
+          drawCuteCharacter(ctx, row.item, pad + 58, ry + 48, 52);
+
+          const startX = pad + 138;
+          const stepX = row.count > 6 ? 44 : 52;
+          for (let k = 0; k < row.count; k++) {
+            const col = k % 6;
+            const rw = Math.floor(k / 6);
+            const ix = startX + col * stepX;
+            const iy = row.count <= 6 ? ry + 58 : (rw === 0 ? ry + 36 : ry + 82);
+            drawCuteCharacter(ctx, row.item, ix, iy, row.count > 6 ? 38 : 44);
+          }
+
           ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2.5;
-          roundRect(ctx, w - pad - 96, ry + 24, 76, 76, 14, true, true);
+          roundRect(ctx, w - pad - 88, ry + 26, 68, 66, 14, false, true);
         });
       } else if (content.kind === 'math') {
         content.probs.forEach((p, idx) => {
-          const ry = topY + idx * 145;
+          const ry = topY + idx * 135;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
           ctx.lineWidth = 2;
-          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
+          roundRect(ctx, pad, ry, bodyW, 118, 16, true, true);
+
+          drawCuteCharacter(ctx, p.item, pad + 42, ry + 58, 46);
 
           ctx.fillStyle = '#2D2A4A';
           ctx.font = 'bold 34px "Fredoka", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(`${idx + 1}.   ${p.a}   ${content.op}   ${p.b}   =`, pad + 22, ry + 48);
+          ctx.textAlign = 'center';
+          ctx.fillText(`${p.a}   ${p.op}   ${p.b}   =`, pad + 210, ry + 58);
 
-          const visCountA = Math.min(4, p.a);
-          const visCountB = Math.min(4, p.b);
-          for (let i = 0; i < visCountA; i++) {
-            drawCuteCharacter(ctx, p.item, pad + 78 + i * 26, ry + 96, 24);
-          }
-          ctx.font = 'bold 14px "Fredoka", sans-serif';
-          ctx.fillStyle = '#6B6887';
-          ctx.fillText(content.op, pad + 78 + visCountA * 26 + 4, ry + 96);
-          for (let j = 0; j < visCountB; j++) {
-            drawCuteCharacter(ctx, p.item, pad + 78 + visCountA * 26 + 26 + j * 26, ry + 96, 24);
+          if (content.showVisual && p.a + p.b <= 10) {
+            for (let k = 0; k < p.a; k++) {
+              drawCuteCharacter(ctx, p.item, pad + 115 + k * 24, ry + 98, 22);
+            }
+            for (let k = 0; k < p.b; k++) {
+              drawCuteCharacter(ctx, p.item, pad + 260 + k * 24, ry + 98, 22);
+            }
           }
 
-          ctx.fillStyle = '#FFF8E7';
-          ctx.strokeStyle = '#2D2A4A';
+          ctx.strokeStyle = '#7B61FF';
           ctx.lineWidth = 2.5;
-          roundRect(ctx, w - pad - 108, ry + 24, 86, 76, 14, true, true);
+          roundRect(ctx, w - pad - 102, ry + 25, 78, 68, 14, false, true);
         });
       } else if (content.kind === 'matching') {
         content.left.forEach((it, idx) => {
-          const ry = topY + 14 + idx * 145;
+          const ry = topY + idx * 135;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, pad, ry, 150, 114, 16, true, true);
-          drawCuteCharacter(ctx, it, pad + 75, ry + 57, 78);
-
-          ctx.fillStyle = '#2D2A4A';
-          ctx.beginPath();
-          ctx.arc(pad + 172, ry + 57, 7, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        content.right.forEach((it, idx) => {
-          const ry = topY + 14 + idx * 145;
-          ctx.fillStyle = '#2D2A4A';
-          ctx.beginPath();
-          ctx.arc(w - pad - 196, ry + 57, 7, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#7B61FF';
           ctx.lineWidth = 2;
-          roundRect(ctx, w - pad - 176, ry + 14, 176, 86, 14, true, true);
+          roundRect(ctx, pad, ry + 10, 145, 98, 16, true, true);
+          drawCuteCharacter(ctx, it, pad + 72, ry + 58, 68);
 
           ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 18px "Fredoka", sans-serif';
+          ctx.beginPath(); ctx.arc(pad + 165, ry + 58, 7, 0, Math.PI * 2); ctx.fill();
+
+          const rightItem = content.right[idx];
+          ctx.beginPath(); ctx.arc(w - pad - 185, ry + 58, 7, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#FFF8E7';
+          ctx.strokeStyle = '#7B61FF';
+          roundRect(ctx, w - pad - 165, ry + 18, 165, 80, 16, true, true);
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 17px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(getItemWord(it, content.lang), w - pad - 88, ry + 57);
+          ctx.fillText(getItemWord(rightItem, content.lang), w - pad - 82, ry + 58);
         });
       } else if (content.kind === 'coloring') {
         ctx.fillStyle = '#FFFFFF';
         ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 2.5;
-        roundRect(ctx, pad + 12, topY + 8, bodyW - 24, bodyH - 125, 22, true, true);
+        roundRect(ctx, pad, topY, bodyW, bodyH - 80, 22, true, true);
 
-        drawCuteCharacter(ctx, content.itemA, w / 2, topY + 215, 240, true);
-
+        drawCuteCharacter(ctx, content.itemA, w * 0.42, topY + 215, 250, true);
         if (content.itemB) {
-          drawCuteCharacter(ctx, content.itemB, pad + 72, topY + 68, 56, true);
-          drawCuteCharacter(ctx, content.itemB, w - pad - 72, topY + 68, 56, true);
+          drawCuteCharacter(ctx, content.itemB, w * 0.76, topY + 310, 118, true);
         }
 
-        ctx.save();
-        ctx.font = 'bold 48px "Fredoka", sans-serif';
-        ctx.strokeStyle = '#6B6887';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 5]);
+        ctx.fillStyle = '#6B6887';
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
         ctx.textAlign = 'center';
-        ctx.strokeText(content.word.toUpperCase(), w / 2, h - 108);
+        ctx.fillText(`Warnai gambar ini dengan warna favoritmu!`, w / 2, topY + 38);
+
+        ctx.save();
+        ctx.font = 'bold 46px "Fredoka", sans-serif';
+        ctx.strokeStyle = '#2D2A4A';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.textAlign = 'center';
+        ctx.strokeText(content.word.toUpperCase(), w / 2, h - 85);
         ctx.restore();
       } else if (content.kind === 'maze') {
-        const boxSize = Math.min(bodyW - 20, bodyH - 95);
-        const mx = (w - boxSize) / 2;
-        const my = topY + 45;
-
         ctx.fillStyle = '#FFFFFF';
         ctx.strokeStyle = '#2D2A4A';
         ctx.lineWidth = 3;
-        roundRect(ctx, mx, my, boxSize, boxSize, 16, true, true);
+        const mzX = pad + 40;
+        const mzY = topY + 55;
+        const mzW = bodyW - 80;
+        const mzH = bodyH - 135;
+        roundRect(ctx, mzX, mzY, mzW, mzH, 16, true, true);
 
-        const grid = 6;
-        const cell = boxSize / grid;
+        ctx.fillStyle = '#DCFCE7';
+        roundRect(ctx, pad, topY, 175, 46, 12, true, true);
+        drawCuteCharacter(ctx, content.startItem, pad + 32, topY + 23, 34);
+        ctx.fillStyle = '#15803D';
+        ctx.font = 'bold 13px "Fredoka", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`MULAI`, pad + 58, topY + 23);
+
+        ctx.fillStyle = '#FEE2E2';
+        roundRect(ctx, w - pad - 175, h - 88, 175, 46, 12, true, true);
+        drawCuteCharacter(ctx, content.endItem, w - pad - 142, h - 65, 34);
+        ctx.fillStyle = '#B91C1C';
+        ctx.font = 'bold 13px "Fredoka", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`TUJUAN`, w - pad - 114, h - 65);
+
         ctx.strokeStyle = '#2D2A4A';
-        ctx.lineWidth = 2.5;
-
-        for (let r = 0; r < grid; r++) {
-          for (let c = 0; c < grid; c++) {
-            const hash = (content.seed + r * 7 + c * 13) % 4;
-            const cx = mx + c * cell;
-            const cy = my + r * cell;
-            if (hash === 0 && c < grid - 1) {
-              ctx.beginPath(); ctx.moveTo(cx + cell, cy); ctx.lineTo(cx + cell, cy + cell); ctx.stroke();
-            } else if (hash === 1 && r < grid - 1) {
-              ctx.beginPath(); ctx.moveTo(cx, cy + cell); ctx.lineTo(cx + cell, cy + cell); ctx.stroke();
-            }
+        ctx.lineWidth = 3.5;
+        const rows = 5;
+        for (let r = 1; r < rows; r++) {
+          const ly = mzY + (mzH / rows) * r;
+          ctx.beginPath();
+          if (r % 2 === 1) {
+            ctx.moveTo(mzX, ly);
+            ctx.lineTo(mzX + mzW * 0.74, ly);
+          } else {
+            ctx.moveTo(mzX + mzW * 0.26, ly);
+            ctx.lineTo(mzX + mzW, ly);
           }
+          ctx.stroke();
         }
-
-        drawCuteCharacter(ctx, content.startItem, mx + cell * 0.5, my - 24, 42);
-        drawCuteCharacter(ctx, content.endItem, mx + boxSize - cell * 0.5, my + boxSize + 24, 42);
       } else if (content.kind === 'money') {
         content.coins.forEach((c, idx) => {
-          const ry = topY + idx * 185;
+          const ry = topY + idx * 170;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
-
-          drawCuteCharacter(ctx, c.item, pad + 42, ry + 34, 34);
-          ctx.fillStyle = '#15803D';
-          ctx.font = 'bold 21px "Fredoka", sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(c.label, pad + 72, ry + 36);
-
-          const parts = c.label.split(' + ');
-          parts.forEach((pText, pIdx) => {
-            ctx.fillStyle = '#DCFCE7';
-            ctx.strokeStyle = '#16A34A';
-            ctx.lineWidth = 2;
-            roundRect(ctx, pad + 24 + pIdx * 124, ry + 76, 112, 54, 10, true, true);
-            ctx.fillStyle = '#166534';
-            ctx.font = 'bold 14px "Fredoka", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(pText, pad + 80 + pIdx * 124, ry + 103);
-          });
-
-          ctx.fillStyle = '#FFF8E7';
-          ctx.strokeStyle = '#2D2A4A';
           ctx.lineWidth = 2;
-          roundRect(ctx, w - pad - 128, ry + 42, 108, 72, 12, true, true);
-          ctx.fillStyle = '#6B6887';
-          ctx.font = 'bold 11px "Fredoka", sans-serif';
+          roundRect(ctx, pad, ry, bodyW, 145, 16, true, true);
+
+          drawCuteCharacter(ctx, c.item, pad + 44, ry + 72, 48);
+
+          ctx.fillStyle = '#FEF3C7';
+          ctx.strokeStyle = '#D97706';
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad + 88, ry + 34, 245, 76, 14, true, true);
+
+          ctx.fillStyle = '#92400E';
+          ctx.font = 'bold 19px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('Rp .........', w - pad - 74, ry + 78);
+          ctx.fillText(c.label, pad + 210, ry + 72);
+
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 26px "Fredoka", sans-serif';
+          ctx.fillText('=', pad + 356, ry + 72);
+
+          ctx.strokeStyle = '#2D2A4A';
+          roundRect(ctx, w - pad - 135, ry + 38, 115, 68, 12, false, true);
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = 'bold 14px "Fredoka", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('Rp', w - pad - 125, ry + 72);
         });
       } else if (content.kind === 'clock') {
-        content.clocks.forEach((ck, idx) => {
+        content.clocks.forEach((c, idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const bx = pad + col * (bodyW / 2 + 8);
-          const by = topY + row * 285;
-          const bw = bodyW / 2 - 8;
+          const bx = pad + col * (bodyW / 2 + 10);
+          const by = topY + row * 270;
+          const bw = bodyW / 2 - 10;
 
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, bx, by, bw, 260, 16, true, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, bx, by, bw, 250, 18, true, true);
+
+          drawCuteCharacter(ctx, c.item, bx + 34, by + 34, 42);
 
           const cx = bx + bw / 2;
-          const cy = by + 105;
-          const r = 74;
-
-          ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFFDF9';
-          ctx.fill();
-          ctx.lineWidth = 3;
+          const cy = by + 100;
+          const rad = 70;
           ctx.strokeStyle = '#2D2A4A';
-          ctx.stroke();
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
 
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 11px "Fredoka", sans-serif';
+          ctx.textAlign = 'center';
           for (let n = 1; n <= 12; n++) {
-            const ang = (n * Math.PI) / 6 - Math.PI / 2;
-            ctx.fillStyle = '#2D2A4A';
-            ctx.font = 'bold 12px "Fredoka", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(String(n), cx + Math.cos(ang) * (r - 15), cy + Math.sin(ang) * (r - 15));
+            const ang = (n / 12) * Math.PI * 2 - Math.PI / 2;
+            ctx.fillText(String(n), cx + Math.cos(ang) * (rad - 14), cy + Math.sin(ang) * (rad - 14));
           }
 
-          const hAng = ((ck.h % 12) + ck.m / 60) * (Math.PI / 6) - Math.PI / 2;
-          ctx.strokeStyle = '#FF6B6B';
+          const hAng = ((c.h % 12) / 12) * Math.PI * 2 - Math.PI / 2;
           ctx.lineWidth = 4;
-          ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hAng) * 38, cy + Math.sin(hAng) * 38); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hAng) * 36, cy + Math.sin(hAng) * 36); ctx.stroke();
 
-          const mAng = (ck.m / 60) * Math.PI * 2 - Math.PI / 2;
+          const mAng = (c.m / 60) * Math.PI * 2 - Math.PI / 2;
+          ctx.strokeStyle = '#FF6B6B';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mAng) * 52, cy + Math.sin(mAng) * 52); ctx.stroke();
+
           ctx.strokeStyle = '#7B61FF';
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(mAng) * 56, cy + Math.sin(mAng) * 56); ctx.stroke();
-
-          ctx.fillStyle = '#FFF8E7';
-          ctx.strokeStyle = '#2D2A4A';
-          ctx.lineWidth = 2;
-          roundRect(ctx, cx - 56, by + 202, 112, 38, 10, true, true);
-          ctx.fillStyle = '#6B6887';
-          ctx.font = 'bold 14px "Fredoka", sans-serif';
-          ctx.fillText('____ : ____', cx, by + 221);
+          roundRect(ctx, cx - 55, by + 190, 110, 42, 10, false, true);
+          ctx.fillStyle = '#2D2A4A';
+          ctx.font = 'bold 18px "Fredoka", sans-serif';
+          ctx.fillText(':', cx, by + 211);
         });
       } else if (content.kind === 'pattern') {
         content.rows.forEach((r, idx) => {
-          const ry = topY + idx * 185;
+          const ry = topY + idx * 172;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad, ry, bodyW, 145, 16, true, true);
 
           r.seq.forEach((it, sIdx) => {
-            const sx = pad + 20 + sIdx * 96;
-            ctx.fillStyle = '#FFF8E7';
-            ctx.strokeStyle = '#CBD5E1';
-            roundRect(ctx, sx, ry + 34, 82, 86, 12, true, true);
-            drawCuteCharacter(ctx, it, sx + 41, ry + 77, 56);
+            const sx = pad + 56 + sIdx * 92;
+            drawCuteCharacter(ctx, it, sx, ry + 72, 62);
           });
 
-          const qx = pad + 20 + 4 * 96;
-          ctx.fillStyle = '#FEF3C7';
-          ctx.strokeStyle = '#2D2A4A';
+          ctx.fillStyle = '#FFF4C2';
+          ctx.strokeStyle = '#FF6B6B';
           ctx.lineWidth = 2.5;
-          roundRect(ctx, qx, ry + 34, 82, 86, 12, true, true);
-          ctx.fillStyle = '#2D2A4A';
+          roundRect(ctx, w - pad - 105, ry + 32, 82, 80, 14, true, true);
+          ctx.fillStyle = '#FF6B6B';
           ctx.font = 'bold 34px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('?', qx + 41, ry + 77);
+          ctx.fillText('?', w - pad - 64, ry + 72);
         });
       } else if (content.kind === 'oddone') {
         content.rows.forEach((r, idx) => {
-          const ry = topY + idx * 185;
+          const ry = topY + idx * 172;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, pad, ry, bodyW, 155, 16, true, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad, ry, bodyW, 145, 16, true, true);
 
           r.items.forEach((it, iIdx) => {
-            const ix = pad + 28 + iIdx * 118;
-            ctx.fillStyle = '#FFFDF9';
-            ctx.strokeStyle = '#CBD5E1';
-            roundRect(ctx, ix, ry + 26, 102, 102, 16, true, true);
-            drawCuteCharacter(ctx, it, ix + 51, ry + 77, 68);
+            const ix = pad + 75 + iIdx * 116;
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(ix, ry + 72, 46, 0, Math.PI * 2); ctx.stroke();
+            drawCuteCharacter(ctx, it, ix, ry + 72, 64);
           });
         });
       } else if (content.kind === 'compare') {
         content.rows.forEach((r, idx) => {
-          const ry = topY + idx * 145;
+          const ry = topY + idx * 135;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad, ry, bodyW, 118, 16, true, true);
 
-          drawCuteCharacter(ctx, r.item, pad + 38, ry + 62, 38);
+          drawCuteCharacter(ctx, r.item, pad + 44, ry + 58, 46);
 
           ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 42px "Fredoka", sans-serif';
+          ctx.font = 'bold 38px "Fredoka", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(String(r.a), pad + 135, ry + 62);
-          ctx.fillText(String(r.b), w - pad - 110, ry + 62);
+          ctx.fillText(String(r.a), pad + 150, ry + 58);
 
-          ctx.beginPath();
-          ctx.arc(w / 2 + 12, ry + 62, 34, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFF8E7';
-          ctx.fill();
-          ctx.strokeStyle = '#2D2A4A';
+          ctx.strokeStyle = '#FF6B6B';
           ctx.lineWidth = 2.5;
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(pad + 275, ry + 58, 30, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.fillStyle = '#2D2A4A';
+          ctx.fillText(String(r.b), pad + 400, ry + 58);
         });
       } else if (content.kind === 'fraction') {
         content.fracs.forEach((f, idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const bx = pad + col * (bodyW / 2 + 8);
-          const by = topY + row * 285;
-          const bw = bodyW / 2 - 8;
+          const bx = pad + col * (bodyW / 2 + 10);
+          const by = topY + row * 270;
+          const bw = bodyW / 2 - 10;
 
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, bx, by, bw, 260, 16, true, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, bx, by, bw, 250, 18, true, true);
 
-          drawCuteCharacter(ctx, f.item, bx + 36, by + 36, 36);
+          drawCuteCharacter(ctx, f.item, bx + 34, by + 34, 40);
 
           const cx = bx + bw / 2;
-          const cy = by + 100;
-          const r = 68;
+          const cy = by + 95;
+          const rad = 64;
           for (let s = 0; s < f.den; s++) {
-            const a1 = (s / f.den) * Math.PI * 2 - Math.PI / 2;
-            const a2 = ((s + 1) / f.den) * Math.PI * 2 - Math.PI / 2;
+            const a1 = (s / f.den) * Math.PI * 2;
+            const a2 = ((s + 1) / f.den) * Math.PI * 2;
             ctx.beginPath();
             ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, r, a1, a2);
+            ctx.arc(cx, cy, rad, a1, a2);
             ctx.closePath();
-            ctx.fillStyle = s < f.num ? '#7B61FF' : '#FFFDF9';
+            ctx.fillStyle = s < f.num ? '#FFD23F' : '#F8FAFC';
             ctx.fill();
             ctx.strokeStyle = '#2D2A4A';
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 2;
             ctx.stroke();
           }
 
-          ctx.fillStyle = '#FFF8E7';
-          ctx.strokeStyle = '#2D2A4A';
-          ctx.lineWidth = 2;
-          roundRect(ctx, cx - 34, by + 188, 68, 56, 10, true, true);
-          ctx.beginPath();
-          ctx.moveTo(cx - 20, by + 216); ctx.lineTo(cx + 20, by + 216);
-          ctx.stroke();
+          ctx.strokeStyle = '#7B61FF';
+          roundRect(ctx, cx - 32, by + 178, 64, 56, 10, false, true);
+          ctx.beginPath(); ctx.moveTo(cx - 20, by + 206); ctx.lineTo(cx + 20, by + 206); ctx.stroke();
         });
       } else {
         content.vocabList.forEach((v, idx) => {
-          const ry = topY + idx * 145;
+          const ry = topY + idx * 135;
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#EADFCB';
-          roundRect(ctx, pad, ry, bodyW, 125, 16, true, true);
+          ctx.lineWidth = 2;
+          roundRect(ctx, pad, ry, bodyW, 118, 16, true, true);
 
-          drawCuteCharacter(ctx, v, pad + 60, ry + 62, 68);
+          drawCuteCharacter(ctx, v, pad + 56, ry + 58, 64);
 
           ctx.fillStyle = '#2D2A4A';
-          ctx.font = 'bold 20px "Fredoka", sans-serif';
+          ctx.font = 'bold 17px "Fredoka", sans-serif';
           ctx.textAlign = 'left';
-          const mainLabel = content.actId === 'mandarin' ? v.zh : content.actId === 'english' ? v.en : getItemWord(v, content.lang);
-          ctx.fillText(mainLabel, pad + 118, ry + 44);
+          ctx.fillText(`🇮🇩 ${v.id}   •   🇬🇧 ${v.en}   •   🇨🇳 ${v.zh}`, pad + 114, ry + 42);
 
           ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
-          ctx.moveTo(pad + 118, ry + 92);
-          ctx.lineTo(w - pad - 24, ry + 92);
+          ctx.moveTo(pad + 114, ry + 84);
+          ctx.lineTo(w - pad - 20, ry + 84);
           ctx.stroke();
           ctx.setLineDash([]);
         });
@@ -4095,89 +4122,87 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       const topY = pad + 105;
       const bodyW = w - pad * 2;
 
-      ctx.fillStyle = '#DDF9EC';
-      ctx.strokeStyle = '#2BB673';
-      ctx.lineWidth = 2;
-      roundRect(ctx, pad, topY, bodyW, 38, 10, true, true);
-      ctx.fillStyle = '#15803D';
-      ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.fillStyle = '#2BB673';
+      ctx.font = 'bold 15px "Fredoka", sans-serif';
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Panduan jawaban untuk orang tua & guru:', pad + 14, topY + 19);
+      ctx.fillText('Panduan Orang Tua & Guru — Ringkasan Jawaban Benar:', pad + 4, topY);
 
-      pageObj.items.forEach((item, idx) => {
-        const ry = topY + 56 + idx * 145;
+      pageObj.items.forEach((it, idx) => {
+        const ry = topY + 28 + idx * 135;
         ctx.fillStyle = '#FFFFFF';
-        ctx.strokeStyle = '#CBD5E1';
+        ctx.strokeStyle = '#3DDC97';
         ctx.lineWidth = 2;
-        roundRect(ctx, pad, ry, bodyW, 126, 14, true, true);
+        roundRect(ctx, pad, ry, bodyW, 118, 16, true, true);
 
-        ctx.fillStyle = '#7B61FF';
-        roundRect(ctx, pad + 14, ry + 14, 96, 26, 8, true, false);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = '#DDF9EC';
+        roundRect(ctx, pad + 14, ry + 14, 155, 28, 8, true, false);
+        ctx.fillStyle = '#15803D';
         ctx.font = 'bold 12px "Fredoka", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`Halaman ${item.pageNum}`, pad + 62, ry + 27);
+        ctx.fillText(`Halaman ${it.pageNum} • ${it.title}`, pad + 91, ry + 28);
 
         ctx.fillStyle = '#2D2A4A';
         ctx.font = 'bold 15px "Fredoka", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(item.title, pad + 122, ry + 27);
-
-        ctx.fillStyle = '#1E293B';
-        ctx.font = 'bold 15px "Fredoka", sans-serif';
-        wrapCanvasText(ctx, item.answer, pad + 18, ry + 68, bodyW - 36, 22, 'left');
+        wrapCanvasText(ctx, it.answer, pad + 18, ry + 68, bodyW - 36, 22, 'left');
       });
     }
 
-    // ==================== RENDERER GRID HALAMAN & ZOOM ====================
-    function renderBookPagesGrid(filter) {
+    // ==================== PAGE THUMBNAIL GRID & ZOOM ====================
+    function renderBookPagesGrid(filterType) {
+      const grid = document.getElementById('book-pages-grid');
+      const filtered = state.generatedPages
+        .map((p, idx) => ({ ...p, origIndex: idx }))
+        .filter(p => filterType === 'all' || p.type === filterType);
+
       document.querySelectorAll('.page-filter-btn').forEach(btn => {
-        const active = btn.dataset.pfilter === filter;
+        const active = btn.dataset.pfilter === filterType;
         btn.className = active
           ? 'page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ink text-white'
           : 'page-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-ink';
       });
 
-      const grid = document.getElementById('book-pages-grid');
-      const filtered = state.generatedPages.map((pg, idx) => ({ pg, idx })).filter(({ pg }) => {
-        if (filter === 'all') return true;
-        return pg.type === filter;
-      });
+      grid.innerHTML = filtered.map(p => {
+        const badge = p.type === 'cover'
+          ? '<span class="px-2 py-0.5 rounded bg-grape text-white text-[10px] font-bold">Sampul</span>'
+          : p.type === 'answer'
+            ? '<span class="px-2 py-0.5 rounded bg-mint text-ink border border-ink text-[10px] font-bold">Kunci</span>'
+            : `<span class="px-2 py-0.5 rounded bg-sun text-ink border border-ink text-[10px] font-bold">Hal ${p.pageNum}</span>`;
 
-      grid.innerHTML = filtered.map(({ pg, idx }) => {
-        const badgeLabel = pg.type === 'cover' ? 'Sampul' : pg.type === 'answer' ? `Kunci • Hal ${pg.pageNum}` : `Hal ${pg.pageNum}`;
-        const badgeBg = pg.type === 'cover' ? 'bg-sun' : pg.type === 'answer' ? 'bg-mint' : 'bg-white';
         return `
-          <button type="button" onclick="openZoomModal(${idx})"
-            class="group text-left bg-cream rounded-2xl p-2.5 border-[3px] border-line hover:border-ink transition flex flex-col gap-2">
-            <div class="relative w-full aspect-[420/594] bg-white rounded-xl overflow-hidden border-2 border-ink/20">
-              <canvas id="thumb-canvas-${idx}" width="420" height="594" class="w-full h-full object-cover"></canvas>
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg ${badgeBg} border border-ink text-[10px] font-bold">${badgeLabel}</span>
+          <div onclick="openZoomModal(${p.origIndex})" class="group cursor-pointer bg-cream rounded-2xl p-2.5 border-2 border-line hover:border-ink transition flex flex-col">
+            <div class="relative rounded-xl overflow-hidden border-2 border-line bg-white aspect-[210/297]">
+              <canvas id="thumb-canvas-${p.origIndex}" width="298" height="421" class="w-full h-full object-cover"></canvas>
+              <div class="absolute inset-0 bg-ink/0 group-hover:bg-ink/10 transition flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 px-3 py-1 rounded-full bg-white border-2 border-ink text-xs font-bold shadow">Perbesar</span>
+              </div>
             </div>
-            <div class="px-1">
-              <div class="text-xs font-bold truncate group-hover:text-grape">${pg.title}</div>
+            <div class="flex items-center justify-between gap-1 mt-2 px-0.5">
+              <span class="text-xs font-bold truncate">${p.title}</span>
+              ${badge}
             </div>
-          </button>
+          </div>
         `;
       }).join('');
 
       requestAnimationFrame(() => {
-        filtered.forEach(({ pg, idx }) => {
-          const c = document.getElementById(`thumb-canvas-${idx}`);
-          if (c) renderWorksheetPageToCanvas(c, pg);
+        filtered.forEach(p => {
+          const canvas = document.getElementById(`thumb-canvas-${p.origIndex}`);
+          if (canvas) {
+            renderWorksheetPageToCanvas(canvas, p);
+          }
         });
       });
     }
 
-    function filterBookPages(filter) {
-      renderBookPagesGrid(filter);
+    function filterBookPages(type) {
+      renderBookPagesGrid(type);
     }
 
     function openZoomModal(pageIndex) {
       state.currentZoomIndex = pageIndex;
+      updateZoomCanvas();
       document.getElementById('modal-page-zoom').classList.remove('hidden');
-      renderZoomCanvas();
     }
 
     function closeZoomModal() {
@@ -4188,28 +4213,29 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       const next = state.currentZoomIndex + delta;
       if (next < 0 || next >= state.generatedPages.length) return;
       state.currentZoomIndex = next;
-      renderZoomCanvas();
+      updateZoomCanvas();
     }
 
-    function renderZoomCanvas() {
-      const pg = state.generatedPages[state.currentZoomIndex];
-      if (!pg) return;
-      document.getElementById('zoom-page-badge').textContent = pg.type === 'cover' ? 'Sampul Depan' : `Halaman ${pg.pageNum}`;
-      document.getElementById('zoom-page-title').textContent = pg.title;
+    function updateZoomCanvas() {
+      const p = state.generatedPages[state.currentZoomIndex];
+      if (!p) return;
+      document.getElementById('zoom-page-badge').textContent = p.type === 'cover' ? 'Sampul Buku' : `Halaman ${p.pageNum}`;
+      document.getElementById('zoom-page-title').textContent = p.title;
       document.getElementById('zoom-page-counter').textContent = `${state.currentZoomIndex + 1} / ${state.generatedPages.length}`;
-      renderWorksheetPageToCanvas(document.getElementById('zoom-page-canvas'), pg);
+      const canvas = document.getElementById('zoom-page-canvas');
+      renderWorksheetPageToCanvas(canvas, p);
     }
 
-    // ==================== EKSPOR PDF MULTI-HALAMAN (jsPDF) ====================
+    // ==================== EXPORT PDF MULTI-HALAMAN (jsPDF) ====================
     async function downloadFullPDF() {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast('Library PDF belum siap, muat ulang halaman ya!', '⚠️');
+        showToast('Memuat modul PDF, silakan coba sebentar lagi...', '⏳');
         return;
       }
 
       const btn = document.getElementById('download-pdf-btn');
       const progBox = document.getElementById('pdf-export-progress');
-      const progText = document.getElementById('pdf-export-text');
+      const progTxt = document.getElementById('pdf-export-text');
       const progPct = document.getElementById('pdf-export-pct');
 
       btn.disabled = true;
@@ -4218,90 +4244,94 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-      const offscreen = document.createElement('canvas');
-      offscreen.width = 794;
-      offscreen.height = 1123;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 794;
+      offCanvas.height = 1123;
 
       const total = state.generatedPages.length;
+
       for (let i = 0; i < total; i++) {
         const pct = Math.round(((i + 1) / total) * 100);
-        progText.textContent = `Merender halaman ${i + 1} dari ${total}...`;
+        progTxt.textContent = `Merender halaman ${i + 1} dari ${total}...`;
         progPct.textContent = `${pct}%`;
 
-        renderWorksheetPageToCanvas(offscreen, state.generatedPages[i]);
-        const imgData = offscreen.toDataURL('image/jpeg', 0.92);
+        renderWorksheetPageToCanvas(offCanvas, state.generatedPages[i]);
+        const imgData = offCanvas.toDataURL('image/jpeg', 0.92);
 
-        if (i > 0) pdf.addPage('a4', 'portrait');
+        if (i > 0) pdf.addPage();
         pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
 
-        await new Promise(r => setTimeout(r, 12));
+        if (i % 3 === 0) {
+          await new Promise(r => setTimeout(r, 15));
+        }
       }
 
-      const safeFilename = (state.coverTitle || 'worksheet_anak').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      pdf.save(`${safeFilename}_${total}_halaman.pdf`);
+      const safeFilename = state.coverTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'lembarkecil_buku';
+      pdf.save(`${safeFilename}_${total}hal.pdf`);
 
       btn.disabled = false;
       progBox.classList.add('hidden');
-      showToast(`PDF ${total} halaman berhasil diunduh!`, '🎉');
+      showToast(`File PDF ${total} halaman berhasil diunduh!`, '🎉');
     }
 
-    // ==================== RIWAYAT / PAKET SAYA ====================
+    // ==================== HISTORY / PAKET SAYA ====================
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem('lembarkecil_history_v1');
+        if (raw) state.savedHistory = JSON.parse(raw);
+      } catch (e) {}
+      updateHistoryBadge();
+    }
+
     function savePackageToHistory() {
-      const snapshot = {
+      const entry = {
         id: Date.now(),
-        createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        age: state.age,
-        ageLevel: state.ageLevel,
+        title: state.coverTitle,
         themeId: state.themeId,
+        themeName: getThemeObj().name,
+        emoji: getThemeObj().emoji,
+        age: state.age,
         language: state.language,
         pageColor: state.pageColor,
         pageColorName: state.pageColorName,
         borderStyle: state.borderStyle,
-        coverTitle: state.coverTitle,
         publisherName: state.publisherName,
-        coverMode: state.coverMode,
         coverStyle: state.coverStyle,
         coverRibbon: state.coverRibbon,
         includeAnswers: state.includeAnswers,
-        activities: ACTIVITIES.map(a => ({ id: a.id, count: a.count })),
-        totalPages: state.generatedPages.length
+        totalPages: state.generatedPages.length,
+        pages: state.generatedPages,
+        createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       };
-
-      state.savedHistory.unshift(snapshot);
-      if (state.savedHistory.length > 12) state.savedHistory.pop();
+      state.savedHistory.unshift(entry);
+      if (state.savedHistory.length > 8) state.savedHistory.pop();
       try {
-        localStorage.setItem('lembarkecil_history_v2', JSON.stringify(state.savedHistory));
+        localStorage.setItem('lembarkecil_history_v1', JSON.stringify(state.savedHistory));
       } catch (e) {}
-      document.getElementById('history-count-badge').textContent = state.savedHistory.length;
+      updateHistoryBadge();
     }
 
-    function loadHistoryFromStorage() {
-      try {
-        const raw = localStorage.getItem('lembarkecil_history_v2');
-        if (raw) {
-          state.savedHistory = JSON.parse(raw);
-          document.getElementById('history-count-badge').textContent = state.savedHistory.length;
-        }
-      } catch (e) {}
+    function updateHistoryBadge() {
+      document.getElementById('history-count-badge').textContent = state.savedHistory.length;
     }
 
     function openHistoryModal() {
       const container = document.getElementById('history-list-container');
       if (state.savedHistory.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-sm text-muted">Belum ada paket tersimpan. Yuk buat paket pertamamu!</div>`;
+        container.innerHTML = `<div class="text-center py-8 text-sm text-muted">Belum ada paket yang dibuat.<br/>Buat buku pertamamu sekarang!</div>`;
       } else {
-        container.innerHTML = state.savedHistory.map((item, idx) => {
-          const th = THEMES.find(t => t.id === item.themeId) || THEMES[0];
-          return `
-            <div class="p-3.5 rounded-2xl bg-cream border-2 border-line flex items-center justify-between gap-3">
+        container.innerHTML = state.savedHistory.map((item, idx) => `
+          <div onclick="restoreFromHistory(${idx})" class="cursor-pointer p-3.5 rounded-2xl border-2 border-line hover:border-ink bg-cream flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-white border-2 border-ink flex items-center justify-center text-2xl shrink-0">${item.emoji}</div>
               <div class="min-w-0">
-                <div class="text-sm font-bold truncate">${th.emoji} ${item.coverTitle}</div>
-                <div class="text-xs text-muted">Usia ${item.age} • ${item.totalPages} hal • Pukul ${item.createdAt}</div>
+                <div class="text-sm font-bold truncate">${item.title}</div>
+                <div class="text-xs text-muted">Usia ${item.age} • ${item.totalPages} halaman • Pukul ${item.createdAt}</div>
               </div>
-              <button type="button" onclick="restoreHistoryItem(${idx})" class="btn-pop bg-sun px-3.5 py-2 text-xs shrink-0">Buka</button>
             </div>
-          `;
-        }).join('');
+            <span class="px-3 py-1 rounded-xl bg-sun border-2 border-ink text-xs font-bold shrink-0">Buka</span>
+          </div>
+        `).join('');
       }
       document.getElementById('modal-history').classList.remove('hidden');
     }
@@ -4310,57 +4340,43 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
       document.getElementById('modal-history').classList.add('hidden');
     }
 
-    function restoreHistoryItem(idx) {
+    function restoreFromHistory(idx) {
       const item = state.savedHistory[idx];
       if (!item) return;
-
-      state.age = item.age;
-      state.ageLevel = item.ageLevel;
+      state.coverTitle = item.title;
       state.themeId = item.themeId;
-      state.language = item.language;
-      state.pageColor = item.pageColor;
-      state.pageColorName = item.pageColorName;
-      state.borderStyle = item.borderStyle;
-      state.coverTitle = item.coverTitle;
-      state.publisherName = item.publisherName;
-      state.coverMode = item.coverMode || 'ai';
-      state.coverStyle = item.coverStyle;
-      state.coverRibbon = item.coverRibbon;
-      state.includeAnswers = item.includeAnswers;
+      state.age = item.age;
+      state.language = item.language || 'id';
+      state.pageColor = item.pageColor || '#FFFDF9';
+      state.pageColorName = item.pageColorName || 'Krem Lembut';
+      state.borderStyle = item.borderStyle || 'garis';
+      state.publisherName = item.publisherName || '';
+      state.coverStyle = item.coverStyle || 'Ceria';
+      state.coverRibbon = item.coverRibbon !== undefined ? item.coverRibbon : true;
+      state.includeAnswers = item.includeAnswers !== undefined ? item.includeAnswers : true;
+      state.generatedPages = item.pages || [];
 
-      ACTIVITIES.forEach(a => {
-        const found = item.activities.find(x => x.id === a.id);
-        a.count = found ? found.count : 0;
-      });
+      if (state.generatedPages.length === 0) {
+        buildBookPagesData();
+      }
 
-      document.getElementById('cover-title-input').value = item.coverTitle;
-      document.getElementById('publisher-name-input').value = item.publisherName;
-      document.getElementById('include-answers-checkbox').checked = item.includeAnswers;
-
-      renderThemesGrid();
-      renderActivitiesLists();
-      updateSummaryCounts();
-      buildBookPagesData();
       closeHistoryModal();
       openResultDashboard();
-      showToast('Paket berhasil dimuat kembali!', '🗂️');
+      showToast(`Membuka kembali paket "${item.title}"`, '📂');
     }
 
-    // ==================== CANVAS HELPERS ====================
+    // ==================== CANVAS DRAWING HELPERS ====================
     function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
-      if (typeof radius === 'number') {
-        radius = { tl: radius, tr: radius, br: radius, bl: radius };
-      }
       ctx.beginPath();
-      ctx.moveTo(x + radius.tl, y);
-      ctx.lineTo(x + width - radius.tr, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
-      ctx.lineTo(x + width, y + height - radius.br);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
-      ctx.lineTo(x + radius.bl, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
-      ctx.lineTo(x, y + radius.tl);
-      ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
       ctx.closePath();
       if (fill) ctx.fill();
       if (stroke) ctx.stroke();
@@ -4368,22 +4384,21 @@ Composition: Leave a clean, soft sky or cream-colored open space in the top 32% 
 
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, align = 'center') {
       ctx.textAlign = align;
-      const words = String(text).split(' ');
+      const words = text.split(' ');
       let line = '';
-      let currentY = y;
-
+      let curY = y;
       for (let n = 0; n < words.length; n++) {
         const testLine = line + words[n] + ' ';
         const metrics = ctx.measureText(testLine);
         if (metrics.width > maxWidth && n > 0) {
-          ctx.fillText(line.trim(), x, currentY);
+          ctx.fillText(line.trim(), x, curY);
           line = words[n] + ' ';
-          currentY += lineHeight;
+          curY += lineHeight;
         } else {
           line = testLine;
         }
       }
-      ctx.fillText(line.trim(), x, currentY);
+      ctx.fillText(line.trim(), x, curY);
     }
   </script>
 </body>
